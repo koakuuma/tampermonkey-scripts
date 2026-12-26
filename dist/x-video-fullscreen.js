@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         X (Twitter) 视频双击全屏
 // @namespace    https://github.com/shangxueink
-// @version      1.0.0
-// @description  双击 X 时间线或帖子中的视频画面进入或退出全屏，保持播放或暂停状态。
+// @version      1.1.0
+// @description  X 首页视频默认静音，双击画面进入全屏时开声，双击退出时静音，保持播放或暂停状态。
 // @author       shangxueink
 // @license      MIT
 // @match        https://x.com/*
@@ -22,12 +22,55 @@
   const DOUBLE_CLICK_MS = 400;
   const COOLDOWN_MS = 500;
   const MAX_DISTANCE = 12;
+  const FALLBACK_VOLUME = 0.25;
   const PLAYER = '[data-testid="videoPlayer"]';
   const SCRUBBER = '[data-testid="scrubber"]';
   const CONTROLS = `a, input, select, textarea, [role="link"], [role="slider"], [role="menu"], [role^="menuitem"], ${SCRUBBER}`;
   let pending;
   let pressedOnSurface = false;
   let cooldownUntil = 0;
+  let fullscreenVideo;
+
+  // X 在全屏动画期间可能异步写回上一次的静音状态。
+  // 只在切换期间纠正，用户操作音量时立即让出控制权。
+  function setSound(video, enabled) {
+    function applySound() {
+      var _document$fullscreenE;
+      if (!video.isConnected || !!((_document$fullscreenE = document.fullscreenElement) !== null && _document$fullscreenE !== void 0 && _document$fullscreenE.contains(video)) !== enabled) return;
+      if (enabled && video.volume === 0) video.volume = FALLBACK_VOLUME;
+      if (video.muted === enabled) video.muted = !enabled;
+    }
+    function stop() {
+      video.removeEventListener('volumechange', applySound);
+      document.removeEventListener('pointerdown', stop, true);
+      document.removeEventListener('keydown', stop, true);
+    }
+    applySound();
+    video.addEventListener('volumechange', applySound);
+    document.addEventListener('pointerdown', stop, true);
+    document.addEventListener('keydown', stop, true);
+    window.setTimeout(stop, COOLDOWN_MS);
+  }
+
+  // 首页滚动时 X 会复用或重新挂载播放器。
+  function muteHomeVideo(event) {
+    var _document$fullscreenE2;
+    const video = event.target;
+    if (!(video instanceof HTMLVideoElement) || !video.closest(PLAYER)) return;
+    if (location.pathname !== '/home' && location.pathname !== '/') return;
+    if (!((_document$fullscreenE2 = document.fullscreenElement) !== null && _document$fullscreenE2 !== void 0 && _document$fullscreenE2.contains(video))) video.muted = true;
+  }
+  document.addEventListener('loadstart', muteHomeVideo, true);
+  document.addEventListener('play', muteHomeVideo, true);
+
+  // 双击进入后，用 Esc 或原生按钮退出也要恢复静音。
+  document.addEventListener('fullscreenchange', () => {
+    var _document$fullscreenE3;
+    if (fullscreenVideo && !((_document$fullscreenE3 = document.fullscreenElement) !== null && _document$fullscreenE3 !== void 0 && _document$fullscreenE3.contains(fullscreenVideo))) {
+      setSound(fullscreenVideo, false);
+      fullscreenVideo = undefined;
+    }
+  });
   function getSurface(target, event) {
     var _player$querySelector;
     // 透明遮罩也是播放器的子节点。只沿点击目标向上找，避免穿透图片查看器等浮层。
@@ -59,35 +102,42 @@
     };
   }
   function toggleFullscreen(player, video) {
+    const entering = !document.fullscreenElement;
     const paused = video.paused;
-    const muted = video.muted;
     function restorePlayback() {
-      if (!video.isConnected || video.ended) return;
-      if (video.muted !== muted) video.muted = muted;
-      if (video.paused === paused) return;
+      var _document$fullscreenE4;
+      if (!video.isConnected || !!((_document$fullscreenE4 = document.fullscreenElement) !== null && _document$fullscreenE4 !== void 0 && _document$fullscreenE4.contains(video)) !== entering) return;
+      if (video.ended || video.paused === paused) return;
       if (paused) video.pause();else video.play().catch(error => console.warn('[X 视频双击全屏] 恢复播放失败', error));
     }
 
-    // X 在全屏切换后的渲染中也可能修改播放状态。
+    // 等浏览器确认切换成功后再开声，避免请求失败时在首页外放。
     function onFullscreenChange() {
+      var _document$fullscreenE5;
+      if (!!((_document$fullscreenE5 = document.fullscreenElement) !== null && _document$fullscreenE5 !== void 0 && _document$fullscreenE5.contains(video)) !== entering) return;
+      if (entering) {
+        fullscreenVideo = video;
+        setSound(video, true);
+      }
       restorePlayback();
+      // X 会在全屏后的下一帧重新渲染控制栏。
       requestAnimationFrame(restorePlayback);
     }
     document.addEventListener('fullscreenchange', onFullscreenChange, {
       once: true
     });
-    window.setTimeout(() => document.removeEventListener('fullscreenchange', onFullscreenChange), COOLDOWN_MS);
+    window.setTimeout(() => document.removeEventListener('fullscreenchange', onFullscreenChange), 2000);
 
     // 退出时无需等待隐藏的控制栏重新挂载。
-    if (document.fullscreenElement) {
+    if (!entering) {
+      // 即使是点击 X 原生按钮进入的全屏，也在双击退出后静音。
+      fullscreenVideo = video;
       document.exitFullscreen().catch(error => console.warn('[X 视频双击全屏] 退出全屏失败', error));
       return;
     }
     const button = player.querySelector('[aria-label="全屏"], [aria-label="全螢幕"], [aria-label="Full screen" i], [aria-label="Fullscreen" i]');
     if (button) {
       button.click();
-      // X 的原生全屏操作可能同时取消静音。
-      restorePlayback();
     } else {
       player.requestFullscreen().catch(error => console.warn('[X 视频双击全屏] 进入全屏失败', error));
     }

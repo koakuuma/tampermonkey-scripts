@@ -1,8 +1,8 @@
 {
   "name": "X (Twitter) 视频双击全屏",
   "namespace": "https://github.com/shangxueink",
-  "version": "1.0.0",
-  "description": "双击 X 时间线或帖子中的视频画面进入或退出全屏，保持播放或暂停状态。",
+  "version": "1.1.0",
+  "description": "X 首页视频默认静音，双击画面进入全屏时开声，双击退出时静音，保持播放或暂停状态。",
   "author": "shangxueink",
   "license": "MIT",
   "match": [
