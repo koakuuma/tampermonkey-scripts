@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         网页存储清理器
 // @namespace    https://github.com/shangxueink
-// @version      1.0
+// @version      1.0.1
 // @description  清空当前网页的所有存储数据（localStorage、sessionStorage、IndexedDB、Cookies等）
 // @author       shangxueink
 // @license      MIT
@@ -15,6 +15,126 @@
 // @updateURL    https://raw.githubusercontent.com/koakuuma/tampermonkey-scripts/refs/heads/main/dist/storage-cleaner.js
 // ==/UserScript==
 /******/ (() => { // webpackBootstrap
+/******/ 	"use strict";
+
+;// ./src/ui/base.ts
+// 各用户脚本独立构建。选择器只覆盖显式标记的控件，不改写宿主页面的通用样式。
+const base_motion = {
+  ease: 'cubic-bezier(.2,.8,.25,1)',
+  spring: 'cubic-bezier(.2,1.38,.36,1)',
+  press: 115,
+  hover: 180,
+  change: 260,
+  enter: 380,
+  exit: 180,
+  page: 430,
+  count: 480
+};
+function canAnimate() {
+  return !document.hidden && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+function sheet(id, css) {
+  if (document.getElementById(id)) return;
+  const style = document.createElement('style');
+  style.id = id;
+  style.textContent = css;
+  (document.head || document.documentElement).append(style);
+}
+;// ./src/ui/motion.ts
+
+const playing = new WeakMap();
+function animate(el, frames, duration = base_motion.change, easing = base_motion.ease) {
+  var _playing$get;
+  (_playing$get = playing.get(el)) === null || _playing$get === void 0 || _playing$get.cancel();
+  if (!canAnimate() || !el.animate) return;
+  const effect = el.animate(frames, {
+    duration,
+    easing
+  });
+  playing.set(el, effect);
+  return effect;
+}
+function reveal(el) {
+  const maskImage = 'linear-gradient(to bottom right,black 32%,transparent 68%)';
+  animate(el, [{
+    maskImage,
+    maskSize: '320% 320%',
+    maskPosition: '100% 100%'
+  }, {
+    maskImage,
+    maskSize: '320% 320%',
+    maskPosition: '0% 0%'
+  }], motion.page, 'cubic-bezier(.22,.55,.28,1)');
+}
+
+// 用独立的 translate / scale 属性保留定位用的 transform。
+function panelMotion(panel, trigger, exiting = false, done) {
+  const rect = panel.getBoundingClientRect();
+  const from = trigger === null || trigger === void 0 ? void 0 : trigger.getBoundingClientRect();
+  const delta = from !== null && from !== void 0 && from.width ? `${from.left + from.width / 2 - rect.left - rect.width / 2}px ${from.top + from.height / 2 - rect.top - rect.height / 2}px` : '0 12px';
+  const small = {
+    translate: delta,
+    scale: from !== null && from !== void 0 && from.width ? '.18' : '.96',
+    opacity: 0
+  };
+  const large = {
+    translate: '0 0',
+    scale: '1',
+    opacity: 1
+  };
+  const style = getComputedStyle(panel);
+  const current = {
+    translate: style.translate,
+    scale: style.scale,
+    opacity: style.opacity
+  };
+  const effect = animate(panel, exiting ? [current, small] : [small, large], exiting ? motion.exit : motion.enter);
+  if (!effect) done === null || done === void 0 || done();else if (done) effect.onfinish = done;
+}
+;// ./src/ui/notice.ts
+
+
+let current;
+function notice(message, tone = 'info') {
+  var _current;
+  const box = document.createElement('div');
+  (_current = current) === null || _current === void 0 || _current.remove();
+  current = box;
+  box.setAttribute('role', tone === 'error' ? 'alert' : 'status');
+  box.textContent = message;
+  const color = {
+    info: '#2362bd',
+    error: '#b92f3a',
+    success: '#16764f'
+  }[tone];
+  box.style.cssText = `position:fixed;inset:18px auto auto 50%;transform:translateX(-50%);z-index:2147483647;
+    width:max-content;max-width:calc(100vw - 40px);padding:11px 18px;border-radius:16px;color:#fff;
+    background:${color};box-shadow:0 6px 24px #0002;font:500 14px/1.5 system-ui;overflow-wrap:anywhere;pointer-events:none`;
+  document.body.append(box);
+  animate(box, [{
+    translate: '0 -12px',
+    opacity: 0
+  }, {
+    translate: '0 0',
+    opacity: 1
+  }]);
+  const timer = window.setTimeout(dismiss, 3200);
+  function dismiss() {
+    window.clearTimeout(timer);
+    if (current === box) current = undefined;
+    if (!box.isConnected) return;
+    const exit = animate(box, [{
+      opacity: 1
+    }, {
+      opacity: 0
+    }], base_motion.exit);
+    if (exit) exit.onfinish = () => box.remove();else box.remove();
+  }
+  return dismiss;
+}
+;// ./src/scripts/storage-cleaner/index.ts
+
+
 // 网页存储清理器
 // 清空当前网页的所有存储数据（localStorage、sessionStorage、IndexedDB、Cookies等）
 
@@ -140,9 +260,11 @@
     GM_registerMenuCommand(`🗑️ 清空存储数据 ${sizeText}`, () => {
       const confirmMsg = `即将清空当前网页的所有存储数据！\n\n` + `当前存储大小：${sizeText}\n` + `• localStorage: ${localStorage.length} 项\n` + `• sessionStorage: ${sessionStorage.length} 项\n` + `• Cookies: ${document.cookie.split(';').filter(c => c.trim()).length} 项\n\n` + `⚠️ 此操作不可恢复，确定要继续吗？`;
       if (confirm(confirmMsg)) {
+        const dismiss = notice('正在清空此站点的存储…');
         clearAllStorage().then(() => {
           location.reload();
         }).catch(error => {
+          dismiss();
           alert('❌ 清空存储时出错：' + error.message);
         });
       }
@@ -176,6 +298,7 @@
         a.click();
         document.body.removeChild(a);
         URL.revokeObjectURL(url);
+        notice('已请求下载存储备份', 'success');
         console.log('✅ 存储数据已导出');
       } catch (error) {
         console.error('❌ 导出存储数据时出错:', error);

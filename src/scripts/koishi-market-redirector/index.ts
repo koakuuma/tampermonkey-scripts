@@ -1,3 +1,9 @@
+import { sheet, canAnimate } from '../../ui/base';
+import { controls } from '../../ui/controls';
+import { modal } from '../../ui/dialogs';
+import { counter } from '../../ui/counter';
+import { showSettings } from './settings';
+
 // Koishi Market Registry Redirector
 // 将 Koishi 市场注册表请求重定向到多个备用镜像源
 
@@ -8,7 +14,7 @@ interface MirrorConfig
   useProxy: boolean;
 }
 
-interface Config
+export interface Config
 {
   sourceUrl: string;
   mirrorUrls: MirrorConfig[];
@@ -122,7 +128,6 @@ interface FetchResult
 
   let registryData: RegistryData | null = null;
 
-  let configUIOpen: boolean = false;
   let configButtonAdded: boolean = false;
 
   // 声明 log 和 error 函数
@@ -157,683 +162,6 @@ interface FetchResult
     return;
   }
 
-  function createConfigUI()
-  {
-    if (!configUIOpen) return;
-
-    // 创建配置容器（使用页面主题变量）
-    const container = document.createElement('div');
-    container.className = 'vp-doc';
-    container.style.padding = '2rem';
-    container.style.position = 'fixed';
-    container.style.top = '50%';
-    container.style.left = '50%';
-    container.style.transform = 'translate(-50%, -50%)';
-    container.style.width = '90%';
-    container.style.maxWidth = '700px';
-    container.style.maxHeight = '80%';
-    container.style.backgroundColor = 'var(--vp-c-bg)'; // 使用主题背景色
-    container.style.color = 'var(--vp-c-text)'; // 使用主题文字颜色
-    container.style.zIndex = '1000';
-    container.style.overflow = 'auto';
-    container.style.boxSizing = 'border-box';
-    container.style.borderRadius = '8px';
-    container.style.boxShadow = '0 0 10px rgba(0, 0, 0, 0.2)';
-    container.style.border = '1px solid var(--vp-c-divider)'; // 使用主题边框颜色
-
-    // 创建右上角关闭按钮
-    const closeButton = document.createElement('button');
-    closeButton.innerHTML = '<span style="transform: translateY(-1.8px); display: inline-block;">×</span>';
-    closeButton.style.position = 'absolute';
-    closeButton.style.top = '10px';
-    closeButton.style.right = '10px';
-    closeButton.style.width = '80px';
-    closeButton.style.height = '50px';
-    closeButton.style.border = 'none';
-    closeButton.style.backgroundColor = '#ff4757';
-    closeButton.style.color = 'white';
-    closeButton.style.fontSize = '40px';
-    closeButton.style.fontWeight = 'bold';
-    closeButton.style.cursor = 'pointer';
-    closeButton.style.borderRadius = '24px';
-    closeButton.style.display = 'flex';
-    closeButton.style.alignItems = 'center';
-    closeButton.style.justifyContent = 'center';
-    closeButton.style.lineHeight = '1';
-    closeButton.style.zIndex = '1001';
-    closeButton.title = '关闭配置';
-
-    // 添加悬停效果
-    closeButton.addEventListener('mouseenter', () =>
-    {
-      closeButton.style.backgroundColor = '#ff3742';
-      closeButton.style.transform = 'scale(1.1)';
-    });
-    closeButton.addEventListener('mouseleave', () =>
-    {
-      closeButton.style.backgroundColor = '#ff4757';
-      closeButton.style.transform = 'scale(1)';
-    });
-
-    container.appendChild(closeButton);
-
-    // 遮罩层保持原样
-    const overlay = document.createElement('div');
-    overlay.style.position = 'fixed';
-    overlay.style.top = '0';
-    overlay.style.left = '0';
-    overlay.style.width = '100%';
-    overlay.style.height = '100%';
-    overlay.style.backgroundColor = 'rgba(0, 0, 0, 0.5)';
-    overlay.style.zIndex = '999';
-
-    // 镜像源列表
-    const mirrorSection = document.createElement('section');
-    mirrorSection.innerHTML = `
-            <h2>镜像源列表</h2>
-            <p>请确保地址正确，否则会导致插件市场无法正常加载。</p>
-            <div id="mirror-list" style="margin-bottom: 1rem;"></div>
-            <button id="add-mirror" class="VPLink link button" style="margin-bottom: 2rem;">+ 添加镜像源</button>
-    
-        `;
-    container.appendChild(mirrorSection);
-
-    // 其他配置
-    const configSection = document.createElement('section');
-    configSection.innerHTML = `
-            <h2>高级配置</h2>
-            <div class="form-item">
-                <label for="timeout">请求超时时间（毫秒）</label>
-                <input type="number" id="timeout" value="${CONFIG.requestTimeout}" min="1000" style="border: 1px solid #ccc; padding: 0.5rem; width: 100%; box-sizing: border-box;">
-                <p>请求超时时间，单位毫秒，建议不要设置过小。</p>
-            </div>
-            <div class="form-item">
-                <label for="disableCache"><input type="checkbox" id="disableCache" ${CONFIG.disableCache ? 'checked' : ''}> 禁用从磁盘缓存</label>
-                <p>启用后，请求镜像源时将禁用浏览器缓存，确保获取最新数据。</p>
-            </div>
-            <div class="form-item">
-                <label for="useProxy"><input type="checkbox" id="useProxy" ${CONFIG.useProxy ? 'checked' : ''}> 启用代理请求</label>
-                <p>启用代理请求可以解决CORS跨域问题，提高镜像源的兼容性。</p>
-            </div>
-            <div class="form-item">
-                <label for="proxyUrl">代理服务器地址</label>
-                <input type="text" id="proxyUrl" value="${CONFIG.proxyUrl}" style="border: 1px solid #ccc; padding: 0.5rem; width: 100%; box-sizing: border-box;">
-                <p>代理服务器的URL地址，用于转发请求以避免CORS问题。非开发人员请勿修改。</p>
-            </div>
-            <div class="form-item">
-                <label for="debug"><input type="checkbox" id="debug" ${CONFIG.debug ? 'checked' : ''}> 启用调试模式</label>
-                <p>启用调试模式后，会在控制台输出更多信息，方便排查问题。</p>
-                <p>注意更改配置项后，需刷新页面生效。</p>
-            </div>
-        `;
-    container.appendChild(configSection);
-
-    // 重置按钮
-    const resetButtonGroup = document.createElement('div');
-    resetButtonGroup.style.marginTop = '2rem';
-    resetButtonGroup.style.display = 'flex';
-    resetButtonGroup.style.width = '100%';
-    resetButtonGroup.innerHTML = `
-            <button id="reset-btn" class="VPLink link button" style="width: 100%;">重置为默认配置</button>
-        `;
-    container.appendChild(resetButtonGroup);
-
-    // 操作按钮
-    const buttonGroup = document.createElement('div');
-    buttonGroup.style.marginTop = '1rem';
-    buttonGroup.style.display = 'flex';
-    buttonGroup.style.width = '100%';
-    buttonGroup.innerHTML = `
-            <button id="cancel-btn" class="VPLink link button" style="width: 50%; margin-right: 0.5rem;">关闭配置</button>
-            <button id="save-btn" class="VPLink link button" style="width: 50%; margin-left: 0.5rem;">保存配置</button>
-        `;
-    container.appendChild(buttonGroup);
-
-    // 插入到页面
-    document.body.appendChild(overlay);
-    document.body.appendChild(container);
-
-    // 初始状态设为透明，准备淡入动画
-    container.style.opacity = '0';
-    container.style.transform = 'translate(-50%, -50%) scale(0.95)';
-    overlay.style.opacity = '0';
-
-    // 禁用背景页面滚动
-    document.body.style.overflow = 'hidden';
-
-    // 触发淡入动画
-    setTimeout(() =>
-    {
-      container.style.transition = 'opacity 0.2s ease-out, transform 0.2s ease-out';
-      overlay.style.transition = 'opacity 0.2s ease-out';
-
-      container.style.opacity = '1';
-      container.style.transform = 'translate(-50%, -50%) scale(1)';
-      overlay.style.opacity = '1';
-    }, 10);
-
-    // 点击遮罩层关闭配置UI
-    overlay.addEventListener('click', () =>
-    {
-      closeConfigUI();
-    });
-
-    // 阻止点击配置容器时关闭UI
-    container.addEventListener('click', (e) =>
-    {
-      e.stopPropagation();
-    });
-
-    // 阻止滚动穿透到背景页面
-    container.addEventListener('wheel', (e) =>
-    {
-      const { scrollTop, scrollHeight, clientHeight } = container;
-      const isScrollingUp = e.deltaY < 0;
-      const isScrollingDown = e.deltaY > 0;
-
-      // 如果向上滚动且已经到顶部，或向下滚动且已经到底部，阻止事件冒泡
-      if ((isScrollingUp && scrollTop === 0) ||
-        (isScrollingDown && scrollTop + clientHeight >= scrollHeight))
-      {
-        e.preventDefault();
-        e.stopPropagation();
-      }
-    }, { passive: false });
-
-    // 初始化镜像源列表
-    const mirrorList = document.getElementById('mirror-list');
-    if (!mirrorList) return;
-
-    function renderMirrorList(): void
-    {
-      if (!mirrorList) return;
-      mirrorList.innerHTML = CONFIG.mirrorUrls.map((mirror, index) => `
-                <div class="mirror-item" style="margin-bottom: 1rem; display: flex; flex-direction: column; align-items: stretch; border: 1px solid var(--vp-c-divider); border-radius: 8px; padding: 1rem;">
-                    <div style="margin-bottom: 0.5rem;">
-                        <label style="display: block; margin-bottom: 0.25rem; font-weight: bold; color: var(--vp-c-text);"></label>
-                        <input type="text" value="${mirror.url}" data-field="url" style="width: 100%; border: 1px solid #ccc; padding: 0.5rem; box-sizing: border-box;">
-                    </div>
-                    <div style="margin-bottom: 0.5rem;">
-                        <label style="display: flex; align-items: center; color: var(--vp-c-text);">
-                            <input type="checkbox" ${mirror.useProxy ? 'checked' : ''} data-field="useProxy" style="margin-right: 0.5rem;">
-                            使用代理请求
-                        </label>
-                        <p style="margin: 0.25rem 0 0 1.5rem; font-size: 0.8rem; color: var(--vp-c-text-2);">非开发人员，请勿修改代理开关！</p>
-                    </div>
-                    <div style="display: flex; width: 100%;">
-                        <button class="move-up VPLink link button" data-index="${index}" style="width: 33.33%; margin-right: 0.25rem;">↑</button>
-                        <button class="move-down VPLink link button" data-index="${index}" style="width: 33.33%; margin: 0 0.125rem;">↓</button>
-                        <button class="remove-mirror VPLink link button" data-index="${index}" style="width: 33.33%; margin-left: 0.25rem;">×</button>
-                    </div>
-                </div>
-            `).join('');
-    }
-    renderMirrorList();
-
-    // 事件监听
-    document.getElementById('add-mirror')?.addEventListener('click', () =>
-    {
-      CONFIG.mirrorUrls.push({ url: '', useProxy: false });
-      renderMirrorList();
-    });
-
-    // 带动画的移动函数
-    function animateMove(fromIndex: number, toIndex: number, direction: string): void
-    {
-      if (!mirrorList) return;
-      const items = mirrorList.querySelectorAll('.mirror-item');
-      const fromItem = items[fromIndex];
-      const toItem = items[toIndex];
-
-      if (!fromItem || !toItem) return;
-
-      // 获取当前输入框的值，确保不会丢失用户输入
-      if (!mirrorList) return;
-      const mirrorItems = mirrorList.querySelectorAll('.mirror-item');
-      const currentValues = Array.from(mirrorItems).map(item =>
-      {
-        const urlInput = item.querySelector('input[data-field="url"]') as HTMLInputElement;
-        const proxyCheckbox = item.querySelector('input[data-field="useProxy"]') as HTMLInputElement;
-        return {
-          url: urlInput?.value || '',
-          useProxy: proxyCheckbox?.checked || false
-        };
-      });
-
-      // 禁用所有按钮防止重复点击
-      if (!mirrorList) return;
-      const buttons = mirrorList.querySelectorAll('button');
-      buttons.forEach(btn => btn.disabled = true);
-
-      // 计算精确的移动距离
-      const fromRect = fromItem.getBoundingClientRect();
-      const toRect = toItem.getBoundingClientRect();
-      const distance = Math.abs(fromRect.top - toRect.top);
-
-      // 应用动画变换
-      if (direction === 'up')
-      {
-        (fromItem as HTMLElement).style.transform = `translateY(-${distance}px)`;
-        (toItem as HTMLElement).style.transform = `translateY(${distance}px)`;
-      } else
-      {
-        (fromItem as HTMLElement).style.transform = `translateY(${distance}px)`;
-        (toItem as HTMLElement).style.transform = `translateY(-${distance}px)`;
-      }
-
-      // 动画完成后更新数据和重新渲染
-      setTimeout(() =>
-      {
-        // 使用用户当前输入的值更新CONFIG
-        CONFIG.mirrorUrls = currentValues;
-
-        // 交换数据
-        const temp = CONFIG.mirrorUrls[fromIndex];
-        CONFIG.mirrorUrls[fromIndex] = CONFIG.mirrorUrls[toIndex];
-        CONFIG.mirrorUrls[toIndex] = temp;
-
-        // 重新渲染列表
-        renderMirrorList();
-
-        // 重新启用按钮
-        setTimeout(() =>
-        {
-          if (!mirrorList) return;
-          const newButtons = mirrorList.querySelectorAll('button');
-          newButtons.forEach(btn => btn.disabled = false);
-        }, 50);
-      }, 300);
-    }
-
-    // 晃动动画函数
-    function shakeAnimation(element: Element): void
-    {
-      if (!mirrorList) return;
-      // 禁用所有按钮防止重复点击
-      const buttons = mirrorList.querySelectorAll('button');
-      buttons.forEach(btn => btn.disabled = true);
-
-      const htmlElement = element as HTMLElement;
-      // 添加晃动动画，模拟手机震动反馈
-      htmlElement.style.transition = 'transform 0.08s cubic-bezier(0.36, 0.07, 0.19, 0.97)';
-
-      // 更自然的晃动序列，类似手机解锁失败的震动
-      const shakeSequence = [
-        { transform: 'translateX(-10px)', delay: 0 },
-        { transform: 'translateX(10px)', delay: 80 },
-        { transform: 'translateX(-8px)', delay: 160 },
-        { transform: 'translateX(8px)', delay: 240 },
-        { transform: 'translateX(-4px)', delay: 320 },
-        { transform: 'translateX(4px)', delay: 400 },
-        { transform: 'translateX(0px)', delay: 480 }
-      ];
-
-      shakeSequence.forEach(({ transform, delay }) =>
-      {
-        setTimeout(() =>
-        {
-          htmlElement.style.transform = transform;
-        }, delay);
-      });
-
-      // 动画完成后清理样式并重新启用按钮
-      setTimeout(() =>
-      {
-        htmlElement.style.transition = '';
-        htmlElement.style.transform = '';
-        buttons.forEach(btn => btn.disabled = false);
-      }, 600);
-    }
-
-    mirrorList.addEventListener('click', (e: MouseEvent) =>
-    {
-      if (!mirrorList) return;
-      const target = e.target as HTMLElement;
-      if (!target) return;
-      const index = parseInt(target.dataset.index || '0');
-      if (target.classList.contains('remove-mirror'))
-      {
-        // 检查是否尝试删除受保护的镜像源
-        const mirrorToDelete = CONFIG.mirrorUrls[index];
-        if (mirrorToDelete.url === 'https://registry.koishi.chat/index.json')
-        {
-          // 对受保护的镜像源执行摇晃动画
-          if (!mirrorList) return;
-          const items = mirrorList.querySelectorAll('.mirror-item');
-          shakeAnimation(items[index]);
-        } else
-        {
-          CONFIG.mirrorUrls.splice(index, 1);
-          renderMirrorList();
-        }
-      } else if (target.classList.contains('move-up'))
-      {
-        if (index > 0)
-        {
-          animateMove(index, index - 1, 'up');
-        } else
-        {
-          // 第一个项目无法上移，执行晃动动画
-          if (!mirrorList) return;
-          const items = mirrorList.querySelectorAll('.mirror-item');
-          shakeAnimation(items[index]);
-        }
-      } else if (target.classList.contains('move-down'))
-      {
-        if (index < CONFIG.mirrorUrls.length - 1)
-        {
-          animateMove(index, index + 1, 'down');
-        } else
-        {
-          // 最后一个项目无法下移，执行晃动动画
-          if (!mirrorList) return;
-          const items = mirrorList.querySelectorAll('.mirror-item');
-          shakeAnimation(items[index]);
-        }
-      }
-    });
-
-    const closeConfigUI = () =>
-    {
-      configUIOpen = false;
-
-      // 添加淡出动画
-      container.style.transition = 'opacity 0.2s ease-out, transform 0.2s ease-out';
-      overlay.style.transition = 'opacity 0.2s ease-out';
-
-      container.style.opacity = '0';
-      container.style.transform = 'translate(-50%, -50%) scale(0.95)';
-      overlay.style.opacity = '0';
-
-      // 动画完成后移除元素
-      setTimeout(() =>
-      {
-        container.remove();
-        overlay.remove();
-        document.body.style.overflow = '';
-      }, 200);
-    };
-
-    // 右上角关闭按钮事件
-    closeButton.addEventListener('click', () =>
-    {
-      closeConfigUI();
-    });
-
-    // 重置按钮事件
-    document.getElementById('reset-btn')?.addEventListener('click', () =>
-    {
-      showResetConfirmDialog();
-    });
-
-    // 创建重置确认对话框
-    function showResetConfirmDialog()
-    {
-      // 创建遮罩层
-      const resetOverlay = document.createElement('div');
-      resetOverlay.style.position = 'fixed';
-      resetOverlay.style.top = '0';
-      resetOverlay.style.left = '0';
-      resetOverlay.style.width = '100%';
-      resetOverlay.style.height = '100%';
-      resetOverlay.style.backgroundColor = 'rgba(0, 0, 0, 0.6)';
-      resetOverlay.style.zIndex = '1002';
-      resetOverlay.style.display = 'flex';
-      resetOverlay.style.alignItems = 'center';
-      resetOverlay.style.justifyContent = 'center';
-
-      // 创建对话框容器
-      const resetDialog = document.createElement('div');
-      resetDialog.style.backgroundColor = 'var(--vp-c-bg)';
-      resetDialog.style.color = 'var(--vp-c-text)';
-      resetDialog.style.padding = '2rem';
-      resetDialog.style.borderRadius = '8px';
-      resetDialog.style.boxShadow = '0 4px 20px rgba(0, 0, 0, 0.3)';
-      resetDialog.style.border = '1px solid var(--vp-c-divider)';
-      resetDialog.style.maxWidth = '400px';
-      resetDialog.style.width = '90%';
-      resetDialog.style.textAlign = 'center';
-
-      // 对话框内容
-      resetDialog.innerHTML = `
-                <h3 style="margin-top: 0; margin-bottom: 1rem; color: var(--vp-c-text);">确认重置配置</h3>
-                <p style="margin-bottom: 2rem; color: var(--vp-c-text-2);">确定要重置所有配置为默认值吗？<br>此操作不可撤销。</p>
-                <div style="display: flex; gap: 1rem; justify-content: center;">
-                    <button id="reset-cancel-btn" class="VPLink link button" style="padding: 0.75rem 1.5rem; background-color: var(--vp-c-bg-soft); border: 1px solid var(--vp-c-divider);">取消</button>
-                    <button id="reset-confirm-btn" class="VPLink link button" style="padding: 0.75rem 1.5rem; background-color: #ff4757; color: white; border: 1px solid #ff4757; border-radius: 8px;">确认重置</button>
-                </div>
-            `;
-
-      resetOverlay.appendChild(resetDialog);
-      document.body.appendChild(resetOverlay);
-
-      // 初始动画
-      resetOverlay.style.opacity = '0';
-      resetDialog.style.transform = 'scale(0.9)';
-      resetDialog.style.transition = 'transform 0.2s ease-out';
-      resetOverlay.style.transition = 'opacity 0.2s ease-out';
-
-      setTimeout(() =>
-      {
-        resetOverlay.style.opacity = '1';
-        resetDialog.style.transform = 'scale(1)';
-      }, 10);
-
-      // 取消按钮事件
-      document.getElementById('reset-cancel-btn')?.addEventListener('click', () =>
-      {
-        closeResetDialog();
-      });
-
-      // 确认按钮事件
-      document.getElementById('reset-confirm-btn')?.addEventListener('click', () =>
-      {
-        // 重置配置为默认值
-        CONFIG.mirrorUrls = [...DEFAULT_CONFIG.mirrorUrls];
-        CONFIG.requestTimeout = DEFAULT_CONFIG.requestTimeout;
-        CONFIG.debug = DEFAULT_CONFIG.debug;
-        CONFIG.disableCache = DEFAULT_CONFIG.disableCache;
-        CONFIG.useProxy = DEFAULT_CONFIG.useProxy;
-        CONFIG.proxyUrl = DEFAULT_CONFIG.proxyUrl;
-        CONFIG.currentMirrorIndex = DEFAULT_CONFIG.currentMirrorIndex;
-
-        // 立即保存到localStorage
-        localStorage.setItem('koishiMarketConfig', JSON.stringify(CONFIG));
-
-        // 更新UI显示
-        renderMirrorList();
-        const timeoutEl = document.getElementById('timeout') as HTMLInputElement;
-        const disableCacheEl = document.getElementById('disableCache') as HTMLInputElement;
-        const useProxyEl = document.getElementById('useProxy') as HTMLInputElement;
-        const proxyUrlEl = document.getElementById('proxyUrl') as HTMLInputElement;
-        const debugEl = document.getElementById('debug') as HTMLInputElement;
-
-        if (timeoutEl) timeoutEl.value = String(CONFIG.requestTimeout);
-        if (disableCacheEl) disableCacheEl.checked = CONFIG.disableCache;
-        if (useProxyEl) useProxyEl.checked = CONFIG.useProxy;
-        if (proxyUrlEl) proxyUrlEl.value = CONFIG.proxyUrl;
-        if (debugEl) debugEl.checked = CONFIG.debug;
-
-        // 关闭对话框
-        closeResetDialog();
-
-        // 关闭整个配置UI
-        closeConfigUI();
-      });
-
-      // 点击遮罩层关闭对话框
-      resetOverlay.addEventListener('click', (e) =>
-      {
-        if (e.target === resetOverlay)
-        {
-          closeResetDialog();
-        }
-      });
-
-      // 关闭对话框函数
-      function closeResetDialog()
-      {
-        resetOverlay.style.opacity = '0';
-        resetDialog.style.transform = 'scale(0.9)';
-
-        setTimeout(() =>
-        {
-          resetOverlay.remove();
-        }, 200);
-      }
-
-      // ESC键关闭对话框
-      const handleEscKey = (e: KeyboardEvent): void =>
-      {
-        if (e.key === 'Escape')
-        {
-          closeResetDialog();
-          document.removeEventListener('keydown', handleEscKey);
-        }
-      };
-      document.addEventListener('keydown', handleEscKey);
-    }
-
-    document.getElementById('save-btn')?.addEventListener('click', () =>
-    {
-      if (!mirrorList) return;
-      const mirrorItems = mirrorList.querySelectorAll('.mirror-item');
-      CONFIG.mirrorUrls = Array.from(mirrorItems).map(item =>
-      {
-        const urlInput = item.querySelector('input[data-field="url"]') as HTMLInputElement;
-        const proxyCheckbox = item.querySelector('input[data-field="useProxy"]') as HTMLInputElement;
-        return {
-          url: urlInput?.value.trim() || '',
-          useProxy: proxyCheckbox?.checked || false
-        };
-      }).filter(mirror => mirror.url);
-
-      const timeoutEl = document.getElementById('timeout') as HTMLInputElement;
-      const disableCacheEl = document.getElementById('disableCache') as HTMLInputElement;
-      const useProxyEl = document.getElementById('useProxy') as HTMLInputElement;
-      const proxyUrlEl = document.getElementById('proxyUrl') as HTMLInputElement;
-      const debugEl = document.getElementById('debug') as HTMLInputElement;
-
-      CONFIG.requestTimeout = parseInt(timeoutEl?.value || '5000') || 5000;
-      CONFIG.disableCache = disableCacheEl?.checked || false;
-      CONFIG.useProxy = useProxyEl?.checked || false;
-      CONFIG.proxyUrl = proxyUrlEl?.value.trim() || DEFAULT_CONFIG.proxyUrl;
-      CONFIG.debug = debugEl?.checked || false;
-
-      localStorage.setItem('koishiMarketConfig', JSON.stringify(CONFIG));
-
-      closeConfigUI();
-    });
-
-    document.getElementById('cancel-btn')?.addEventListener('click', () =>
-    {
-      closeConfigUI();
-    });
-
-    // 添加样式
-    const style = document.createElement('style');
-    style.textContent = `
-            .vp-doc {
-                /* 隐藏滚动条但保持滚动功能 */
-                scrollbar-width: none; /* Firefox */
-                -ms-overflow-style: none; /* IE and Edge */
-            }
-            .vp-doc::-webkit-scrollbar {
-                display: none; /* Chrome, Safari, Opera */
-            }
-            .vp-doc h2 {
-                margin-top: 0rem;
-                margin-bottom: 1rem;
-            }
-            .vp-doc section {
-                margin-top: 0;
-                margin-bottom: 1rem;
-            }
-            .vp-doc .button {
-                border: 1px solid var(--vp-c-divider);
-                padding: 0.5rem 1rem;
-                cursor: pointer;
-                background-color: var(--vp-c-bg-soft);
-                color: var(--vp-c-text);
-                border-radius: 4px;
-                font-size: 0.9rem;
-                transition: all 0.2s;
-            }
-            .vp-doc .button:hover {
-                background-color: var(--vp-c-brand);
-                color: var(--vp-c-bg);
-            }
-            .vp-doc .form-item {
-                margin-bottom: 1rem;
-            }
-            .vp-doc .form-item label {
-                display: block;
-                margin-bottom: 0.5rem;
-                font-weight: bold;
-                color: var(--vp-c-text);
-            }
-            .vp-doc .form-item input[type="number"],
-            .vp-doc .form-item input[type="text"] {
-                width: 100%;
-                padding: 0.5rem;
-                border: 1px solid var(--vp-c-divider);
-                background-color: var(--vp-c-bg);
-                color: var(--vp-c-text);
-                box-sizing: border-box;
-                border-radius: 4px;
-            }
-            .vp-doc .form-item input[type="checkbox"] {
-                margin-right: 0.5rem;
-            }
-            .vp-doc .mirror-item {
-                margin-bottom: 0.5rem;
-                flex-direction: column;
-                align-items: stretch;
-                position: relative;
-                transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-            }
-            .vp-doc .mirror-item input[type="text"] {
-                width: 100%;
-                margin-bottom: 0.5rem;
-            }
-            .vp-doc .mirror-item > div {
-                display: flex;
-                width: 100%;
-            }
-            .vp-doc .mirror-item button:disabled {
-                opacity: 0.6;
-                cursor: not-allowed;
-            }
-            /* 晃动动画相关样式 */
-            .vp-doc .mirror-item.shaking {
-                transform-origin: center;
-            }
-            /* 关闭按钮样式 */
-            .vp-doc button[title="关闭配置"] {
-                transition: all 0.2s ease;
-                box-shadow: 0 2px 4px rgba(255, 71, 87, 0.3);
-            }
-            .vp-doc button[title="关闭配置"]:hover {
-                box-shadow: 0 4px 8px rgba(255, 71, 87, 0.4);
-            }
-            .vp-doc button[title="关闭配置"]:active {
-                transform: scale(0.95) !important;
-            }
-            /* 重置确认对话框样式 */
-            #reset-confirm-btn:hover {
-                background-color: #ff3742 !important;
-                transform: translateY(-1px);
-                box-shadow: 0 2px 8px rgba(255, 71, 87, 0.3);
-            }
-            #reset-cancel-btn:hover {
-                background-color: var(--vp-c-bg-alt);
-                transform: translateY(-1px);
-                box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-            }
-        `;
-    document.head.appendChild(style);
-  }
-
   function showFailureUI()
   {
     const loadingElement = document.querySelector('.market-loading');
@@ -845,6 +173,7 @@ interface FetchResult
 
     const controlsContainer = document.createElement('div');
     controlsContainer.className = 'market-failure-controls';
+    controls(controlsContainer);
     controlsContainer.style.textAlign = 'center';
     controlsContainer.style.marginTop = '1rem';
 
@@ -916,6 +245,7 @@ interface FetchResult
 
       // 创建按钮元素
       const configButton = document.createElement('button');
+      controls(configButton, 'var(--vp-c-brand,#7155c7)');
       configButton.className = 'market-config-button'; // 使用新的类名
       configButton.textContent = '配置镜像源'; // 设置按钮文字
 
@@ -940,8 +270,7 @@ interface FetchResult
       configButton.addEventListener('click', (e) =>
       {
         e.preventDefault();
-        configUIOpen = true;
-        createConfigUI();
+        showSettings(configButton, CONFIG, DEFAULT_CONFIG);
       });
 
       // 替换标题为按钮
@@ -958,8 +287,8 @@ interface FetchResult
                 opacity: 0.8; /* 鼠标悬停时稍微改变透明度 */
                 color: var(--vp-c-text) !important; /* 悬停时也保持主题颜色 */
             }
-            .market-config-button:focus {
-                outline: none; /* 移除焦点时的轮廓线 */
+            .market-config-button:focus-visible {
+                outline-offset: 3px; /* 移除焦点时的轮廓线 */
                 color: var(--vp-c-text) !important; /* 焦点时也保持主题颜色 */
             }
         `;
@@ -1124,374 +453,46 @@ interface FetchResult
   // 创建增强的镜像选择器
   function createEnhancedMirrorSelector(packageName: string, marketPackage: Element | null, githubLink: HTMLAnchorElement | null): void
   {
-    // 创建遮罩层
-    const overlay = document.createElement('div');
-    overlay.style.cssText = `
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background-color: rgba(0, 0, 0, 0.5);
-            z-index: 10000;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            opacity: 0;
-            transition: opacity 0.2s ease-out;
-        `;
-
-    // 创建选择器容器
-    const selector = document.createElement('div');
-    selector.style.cssText = `
-            background-color: var(--vp-c-bg);
-            color: var(--vp-c-text);
-            padding: 1.5rem;
-            border-radius: 8px;
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
-            border: 1px solid var(--vp-c-divider);
-            max-width: 500px;
-            width: 90%;
-            max-height: 80vh;
-            overflow-y: auto;
-            transform: scale(0.9);
-            transition: transform 0.2s ease-out;
-        `;
-
-    // 创建标题
-    const title = document.createElement('h3');
-    title.textContent = '请选择要跳转的地址';
-    title.style.cssText = `
-            margin: 0 0 1rem 0;
-            color: var(--vp-c-text);
-            font-size: 1.1rem;
-            text-align: center;
-        `;
-
-    // 创建包名显示
-    const packageInfo = document.createElement('p');
-    packageInfo.textContent = packageName;
-    packageInfo.style.cssText = `
-            margin: 0 0 1.5rem 0;
-            color: var(--vp-c-text-2);
-            font-size: 0.9rem;
-            text-align: center;
-            word-break: break-all;
-        `;
-
-    // 创建链接列表容器
-    const linkList = document.createElement('div');
-    linkList.style.cssText = `
-            display: flex;
-            flex-direction: column;
-            gap: 0.5rem;
-            margin-bottom: 1rem;
-        `;
-
-    // 添加NPM镜像选项
-    const npmSection = document.createElement('div');
-    npmSection.style.marginBottom = '1rem';
-    npmSection.style.textAlign = 'center';
-
-    // const npmTitle = document.createElement('h4');
-    // npmTitle.textContent = 'NPM 镜像';
-    // npmTitle.style.cssText = `
-    //     margin: 0 0 0.5rem 0;
-    //     color: var(--vp-c-text);
-    //     font-size: 1rem;
-    //     font-weight: normal;
-    // `;
-
-    // npmSection.appendChild(npmTitle);
-
-    NPM_MIRRORS.forEach(mirror =>
+    const selector = document.createElement('dialog');
+    selector.setAttribute('aria-label', '选择软件包链接');
+    selector.className = 'tm-market-links';
+    controls(selector, 'var(--vp-c-brand,#7155c7)');
+    sheet('tm-market-link-style', `
+      dialog.tm-market-links { box-sizing:border-box; width:min(500px,92vw); max-height:84dvh; overflow:auto; overscroll-behavior:contain;
+        margin:auto; padding:24px; border-radius:22px; border:1px solid var(--tm-line);
+        background:var(--vp-c-bg,var(--tm-bg));color:var(--vp-c-text-1,var(--tm-fg));box-shadow:var(--tm-shadow); }
+      dialog.tm-market-links::backdrop {background:#11132570}
+      dialog.tm-market-links h3 { margin:0;font:650 20px/1.4 var(--tm-font); }
+      dialog.tm-market-links p { margin:6px 0 20px;word-break:break-all;color:var(--vp-c-text-2,var(--tm-muted)); }
+      dialog.tm-market-links button { display:flex;align-items:center;width:100%;margin-top:8px;border-radius:12px;
+        gap:12px;padding:12px 15px;min-height:46px;color:inherit; background:var(--vp-c-bg-soft,var(--tm-soft));border:1px solid transparent; }
+      dialog.tm-market-links button:hover { border-color:var(--tm-accent); }
+      dialog.tm-market-links button:last-child { margin-top:18px;justify-content:center;background:none;border-color:var(--tm-line); }
+      dialog.tm-market-links button span { margin-left:auto;color:var(--tm-accent);font-size:18px; }
+    `);
+    selector.innerHTML = '<h3>选择打开方式</h3><p></p>';
+    selector.querySelector('p')!.textContent = packageName;
+    function addLink(label: string, url: string)
     {
-      const linkButton = document.createElement('button');
-      linkButton.textContent = mirror.name;
-      linkButton.style.cssText = `
-                padding: 0.75rem 1rem;
-                border: 1px solid var(--vp-c-divider);
-                background-color: var(--vp-c-bg-soft);
-                color: var(--vp-c-text);
-                border-radius: 4px;
-                cursor: pointer;
-                transition: all 0.2s;
-                text-align: center;
-                font-size: 0.9rem;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                gap: 0.5rem;
-                width: 100%;
-            `;
-
-      const icon = document.createElement('span');
-      icon.innerHTML = '📦';
-      icon.style.fontSize = '1.2rem';
-
-      linkButton.appendChild(icon);
-
-      linkButton.addEventListener('mouseenter', () =>
-      {
-        linkButton.style.backgroundColor = 'var(--vp-c-brand)';
-        linkButton.style.color = 'var(--vp-c-bg)';
-        linkButton.style.transform = 'translateY(-1px)';
-      });
-
-      linkButton.addEventListener('mouseleave', () =>
-      {
-        linkButton.style.backgroundColor = 'var(--vp-c-bg-soft)';
-        linkButton.style.color = 'var(--vp-c-text)';
-        linkButton.style.transform = 'translateY(0)';
-      });
-
-      linkButton.addEventListener('click', () =>
-      {
-        const fullUrl = mirror.url + packageName;
-        window.open(fullUrl, '_blank');
-        closeEnhancedMirrorSelector();
-      });
-
-      npmSection.appendChild(linkButton);
-    });
-
-    linkList.appendChild(npmSection);
-
-    // 添加Repository和Homepage选项
-    const pluginData = findPluginData(packageName);
-    let repositoryUrl = null;
-    let homepageUrl = null;
-
-    // 尝试从插件数据中获取链接
-    if (pluginData && pluginData.package && pluginData.package.links)
-    {
-      repositoryUrl = pluginData.package.links.repository;
-      homepageUrl = pluginData.package.links.homepage;
+      const button = document.createElement('button');
+      button.textContent = label;
+      const arrow = document.createElement('span');
+      arrow.textContent = '↗';
+      arrow.setAttribute('aria-hidden', 'true');
+      button.append(arrow);
+      button.onclick = () => { window.open(url, '_blank', 'noopener'); dismiss(); };
+      selector.append(button);
     }
-
-    // 如果没有从插件数据获取到，尝试从页面元素获取
-    if (!repositoryUrl && githubLink)
-    {
-      repositoryUrl = githubLink.href;
-    }
-
-    // 添加Repository选项
-    if (repositoryUrl)
-    {
-      const repoSection = document.createElement('div');
-      repoSection.style.marginBottom = '1rem';
-      repoSection.style.textAlign = 'center';
-
-      // const repoTitle = document.createElement('h4');
-      // repoTitle.textContent = 'Repository (仓库)';
-      // repoTitle.style.cssText = `
-      //     margin: 0 0 0.5rem 0;
-      //     color: var(--vp-c-text);
-      //     font-size: 1rem;
-      //     font-weight: normal;
-      // `;
-
-      // repoSection.appendChild(repoTitle);
-
-      const repoButton = document.createElement('button');
-      repoButton.textContent = 'GitHub 仓库';
-      repoButton.style.cssText = `
-                padding: 0.75rem 1rem;
-                border: 1px solid var(--vp-c-divider);
-                background-color: var(--vp-c-bg-soft);
-                color: var(--vp-c-text);
-                border-radius: 4px;
-                cursor: pointer;
-                transition: all 0.2s;
-                text-align: center;
-                font-size: 0.9rem;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                gap: 0.5rem;
-                width: 100%;
-            `;
-
-      const repoIcon = document.createElement('span');
-      repoIcon.innerHTML = '📁';
-      repoIcon.style.fontSize = '1.2rem';
-
-      repoButton.appendChild(repoIcon);
-
-      repoButton.addEventListener('mouseenter', () =>
-      {
-        repoButton.style.backgroundColor = 'var(--vp-c-brand)';
-        repoButton.style.color = 'var(--vp-c-bg)';
-        repoButton.style.transform = 'translateY(-1px)';
-      });
-
-      repoButton.addEventListener('mouseleave', () =>
-      {
-        repoButton.style.backgroundColor = 'var(--vp-c-bg-soft)';
-        repoButton.style.color = 'var(--vp-c-text)';
-        repoButton.style.transform = 'translateY(0)';
-      });
-
-      repoButton.addEventListener('click', () =>
-      {
-        window.open(repositoryUrl, '_blank');
-        closeEnhancedMirrorSelector();
-      });
-
-      repoSection.appendChild(repoButton);
-      linkList.appendChild(repoSection);
-    }
-
-    // 添加Homepage选项
-    if (homepageUrl)
-    {
-      const homeSection = document.createElement('div');
-      homeSection.style.marginBottom = '1rem';
-      homeSection.style.textAlign = 'center';
-
-      // const homeTitle = document.createElement('h4');
-      // homeTitle.textContent = 'Homepage (主页)';
-      // homeTitle.style.cssText = `
-      //     margin: 0 0 0.5rem 0;
-      //     color: var(--vp-c-text);
-      //     font-size: 1rem;
-      //     font-weight: normal;
-      // `;
-
-      // homeSection.appendChild(homeTitle);
-
-      const homeButton = document.createElement('button');
-      homeButton.textContent = '项目主页';
-      homeButton.style.cssText = `
-                padding: 0.75rem 1rem;
-                border: 1px solid var(--vp-c-divider);
-                background-color: var(--vp-c-bg-soft);
-                color: var(--vp-c-text);
-                border-radius: 4px;
-                cursor: pointer;
-                transition: all 0.2s;
-                text-align: center;
-                font-size: 0.9rem;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                gap: 0.5rem;
-                width: 100%;
-            `;
-
-      const homeIcon = document.createElement('span');
-      homeIcon.innerHTML = '🏠';
-      homeIcon.style.fontSize = '1.2rem';
-
-      homeButton.appendChild(homeIcon);
-
-      homeButton.addEventListener('mouseenter', () =>
-      {
-        homeButton.style.backgroundColor = 'var(--vp-c-brand)';
-        homeButton.style.color = 'var(--vp-c-bg)';
-        homeButton.style.transform = 'translateY(-1px)';
-      });
-
-      homeButton.addEventListener('mouseleave', () =>
-      {
-        homeButton.style.backgroundColor = 'var(--vp-c-bg-soft)';
-        homeButton.style.color = 'var(--vp-c-text)';
-        homeButton.style.transform = 'translateY(0)';
-      });
-
-      homeButton.addEventListener('click', () =>
-      {
-        window.open(homepageUrl, '_blank');
-        closeEnhancedMirrorSelector();
-      });
-
-      homeSection.appendChild(homeButton);
-      linkList.appendChild(homeSection);
-    }
-
-    // 创建取消按钮
-    const cancelButton = document.createElement('button');
-    cancelButton.textContent = '取消';
-    cancelButton.style.cssText = `
-            margin-top: 1rem;
-            padding: 0.5rem 1rem;
-            border: 1px solid var(--vp-c-divider);
-            background-color: var(--vp-c-bg);
-            color: var(--vp-c-text-2);
-            border-radius: 4px;
-            cursor: pointer;
-            width: 100%;
-            transition: all 0.2s;
-        `;
-
-    cancelButton.addEventListener('mouseenter', () =>
-    {
-      cancelButton.style.backgroundColor = 'var(--vp-c-bg-soft)';
-      cancelButton.style.color = 'var(--vp-c-text)';
-      cancelButton.style.transform = 'translateY(-1px)';
-    });
-
-    cancelButton.addEventListener('mouseleave', () =>
-    {
-      cancelButton.style.backgroundColor = 'var(--vp-c-bg)';
-      cancelButton.style.color = 'var(--vp-c-text-2)';
-      cancelButton.style.transform = 'translateY(0)';
-    });
-
-    cancelButton.addEventListener('click', closeEnhancedMirrorSelector);
-
-    // 组装选择器
-    selector.appendChild(title);
-    selector.appendChild(packageInfo);
-    selector.appendChild(linkList);
-    selector.appendChild(cancelButton);
-    overlay.appendChild(selector);
-
-    // 插入到页面
-    document.body.appendChild(overlay);
-
-    // 禁用背景滚动
-    document.body.style.overflow = 'hidden';
-
-    // 触发动画
-    setTimeout(() =>
-    {
-      overlay.style.opacity = '1';
-      selector.style.transform = 'scale(1)';
-    }, 10);
-
-    // 关闭选择器函数
-    function closeEnhancedMirrorSelector()
-    {
-      overlay.style.opacity = '0';
-      selector.style.transform = 'scale(0.9)';
-
-      setTimeout(() =>
-      {
-        overlay.remove();
-        document.body.style.overflow = '';
-      }, 200);
-    }
-
-    // 点击遮罩层关闭
-    overlay.addEventListener('click', (e: MouseEvent) =>
-    {
-      if (e.target === overlay)
-      {
-        closeEnhancedMirrorSelector();
-      }
-    });
-
-    // ESC键关闭
-    const handleEscKey = (e: KeyboardEvent): void =>
-    {
-      if (e.key === 'Escape')
-      {
-        closeEnhancedMirrorSelector();
-        document.removeEventListener('keydown', handleEscKey);
-      }
-    };
-    document.addEventListener('keydown', handleEscKey);
+    for (const mirror of NPM_MIRRORS) addLink(mirror.name, mirror.url + packageName);
+    const links = findPluginData(packageName)?.package.links;
+    const repository = links?.repository || githubLink?.href;
+    if (repository) addLink('GitHub 仓库', repository);
+    if (links?.homepage) addLink('项目主页', links.homepage);
+    const cancel = document.createElement('button');
+    cancel.textContent = '取消';
+    selector.append(cancel);
+    const dismiss = modal(selector, document.activeElement === document.body ? marketPackage : document.activeElement);
+    cancel.onclick = dismiss;
   }
 
   // 检查是否为标准npm包地址
@@ -1763,11 +764,17 @@ interface FetchResult
       return;
     }
 
-    const backToTopBtn = document.createElement('div');
+    const backToTopBtn = document.createElement('button');
+    backToTopBtn.type = 'button';
+    backToTopBtn.title = '返回顶部';
+    backToTopBtn.setAttribute('aria-label', '返回顶部');
+    controls(backToTopBtn);
     backToTopBtn.className = 'dynamic-back-to-top';
     backToTopBtn.style.cssText = `
             position: fixed;
             right: 20px;
+            border: 0;
+            padding: 0;
             bottom: 20px;
             width: 50px;
             height: 50px;
@@ -1797,12 +804,14 @@ interface FetchResult
             </svg>
         `;
 
+    const scrolled = counter('%');
+    progressText.append(scrolled.el);
     backToTopBtn.appendChild(progressText);
     document.body.appendChild(backToTopBtn);
 
     backToTopBtn.addEventListener('click', () =>
     {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      window.scrollTo({ top: 0, behavior: canAnimate() ? 'smooth' : 'instant' });
     });
 
     const handleScroll = () =>
@@ -1812,6 +821,7 @@ interface FetchResult
       const clientHeight = document.documentElement.clientHeight;
       const scrollableHeight = scrollHeight - clientHeight;
 
+      backToTopBtn.inert = scrollableHeight <= 0 || scrollTop <= clientHeight / 2;
       if (scrollableHeight <= 0)
       {
         backToTopBtn.style.opacity = '0';
@@ -1833,26 +843,19 @@ interface FetchResult
 
       if (percentage >= 98)
       {
-        if (backToTopBtn.innerHTML !== arrowSvg)
-        {
-          backToTopBtn.innerHTML = arrowSvg;
-        }
-      } else
+        if (!backToTopBtn.querySelector('svg')) backToTopBtn.innerHTML = arrowSvg;
+      }
+      else if (!backToTopBtn.inert)
       {
-        const textNode = backToTopBtn.querySelector('.progress-text');
-        if (textNode)
-        {
-          textNode.textContent = `${percentage}%`;
-        } else
-        {
-          backToTopBtn.innerHTML = '';
-          backToTopBtn.appendChild(progressText);
-          progressText.textContent = `${percentage}%`;
-        }
+        if (progressText.parentNode !== backToTopBtn) backToTopBtn.replaceChildren(progressText);
+        scrolled.set(percentage);
       }
     };
-
-    window.addEventListener('scroll', handleScroll, { passive: true });
+    let frame = 0;
+    window.addEventListener('scroll', () =>
+    {
+      if (!frame) frame = requestAnimationFrame(() => { frame = 0; handleScroll(); });
+    }, { passive: true });
     handleScroll(); // Initial check
 
     log('已添加动态返回顶部按钮');
@@ -2350,8 +1353,12 @@ interface FetchResult
             clearInterval(intervalId);
           }
 
+          const values = [counter('',2),counter('',2),counter('',2)];
+          for (const value of values) value.el.format = { minimumIntegerDigits: 2, useGrouping: false };
           const updateTimeDiff = (): void =>
           {
+            if (!timeDiffElement.isConnected && intervalId) { clearInterval(intervalId); return; }
+            if (document.hidden) return;
             const now = new Date();
             const diff = now.getTime() - lastUpdateTime.getTime();
 
@@ -2363,11 +1370,11 @@ interface FetchResult
             }
 
             const totalSeconds = Math.floor(diff / 1000);
-            const hours = String(Math.floor(totalSeconds / 3600)).padStart(2, '0');
-            const minutes = String(Math.floor((totalSeconds % 3600) / 60)).padStart(2, '0');
-            const seconds = String(totalSeconds % 60).padStart(2, '0');
-
-            timeDiffElement.textContent = `距离上次更新已经过去 ${hours} 小时 ${minutes} 分钟 ${seconds} 秒`;
+            if (!timeDiffElement.contains(values[0].el))
+              timeDiffElement.replaceChildren('距离上次更新已经过去 ', values[0].el,' 小时 ',values[1].el,' 分钟 ',values[2].el,' 秒');
+            values[0].set(Math.floor(totalSeconds / 3600));
+            values[1].set(Math.floor(totalSeconds / 60) % 60);
+            values[2].set(totalSeconds % 60);
           };
 
           updateTimeDiff();

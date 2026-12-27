@@ -1,3 +1,8 @@
+import { sheet } from '../../ui/base';
+import { controls, spotlight } from '../../ui/controls';
+import { animate, panelMotion } from '../../ui/motion';
+import { counter } from '../../ui/counter';
+
 // ASMR音频声道控制脚本
 // 在ASMR网站上添加音频声道控制功能，支持声道平衡、独立音量控制和反转
 
@@ -24,576 +29,163 @@
   let isPanelVisible = false;
   let panelElement: HTMLElement | null = null;
 
-  // 创建触发按钮
-  function createTriggerButton(): HTMLElement
+  let trigger: HTMLButtonElement;
+  const leftCount = counter('%', 3);
+  const rightCount = counter('%', 3);
+  const panCount = counter('%', 3);
+
+  function createTriggerButton()
   {
-    const button = document.createElement('button');
-    button.id = 'channel-control-trigger';
-    button.tabIndex = 0;
-    button.type = 'button';
-    button.className = 'q-btn q-btn-item non-selectable no-outline q-btn--flat q-btn--round q-btn--actionable q-focusable q-hoverable';
-    button.style.cssText = `
-      min-width: 32px;
-      min-height: 32px;
-      padding: 0;
-      font-size: 18px;
-    `;
-    button.setAttribute('data-v-627ee493', '');
-    button.innerHTML = `
-      <span class="q-focus-helper"></span>
-      <span class="q-btn__wrapper col row q-anchor--skip">
-        <span class="q-btn__content text-center col items-center q-anchor--skip justify-center row">
-          <i aria-hidden="true" role="img" class="q-icon notranslate material-icons">graphic_eq</i>
-        </span>
-      </span>
-    `;
-
-    // 点击按钮切换面板显示/隐藏
-    button.addEventListener('click', (e) =>
+    trigger = document.createElement('button');
+    trigger.id = 'channel-control-trigger';
+    trigger.className = 'q-btn q-btn--flat q-btn--round';
+    trigger.type = 'button';
+    trigger.title = '声道控制';
+    trigger.setAttribute('aria-label', trigger.title);
+    trigger.setAttribute('aria-expanded', 'false');
+    trigger.setAttribute('aria-controls', 'channel-control-panel-wrapper');
+    trigger.style.cssText = 'display:grid;place-items:center;min-width:34px;min-height:34px;border:none;border-radius:50%;padding:0;color:inherit;background:transparent';
+    trigger.innerHTML = '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 10v4m4-9v14m5-17v20m5-15v10m4-7v4"/></svg>';
+    controls(trigger, '#00a890');
+    trigger.onclick = event =>
     {
-      e.stopPropagation();
-      togglePanel();
-    });
-
-    return button;
+      event.stopPropagation();
+      setPanel(!isPanelVisible);
+    };
+    return trigger;
   }
 
-  // 创建声道控制面板
-  function createChannelControlPanel(): HTMLElement
+  function setPanel(open: boolean)
   {
-    const wrapper = document.createElement('div');
-    wrapper.id = 'channel-control-panel-wrapper';
-    wrapper.style.cssText = `
-      position: fixed;
-      bottom: 120px;
-      right: 20px;
-      z-index: 9999;
-      display: none;
-    `;
-
-    const container = document.createElement('div');
-    container.id = 'channel-control-panel';
-    container.style.cssText = `
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      padding: 12px;
-      background: rgba(255, 255, 255, 0.98);
-      border-radius: 12px;
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
-      user-select: none;
-      min-width: 280px;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      backdrop-filter: blur(10px);
-    `;
-    container.setAttribute('data-v-627ee493', '');
-
-    // 标题栏（带关闭按钮）
-    const header = document.createElement('div');
-    header.style.cssText = `
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 4px;
-    `;
-
-    const title = document.createElement('span');
-    title.textContent = '🎧 声道控制';
-    title.style.cssText = `
-      font-size: 14px;
-      font-weight: 600;
-      color: #333;
-    `;
-
-    // 关闭按钮
-    const closeButton = document.createElement('button');
-    closeButton.textContent = '✕';
-    closeButton.style.cssText = `
-      width: 24px;
-      height: 24px;
-      border: none;
-      background: transparent;
-      color: #666;
-      font-size: 18px;
-      cursor: pointer;
-      border-radius: 4px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: all 0.2s;
-      padding: 0;
-      line-height: 1;
-    `;
-
-    closeButton.addEventListener('click', () =>
-    {
-      hidePanel();
-    });
-
-    closeButton.addEventListener('mouseenter', () =>
-    {
-      closeButton.style.background = '#f0f0f0';
-      closeButton.style.color = '#333';
-    });
-
-    closeButton.addEventListener('mouseleave', () =>
-    {
-      closeButton.style.background = 'transparent';
-      closeButton.style.color = '#666';
-    });
-
-    header.appendChild(title);
-    header.appendChild(closeButton);
-
-    // 平衡控制区域
-    const balanceSection = createBalanceControl();
-
-    // 分隔线
-    const divider = document.createElement('div');
-    divider.style.cssText = `
-      height: 1px;
-      background: linear-gradient(to right, transparent, #ddd, transparent);
-      margin: 4px 0;
-    `;
-
-    // 独立音量控制区域
-    const volumeSection = createVolumeControls();
-
-    // 按钮区域
-    const buttonSection = createButtonControls();
-
-    container.appendChild(header);
-    container.appendChild(balanceSection);
-    container.appendChild(divider);
-    container.appendChild(volumeSection);
-    container.appendChild(buttonSection);
-
-    wrapper.appendChild(container);
-    return wrapper;
+    const panel = panelElement;
+    if (!panel || isPanelVisible === open) return;
+    isPanelVisible = open;
+    trigger.setAttribute('aria-expanded', String(open));
+    panel.hidden = false;
+    panel.inert = !open;
+    panelMotion(panel, trigger, !open, () => { if (!isPanelVisible) panel.hidden = true; });
+    if (open) panel.querySelector('input')?.focus({ preventScroll: true });
+    else if (trigger.isConnected) trigger.focus({ preventScroll: true });
   }
 
-  // 切换面板显示/隐藏
-  function togglePanel()
+  function createChannelControlPanel()
   {
-    if (isPanelVisible)
-    {
-      hidePanel();
-    } else
-    {
-      showPanel();
-    }
-  }
-
-  // 显示面板
-  function showPanel()
-  {
-    if (panelElement)
-    {
-      panelElement.style.display = 'block';
-      isPanelVisible = true;
-    }
-  }
-
-  // 隐藏面板
-  function hidePanel()
-  {
-    if (panelElement)
-    {
-      panelElement.style.display = 'none';
-      isPanelVisible = false;
-    }
-  }
-
-  // 创建平衡控制
-  function createBalanceControl(): HTMLElement
-  {
-    const section = document.createElement('div');
-    section.style.cssText = `
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    `;
-
-    // 标签和值显示
-    const labelRow = document.createElement('div');
-    labelRow.style.cssText = `
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 12px;
-      color: #666;
-    `;
-    labelRow.innerHTML = `
-      <span>声道平衡</span>
-      <span id="balance-value" style="font-weight: 600; color: #00bfa5;">居中</span>
-    `;
-
-    // 滑块容器
-    const sliderContainer = document.createElement('div');
-    sliderContainer.style.cssText = `
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    `;
-
-    // 左标签
-    const leftLabel = document.createElement('span');
-    leftLabel.textContent = 'L';
-    leftLabel.style.cssText = `
-      font-size: 12px;
-      font-weight: 600;
-      color: #2196f3;
-      min-width: 16px;
-    `;
-
-    // 平衡滑块
-    const balanceSlider = document.createElement('input');
-    balanceSlider.type = 'range';
-    balanceSlider.id = 'balance-slider';
-    balanceSlider.min = '-100';
-    balanceSlider.max = '100';
-    balanceSlider.value = '0';
-    balanceSlider.style.cssText = `
-      flex: 1;
-      height: 6px;
-      border-radius: 3px;
-      outline: none;
-      -webkit-appearance: none;
-      background: linear-gradient(to right, #2196f3 0%, #00bfa5 50%, #ff9800 100%);
-      cursor: pointer;
-    `;
-
-    // 滑块样式
-    if (!document.getElementById('channel-control-styles'))
-    {
-      const style = document.createElement('style');
-      style.id = 'channel-control-styles';
-      style.textContent = `
-        #balance-slider::-webkit-slider-thumb {
-          -webkit-appearance: none;
-          appearance: none;
-          width: 18px;
-          height: 18px;
-          border-radius: 50%;
-          background: white;
-          border: 3px solid #00bfa5;
-          cursor: pointer;
-          box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
-          transition: all 0.2s;
-        }
-        #balance-slider::-webkit-slider-thumb:hover {
-          transform: scale(1.2);
-          border-color: #00897b;
-        }
-        #balance-slider::-moz-range-thumb {
-          width: 18px;
-          height: 18px;
-          border-radius: 50%;
-          background: white;
-          border: 3px solid #00bfa5;
-          cursor: pointer;
-          box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
-          transition: all 0.2s;
-        }
-        #balance-slider::-moz-range-thumb:hover {
-          transform: scale(1.2);
-          border-color: #00897b;
-        }
-        .volume-slider::-webkit-slider-thumb {
-          -webkit-appearance: none;
-          appearance: none;
-          width: 16px;
-          height: 16px;
-          border-radius: 50%;
-          background: white;
-          border: 2px solid currentColor;
-          cursor: pointer;
-          box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
-        }
-        .volume-slider::-moz-range-thumb {
-          width: 16px;
-          height: 16px;
-          border-radius: 50%;
-          background: white;
-          border: 2px solid currentColor;
-          cursor: pointer;
-          box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
-        }
-      `;
-      document.head.appendChild(style);
-    }
-
-    // 右标签
-    const rightLabel = document.createElement('span');
-    rightLabel.textContent = 'R';
-    rightLabel.style.cssText = `
-      font-size: 12px;
-      font-weight: 600;
-      color: #ff9800;
-      min-width: 16px;
-      text-align: right;
-    `;
-
-    // 平衡滑块事件
-    balanceSlider.addEventListener('input', (e) =>
-    {
-      const value = parseInt((e.target as HTMLInputElement).value);
-      balance = value / 100;
-      updateBalanceDisplay(value);
-      applyAudioSettings();
-    });
-
-    sliderContainer.appendChild(leftLabel);
-    sliderContainer.appendChild(balanceSlider);
-    sliderContainer.appendChild(rightLabel);
-
-    section.appendChild(labelRow);
-    section.appendChild(sliderContainer);
-
-    return section;
-  }
-
-  // 创建音量控制
-  function createVolumeControls(): HTMLElement
-  {
-    const section = document.createElement('div');
-    section.style.cssText = `
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    `;
-
-    // 左声道控制
-    const leftControl = createVolumeSlider('left', 'L', '#2196f3', '◀️');
-    // 右声道控制
-    const rightControl = createVolumeSlider('right', 'R', '#ff9800', '▶️');
-
-    section.appendChild(leftControl);
-    section.appendChild(rightControl);
-
-    return section;
-  }
-
-  // 创建单个音量滑块
-  function createVolumeSlider(channel: string, label: string, color: string, icon: string): HTMLElement
-  {
-    const container = document.createElement('div');
-    container.style.cssText = `
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    `;
-
-    // 标签行
-    const labelRow = document.createElement('div');
-    labelRow.style.cssText = `
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 11px;
-      color: #666;
-    `;
-    labelRow.innerHTML = `
-      <span>${icon} ${label}声道</span>
-      <span id="${channel}-volume-value" style="font-weight: 600; color: ${color};">100%</span>
-    `;
-
-    // 滑块容器
-    const sliderContainer = document.createElement('div');
-    sliderContainer.style.cssText = `
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    `;
-
-    // 音量滑块
-    const slider = document.createElement('input');
-    slider.type = 'range';
-    slider.id = `${channel}-volume-slider`;
-    slider.className = 'volume-slider';
-    slider.min = '0';
-    slider.max = '100';
-    slider.value = '100';
-    slider.style.cssText = `
-      flex: 1;
-      height: 4px;
-      border-radius: 2px;
-      outline: none;
-      -webkit-appearance: none;
-      background: linear-gradient(to right, ${color} 0%, ${color} 100%);
-      cursor: pointer;
-      color: ${color};
-    `;
-
-    // 滑块事件
-    slider.addEventListener('input', (e) =>
-    {
-      const value = parseInt((e.target as HTMLInputElement).value);
-      if (channel === 'left')
-      {
-        leftVolume = value / 100;
-      } else
-      {
-        rightVolume = value / 100;
+    const panel = document.createElement('div');
+    panel.id = 'channel-control-panel-wrapper';
+    panel.hidden = true;
+    controls(panel, '#00a58e');
+    panel.setAttribute('role', 'dialog');
+    panel.setAttribute('aria-label', '声道控制');
+    sheet('channel-control-styles', `
+      #channel-control-panel-wrapper {
+        position:fixed; right:clamp(12px, 2vw, 24px); bottom:min(118px,16vh); z-index:9999;
+        width:min(350px,calc(100vw - 24px)); max-height:80dvh; overflow:auto; overscroll-behavior:contain;
+        color:var(--tm-fg); background:var(--tm-bg); box-shadow:var(--tm-shadow); border-radius:22px;
+        border:1px solid var(--tm-line); font: 14px/1.5 var(--tm-font); user-select:none;
       }
-      updateVolumeDisplay(channel, value);
-      applyAudioSettings();
-    });
-
-    sliderContainer.appendChild(slider);
-    container.appendChild(labelRow);
-    container.appendChild(sliderContainer);
-
-    return container;
-  }
-
-  // 创建按钮控制
-  function createButtonControls(): HTMLElement
-  {
-    const section = document.createElement('div');
-    section.style.cssText = `
-      display: flex;
-      gap: 8px;
-      margin-top: 4px;
-    `;
-
-    // 反转按钮
-    const swapButton = document.createElement('button');
-    swapButton.id = 'swap-channel-btn';
-    swapButton.textContent = '🔄 反转声道';
-    swapButton.style.cssText = `
-      flex: 1;
-      padding: 8px 12px;
-      background: ${isSwapped ? '#ff5252' : '#f5f5f5'};
-      color: ${isSwapped ? 'white' : '#333'};
-      border: none;
-      border-radius: 6px;
-      font-size: 12px;
-      font-weight: 500;
-      cursor: pointer;
-      transition: all 0.2s;
-    `;
-
-    swapButton.addEventListener('click', () =>
+      #channel-control-panel { padding:20px; display:grid; gap:17px; }
+      #channel-control-panel :is(header,label,footer,.routes) { display:flex; justify-content:space-between; align-items:center; gap:10px; }
+      #channel-control-panel header { font-size:18px; font-weight:650; }
+      #channel-control-panel button { font-weight:600; font-size:14px; padding:0; border:0; color:inherit; background:var(--tm-soft); border-radius:12px; height:40px; flex:1; }
+      #channel-control-panel header button { display:grid; place-items:center; flex:none; width:30px; height:30px; border-radius:50%; }
+      #channel-control-panel .routes { background-color:var(--tm-soft); border-radius:12px; padding:11px 14px; justify-content:space-around; font-size:13px; font-weight:600; }
+      #channel-control-panel .routes b { font-size:16px; margin-right:6px; }
+      #channel-control-panel output { color:var(--rail); font-weight:600; }
+      #channel-control-panel input[type=range] { appearance:none; display:block; width:100%; margin:6px 0 0; height:22px; padding:0; border:none; cursor:pointer; background:linear-gradient(90deg,var(--rail) var(--value),var(--tm-line) var(--value)) center/100% 5px no-repeat; }
+      #channel-control-panel #balance-slider { background:linear-gradient(90deg,#2196f3,#00bfa5,#ff9800) center/100% 5px no-repeat; }
+      #channel-control-panel input::-webkit-slider-thumb { appearance:none; width:18px; height:18px; background:white; border:3px solid var(--rail); box-shadow:0 1px 5px #0003; border-radius:50%; transition:scale .2s var(--tm-spring); }
+      #channel-control-panel input::-moz-range-thumb { width:14px; height:14px; border:3px solid var(--rail); border-radius:50%; background:white; }
+      #channel-control-panel input:active::-webkit-slider-thumb { scale:1.16; }
+      #channel-control-panel #swap-channel-btn { flex:1.6; background:#087e71; color:white; }
+      #channel-control-panel #swap-channel-btn[aria-pressed=true] { background:#c84050; }
+      #channel-control-panel small { color:var(--tm-muted); font-size:12px; }
+    `);
+    panel.innerHTML = `
+      <div id="channel-control-panel">
+        <header>声道控制<button type="button" aria-label="关闭"><svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M3 3l10 10M13 3L3 13"/></svg></button></header>
+        <div class="routes" aria-live="polite"><span><b style="color:#2196f3">L</b><span></span></span><span><b style="color:#ed941b">R</b><span></span></span></div>
+        <footer><button id="swap-channel-btn" type="button">交换左右声道</button><button type="button">重置</button></footer>
+        <small>平衡与音量按输出耳侧生效。重置后左右等增益。</small>
+      </div>`;
+    const footer = panel.querySelector('footer')!;
+    const routing = panel.querySelector<HTMLElement>('.routes')!;
+    const gains = [counter('%'), counter('%')];
+    routing.querySelectorAll('b').forEach((label, index) =>
     {
-      isSwapped = !isSwapped;
-      swapButton.style.background = isSwapped ? '#ff5252' : '#f5f5f5';
-      swapButton.style.color = isSwapped ? 'white' : '#333';
-      applyAudioSettings();
+      const gain = document.createElement('small');
+      gain.style.cssText = 'display:block;font-weight:500;text-align:center';
+      gain.append('增益 ', gains[index].el);
+      label.parentElement!.append(gain);
     });
-
-    swapButton.addEventListener('mouseenter', () =>
+    spotlight(routing);
+    panel.querySelector('header button')!.addEventListener('click', () => setPanel(false));
+    footer.firstElementChild!.addEventListener('click', () => { isSwapped = !isSwapped; sync(); });
+    footer.lastElementChild!.addEventListener('click', () =>
     {
-      if (!isSwapped)
+      balance = 0;
+      leftVolume = rightVolume = 1;
+      isSwapped = false;
+      sync();
+    });
+    const sliders = [
+      { id:'balance', text:'声道平衡', color:'#069886', count:panCount, update:(n:number) => balance = n },
+      { id:'left-volume', text:'左耳音量', color:'#208ce0', count:leftCount, update:(n:number) => leftVolume = n },
+      { id:'right-volume', text:'右耳音量', color:'#d77c08', count:rightCount, update:(n:number) => rightVolume = n },
+    ].map(item =>
+    {
+      const block = document.createElement('div');
+      block.style.setProperty('--rail', item.color);
+      block.innerHTML = `<label for="${item.id}-slider">${item.text}<output id="${item.id}-value"><span></span></output></label>
+        <input id="${item.id}-slider" type="range" min="${item.id === 'balance' ? -100 : 0}" max="100">`;
+      const input = block.querySelector('input')!;
+      const output = block.querySelector('output')!;
+      const label = output.querySelector('span')!;
+      output.append(item.count.el);
+      input.oninput = () => { item.update(input.valueAsNumber / 100); sync(); };
+      footer.before(block);
+      return (n: number) =>
       {
-        swapButton.style.background = '#e0e0e0';
+        const value = Math.round(n * 100);
+        input.value = String(value);
+        input.style.setProperty('--value', value + '%');
+        const centered = item.id === 'balance' && !value;
+        if (item.id === 'balance') label.textContent = centered ? '居中' : value < 0 ? '左 ' : '右 ';
+        item.count.el.style.display = centered ? 'none' : 'inline-block';
+        item.count.set(Math.abs(value));
+        input.setAttribute('aria-valuetext', label.textContent + (centered ? '' : Math.abs(value) + '%'));
+      };
+    });
+    function sync()
+    {
+      const labels = routing.querySelectorAll('span > span');
+      const left = isSwapped ? '→ 右耳' : '→ 左耳';
+      if (labels[0].textContent !== left)
+      {
+        labels[0].textContent = left;
+        labels[1].textContent = isSwapped ? '→ 左耳' : '→ 右耳';
+        animate(routing, [{ scale: '.96', opacity: .6 }, { scale: '1', opacity: 1 }]);
       }
-    });
-
-    swapButton.addEventListener('mouseleave', () =>
-    {
-      swapButton.style.background = isSwapped ? '#ff5252' : '#f5f5f5';
-    });
-
-    // 重置按钮
-    const resetButton = document.createElement('button');
-    resetButton.textContent = '↺ 重置';
-    resetButton.style.cssText = `
-      flex: 1;
-      padding: 8px 12px;
-      background: #f5f5f5;
-      color: #333;
-      border: none;
-      border-radius: 6px;
-      font-size: 12px;
-      font-weight: 500;
-      cursor: pointer;
-      transition: all 0.2s;
-    `;
-
-    resetButton.addEventListener('click', () =>
-    {
-      resetAllSettings();
-    });
-
-    resetButton.addEventListener('mouseenter', () =>
-    {
-      resetButton.style.background = '#e0e0e0';
-    });
-
-    resetButton.addEventListener('mouseleave', () =>
-    {
-      resetButton.style.background = '#f5f5f5';
-    });
-
-    section.appendChild(swapButton);
-    section.appendChild(resetButton);
-
-    return section;
-  }
-
-  // 更新平衡显示
-  function updateBalanceDisplay(value: number)
-  {
-    const display = document.getElementById('balance-value');
-    if (!display) return;
-
-    if (value === 0)
-    {
-      display.textContent = '居中';
-      display.style.color = '#00bfa5';
-    } else if (value < 0)
-    {
-      display.textContent = `左 ${Math.abs(value)}%`;
-      display.style.color = '#2196f3';
-    } else
-    {
-      display.textContent = `右 ${value}%`;
-      display.style.color = '#ff9800';
+      const { finalLeftGain, finalRightGain } = outputGains();
+      gains[0].set(Math.round((isSwapped ? finalRightGain : finalLeftGain) * 1000) / 10);
+      gains[1].set(Math.round((isSwapped ? finalLeftGain : finalRightGain) * 1000) / 10);
+      footer.firstElementChild!.setAttribute('aria-pressed', String(isSwapped));
+      sliders[0](balance);
+      sliders[1](leftVolume);
+      sliders[2](rightVolume);
+      applyAudioSettings();
     }
-  }
-
-  // 更新音量显示
-  function updateVolumeDisplay(channel: string, value: number)
-  {
-    const display = document.getElementById(`${channel}-volume-value`);
-    if (display)
+    sync();
+    document.addEventListener('keydown', e =>
     {
-      display.textContent = `${value}%`;
-    }
-  }
-
-  // 重置所有设置
-  function resetAllSettings()
-  {
-    // 重置变量
-    leftVolume = 1.0;
-    rightVolume = 1.0;
-    balance = 0;
-    isSwapped = false;
-
-    // 重置UI
-    const balanceSlider = document.getElementById('balance-slider') as HTMLInputElement;
-    if (balanceSlider) balanceSlider.value = '0';
-    updateBalanceDisplay(0);
-
-    const leftSlider = document.getElementById('left-volume-slider') as HTMLInputElement;
-    if (leftSlider) leftSlider.value = '100';
-    updateVolumeDisplay('left', 100);
-
-    const rightSlider = document.getElementById('right-volume-slider') as HTMLInputElement;
-    if (rightSlider) rightSlider.value = '100';
-    updateVolumeDisplay('right', 100);
-
-    const swapButton = document.getElementById('swap-channel-btn') as HTMLButtonElement;
-    if (swapButton)
+      if (!isPanelVisible || e.key !== 'Escape') return;
+      e.preventDefault();
+      setPanel(false);
+    });
+    document.addEventListener('pointerdown', e =>
     {
-      swapButton.style.background = '#f5f5f5';
-      swapButton.style.color = '#333';
-    }
-
-    // 应用设置
-    applyAudioSettings();
+      if (isPanelVisible && e.target instanceof Node && !panel.contains(e.target) && !trigger.contains(e.target)) setPanel(false);
+    }, true);
+    return panel;
   }
 
   // 初始化音频处理
@@ -651,29 +243,7 @@
     gainNodeLeft.disconnect();
     gainNodeRight.disconnect();
 
-    // 计算最终的左右声道增益
-    // 平衡值影响：balance = -1 (全左) 到 1 (全右)
-    // balance < 0: 右声道音量降低，左声道获得右声道的部分音量
-    // balance > 0: 左声道音量降低，右声道获得左声道的部分音量
-
-    let finalLeftGain = leftVolume;
-    let finalRightGain = rightVolume;
-
-    // 应用平衡效果
-    if (balance < 0)
-    {
-      // 向左平衡：右声道音量降低，左声道增加
-      const balanceFactor = Math.abs(balance);
-      finalRightGain *= (1 - balanceFactor);
-      finalLeftGain *= (1 + balanceFactor * 0.5); // 左声道适度增加
-    } else if (balance > 0)
-    {
-      // 向右平衡：左声道音量降低，右声道增加
-      const balanceFactor = balance;
-      finalLeftGain *= (1 - balanceFactor);
-      finalRightGain *= (1 + balanceFactor * 0.5); // 右声道适度增加
-    }
-
+    const { finalLeftGain, finalRightGain } = outputGains();
     // 设置增益值
     gainNodeLeft.gain.value = finalLeftGain;
     gainNodeRight.gain.value = finalRightGain;
@@ -695,7 +265,15 @@
       gainNodeRight.connect(merger, 0, 1); // 右增益 -> 右输出
     }
 
-    console.log(`音频设置已应用 - 左:${finalLeftGain.toFixed(2)}, 右:${finalRightGain.toFixed(2)}, 平衡:${balance.toFixed(2)}, 反转:${isSwapped}`);
+  }
+
+  // 保持原来的平衡曲线。音量按输出端生效，不把两路信号互相混合。
+  function outputGains()
+  {
+    return {
+      finalLeftGain: leftVolume * (balance < 0 ? 1 - balance * 0.5 : 1 - balance),
+      finalRightGain: rightVolume * (balance > 0 ? 1 + balance * 0.5 : 1 + balance),
+    };
   }
 
   // 清理音频处理
@@ -747,7 +325,7 @@
     // 尝试将按钮插入到播放器控制栏
     const insertButtonToPlayer = () =>
     {
-      if (buttonInserted) return;
+      if (buttonInserted && triggerButton.isConnected) return;
 
       // 查找播放控制按钮组
       let controlRow: Element | null = null;
@@ -820,7 +398,7 @@
     // 插入控制面板到页面
     const insertPanelToPage = () =>
     {
-      if (panelInserted) return;
+      if (panelInserted && panel.isConnected) return;
 
       document.body.appendChild(panel);
       panelInserted = true;
@@ -874,9 +452,9 @@
     checkAudioElements();
 
     // 使用 MutationObserver 监听 DOM 变化
-    const observer = new MutationObserver((mutations) =>
+    const observer = new MutationObserver(records =>
     {
-      checkAudioElements();
+      if (records.some(record => !panel.contains(record.target))) checkAudioElements();
     });
 
     observer.observe(document.body, {
@@ -885,7 +463,13 @@
     });
 
     // 定期检查（作为备用方案）
-    setInterval(checkAudioElements, 2000);
+    const timer = window.setInterval(() => { if (!document.hidden) checkAudioElements(); }, 2000);
+    window.addEventListener('pagehide', event =>
+    {
+      if (event.persisted) return;
+      observer.disconnect();
+      clearInterval(timer);
+    }, { once: false });
   }
 
   // 页面加载完成后初始化

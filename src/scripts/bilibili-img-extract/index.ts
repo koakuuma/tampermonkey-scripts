@@ -1,13 +1,31 @@
+import { sheet } from '../../ui/base';
+import { controls } from '../../ui/controls';
+import { animate } from '../../ui/motion';
+import { notice } from '../../ui/notice';
+
 // Bilibili专栏原图链接提取2024改版
 // PC端B站专栏图片默认是经压缩过的webp。此脚本帮助用户点击按钮后获取哔哩哔哩专栏中所有原图的直链，方便使用其他工具批量下载原图。
 
 (function ()
 {
   'use strict';
-  const iconExtractLink = 'https://i0.hdslb.com/bfs/article/7a0cc21280e2ba013d2681cff4dee947312276085.png';
-  const iconCopyLink = 'https://i0.hdslb.com/bfs/article/cecac694c99629afbe764eb2b2066a46312276085.png';
-  const iconDownloadEach = 'https://i0.hdslb.com/bfs/article/0896498c861585719a122e0fc6ef5689312276085.png';
-  const iconDownloadMarkdown = 'https://www.svgrepo.com/show/510065/markdown.svg';
+  function icon(d: string)
+  {
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" stroke="#233447" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="${d}"/></svg>`;
+    return 'data:image/svg+xml,' + encodeURIComponent(svg);
+  }
+  const iconExtractLink = icon('M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4');
+  const iconCopyLink = icon('M8 8h12v13H8ZM15 5V3H4v13h1');
+  const iconDownloadEach = icon('M13 4H3v15h9M3 15l5-6 4 4m6-7v13m-4-4 4 4 4-4');
+  const iconDownloadMarkdown = icon('M2 5h20v14H2ZM5 15V9l3 4 3-4v6m6-6v6m-2-2 2 2 2-2');
+  const labels = ['导出原图链接', '复制原图链接', '逐张下载图片', '下载 Markdown'];
+  function feedback(button: HTMLButtonElement, text: string)
+  {
+    notice(text, 'success');
+    button.textContent = '✓';
+    button.title = text;
+    animate(button, [{ scale: '.88' }, { scale: '1' }]);
+  }
 
   function createButton(targetContainer: HTMLElement, showDownloadEach: boolean, isHorizontal: boolean, showMarkdownButton: boolean)
   {
@@ -66,25 +84,35 @@
       buttonsContainer.appendChild(buttonDownloadMD);
     }
 
+    controls(buttonsContainer, '#168ac4');
+    buttonsContainer.style.gap = '5px';
+    for (const button of buttonsContainer.querySelectorAll('button'))
+    {
+      button.type = 'button';
+      button.title = labels[Number(button.id.slice(-1)) - 1];
+      button.setAttribute('aria-label', button.title);
+    }
     targetContainer.appendChild(buttonsContainer);
+    animate(buttonsContainer, [{ opacity: 0, translate: '0 6px' }, { opacity: 1, translate: '0 0' }]);
   }
 
   function setButtonStyle(backgroundColor: string, width: number, height: number, icon: string)
   {
     return `
-            border-radius: 6px;
-            margin: 5px 0;
-            height: ${height}px;
-            width: ${width}px;
-            padding: 0px;
+            border-radius: 12px;
+            margin: 0;
+            height: ${Math.min(46, Math.max(36, height))}px;
+            width: ${Math.min(46, Math.max(36, width))}px;
+            padding: 0;
             background-color: ${backgroundColor};
-            color: black;
-            font-weight: bold;
+            color: #233447;
+            font: 600 13px/1.2 system-ui;
             overflow: hidden;
+            border: 1px solid #17213212;
             text-align: center;
-            box-shadow: inset 0 0 20px rgba(255, 255, 255, 1);
+            box-shadow: 0 2px 6px #101b2c0d;
             background-image: url(${icon});
-            background-size: 30px 30px;
+            background-size: 22px 22px;
             background-repeat: no-repeat;
             background-position: center;
         `;
@@ -136,7 +164,7 @@
     if (!modeFound)
     {
       alert('在正文中似乎并没有获取到图片……');
-      button.textContent = '无图片：点击无效，请刷新重试';
+      button.textContent = '—';
     } else
     {
       const urlStr = (mode === 'each' ? urlList : selectedUrls).join('\n');
@@ -145,15 +173,15 @@
       if (mode === true)
       {
         downloadTxt('bili_img_urls', urlStr);
-        button.innerHTML = `已提取${urlCount}张`;
+        feedback(button, `已提取${urlCount}张`);
       } else if (mode === false)
       {
         copyToClipboard(urlStr);
-        button.innerHTML = `已复制${urlCount}张`;
+        feedback(button, `已复制${urlCount}张`);
       } else if (mode === 'each')
       {
         downloadEachImage(selectedUrls);
-        button.innerHTML = '正在下载';
+        feedback(button, '正在下载');
       }
     }
   }
@@ -305,11 +333,11 @@
     if (download)
     {
       downloadTxt('bili_dyn_img_urls', urlStr);
-      button.innerHTML = '已整理';
+      feedback(button, '已整理');
     } else
     {
       copyToClipboard(urlStr);
-      button.innerHTML = '已复制';
+      feedback(button, '已复制');
     }
   }
 
@@ -350,24 +378,20 @@
             cursor: pointer;
         `;
 
-      const checkbox = document.createElement('div');
-      checkbox.classList.add('image-checkbox');
-      checkbox.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="30" height="30" fill="green" stroke="green" stroke-width="2"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>';
-      checkbox.style.cssText = `
-            position: absolute;
-            right: 5px;
-            bottom: 5px;
-            width: 30px;
-            height: 30px;
-            background-color: rgba(0, 0, 0, 0.7);
-            color: white;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-            z-index: 10;
-        `;
+      const checkbox = document.createElement('button');
+      checkbox.type = 'button';
+      checkbox.className = 'image-checkbox';
+      checkbox.setAttribute('aria-label', '选择原图');
+      checkbox.setAttribute('aria-pressed', 'true');
+      checkbox.textContent = '✓';
+      controls(checkbox, '#148459');
+      sheet('tm-bili-check', `
+        button.image-checkbox[data-tm-ui] { position:absolute;right:9px;bottom:9px;display:grid;place-items:center;
+          border:2px solid white;border-radius:50%;width:28px;height:28px;z-index:10;padding:0;
+          font:600 17px/1 system-ui;color:white;background:#148459;box-shadow:0 2px 8px #0002; }
+        button.image-checkbox[data-tm-ui][aria-pressed=false] { background:#20242b8c; }
+      `);
+      checkbox.onclick = e => { e.preventDefault(); e.stopPropagation(); overlay.click(); };
 
       (imgElement as HTMLElement).dataset.selected = 'true';
 
@@ -388,16 +412,10 @@
         const isSelected = (imgElement as HTMLElement).dataset.selected === 'true';
         (imgElement as HTMLElement).dataset.selected = isSelected ? 'false' : 'true';
 
-        if (isSelected)
-        {
-          checkbox.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="30" height="30" fill="red" stroke="red" stroke-width="2"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>';
-        } else
-        {
-          checkbox.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="30" height="30" fill="green" stroke="green" stroke-width="2"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>';
-        }
+        checkbox.setAttribute('aria-pressed', String(!isSelected));
+        checkbox.textContent = isSelected ? '' : '✓';
+        animate(checkbox, [{ scale: '.75' }, { scale: '1.12' }, { scale: '1' }], 230);
       });
-
-      checkbox.style.display = 'flex';
     });
   }
 
@@ -450,7 +468,8 @@
       button.disabled = true;
       button.style.backgroundColor = '#FDE6E0';
       button.style.backgroundImage = 'none';
-      button.innerHTML = '未选图~';
+      button.textContent = '—';
+      notice('请先选择要提取的图片');
 
       setTimeout(() =>
       {
@@ -470,7 +489,7 @@
       button.disabled = true;
       button.style.backgroundColor = '#FDE6E0';
       button.style.backgroundImage = 'none';
-      button.innerHTML = '正在处理，请稍候...';
+      button.textContent = '…';
       urlGetAllModes(button, mode);
     }
   }
@@ -695,7 +714,7 @@
     button.disabled = true;
     button.style.backgroundColor = '#FDE6E0';
     button.style.backgroundImage = 'none';
-    button.innerHTML = '正在生成...';
+    button.textContent = '…';
 
     try
     {
@@ -703,15 +722,18 @@
       if (markdownContent && markdownContent.trim() !== '')
       {
         downloadMd('bili_article', markdownContent);
-        button.innerHTML = '已下载';
+        button.textContent = '✓';
+        notice('已请求下载 Markdown', 'success');
       } else
       {
-        button.innerHTML = '内容为空，请【前往新版】';
+        button.textContent = '—';
+        notice('内容为空，请前往新版页面');
       }
     } catch (e)
     {
       console.error('Markdown conversion failed:', e);
-      button.innerHTML = '生成失败';
+      button.textContent = '!';
+      notice('生成失败', 'error');
     }
 
     setTimeout(() =>

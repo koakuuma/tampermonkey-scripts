@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         NPM Code Tab Redirector
 // @namespace    https://github.com/shangxueink
-// @version      1.1
+// @version      1.1.1
 // @description  在 npmjs.com 的 package 页面点击 Code 按钮时自动跳转到 npm-package-editor
 // @author       shangxueink
 // @license      MIT
@@ -2415,41 +2415,38 @@ module.exports = {
 /******/ 	}
 /******/ 	
 /************************************************************************/
-/******/ 	/* webpack/runtime/compat get default export */
-/******/ 	(() => {
-/******/ 		// getDefaultExport function for compatibility with non-harmony modules
-/******/ 		__webpack_require__.n = (module) => {
-/******/ 			var getter = module && module.__esModule ?
-/******/ 				() => (module['default']) :
-/******/ 				() => (module);
-/******/ 			__webpack_require__.d(getter, { a: getter });
-/******/ 			return getter;
-/******/ 		};
-/******/ 	})();
-/******/ 	
-/******/ 	/* webpack/runtime/define property getters */
-/******/ 	(() => {
-/******/ 		// define getter functions for harmony exports
-/******/ 		__webpack_require__.d = (exports, definition) => {
-/******/ 			for(var key in definition) {
-/******/ 				if(__webpack_require__.o(definition, key) && !__webpack_require__.o(exports, key)) {
-/******/ 					Object.defineProperty(exports, key, { enumerable: true, get: definition[key] });
-/******/ 				}
-/******/ 			}
-/******/ 		};
-/******/ 	})();
-/******/ 	
-/******/ 	/* webpack/runtime/hasOwnProperty shorthand */
-/******/ 	(() => {
-/******/ 		__webpack_require__.o = (obj, prop) => (Object.prototype.hasOwnProperty.call(obj, prop))
-/******/ 	})();
-/******/ 	
-/************************************************************************/
 var __webpack_exports__ = {};
-/* harmony import */ var core_js_modules_es_regexp_exec_js__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(7495);
-/* harmony import */ var core_js_modules_es_regexp_exec_js__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(core_js_modules_es_regexp_exec_js__WEBPACK_IMPORTED_MODULE_0__);
-/* harmony import */ var core_js_modules_es_string_replace_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(5440);
-/* harmony import */ var core_js_modules_es_string_replace_js__WEBPACK_IMPORTED_MODULE_1___default = /*#__PURE__*/__webpack_require__.n(core_js_modules_es_string_replace_js__WEBPACK_IMPORTED_MODULE_1__);
+
+// EXTERNAL MODULE: ./node_modules/core-js/modules/es.regexp.exec.js
+var es_regexp_exec = __webpack_require__(7495);
+// EXTERNAL MODULE: ./node_modules/core-js/modules/es.string.replace.js
+var es_string_replace = __webpack_require__(5440);
+;// ./src/ui/base.ts
+// 各用户脚本独立构建。选择器只覆盖显式标记的控件，不改写宿主页面的通用样式。
+const motion = {
+  ease: 'cubic-bezier(.2,.8,.25,1)',
+  spring: 'cubic-bezier(.2,1.38,.36,1)',
+  press: 115,
+  hover: 180,
+  change: 260,
+  enter: 380,
+  exit: 180,
+  page: 430,
+  count: 480
+};
+function canAnimate() {
+  return !document.hidden && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+function sheet(id, css) {
+  if (document.getElementById(id)) return;
+  const style = document.createElement('style');
+  style.id = id;
+  style.textContent = css;
+  (document.head || document.documentElement).append(style);
+}
+;// ./src/scripts/npm-code-redirector/index.ts
+
+
 
 
 // NPM Code Tab Redirector
@@ -2458,6 +2455,17 @@ var __webpack_exports__ = {};
 (function () {
   'use strict';
 
+  // 保留 npm 自己的标签和选中状态，仅为实际接管的 Code 链接添加反馈。
+  if (location.pathname.startsWith('/package/')) sheet('tm-npm-code', `
+      a[href*="activeTab=code"]:focus-visible { outline-offset: 4px; }
+      @media (prefers-reduced-motion:no-preference) {
+        a[href*="activeTab=code"] {
+          transition: background-color .18s, scale .24s cubic-bezier(.2,1.32,.35,1);
+        }
+        a[href*="activeTab=code"]:hover { background-color: #cb383710; }
+        a[href*="activeTab=code"]:active { scale: .965; transition-duration: .11s; }
+      }
+    `);
   function extractPackageName() {
     const match = window.location.pathname.match(/^\/package\/(.+)/);
     if (!match) return null;

@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Koishi Market Registry Redirector
 // @namespace    https://github.com/shangxueink
-// @version      4.8
+// @version      4.9.0
 // @description  将 Koishi 市场注册表请求重定向到多个备用镜像源，支持自动重试、单独配置每个镜像源的代理请求解决CORS问题，并修复时间显示问题，镜像地址可点击复制，增加返回顶部按钮。
 // @author       shangxueink
 // @license      MIT
@@ -3254,47 +3254,1048 @@ __webpack_require__(67);
 /******/ 	}
 /******/ 	
 /************************************************************************/
-/******/ 	/* webpack/runtime/compat get default export */
-/******/ 	(() => {
-/******/ 		// getDefaultExport function for compatibility with non-harmony modules
-/******/ 		__webpack_require__.n = (module) => {
-/******/ 			var getter = module && module.__esModule ?
-/******/ 				() => (module['default']) :
-/******/ 				() => (module);
-/******/ 			__webpack_require__.d(getter, { a: getter });
-/******/ 			return getter;
-/******/ 		};
-/******/ 	})();
-/******/ 	
-/******/ 	/* webpack/runtime/define property getters */
-/******/ 	(() => {
-/******/ 		// define getter functions for harmony exports
-/******/ 		__webpack_require__.d = (exports, definition) => {
-/******/ 			for(var key in definition) {
-/******/ 				if(__webpack_require__.o(definition, key) && !__webpack_require__.o(exports, key)) {
-/******/ 					Object.defineProperty(exports, key, { enumerable: true, get: definition[key] });
-/******/ 				}
-/******/ 			}
-/******/ 		};
-/******/ 	})();
-/******/ 	
-/******/ 	/* webpack/runtime/hasOwnProperty shorthand */
-/******/ 	(() => {
-/******/ 		__webpack_require__.o = (obj, prop) => (Object.prototype.hasOwnProperty.call(obj, prop))
-/******/ 	})();
-/******/ 	
-/************************************************************************/
 var __webpack_exports__ = {};
-/* harmony import */ var core_js_modules_es_array_includes_js__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(4423);
-/* harmony import */ var core_js_modules_es_array_includes_js__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(core_js_modules_es_array_includes_js__WEBPACK_IMPORTED_MODULE_0__);
-/* harmony import */ var core_js_modules_es_regexp_exec_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(7495);
-/* harmony import */ var core_js_modules_es_regexp_exec_js__WEBPACK_IMPORTED_MODULE_1___default = /*#__PURE__*/__webpack_require__.n(core_js_modules_es_regexp_exec_js__WEBPACK_IMPORTED_MODULE_1__);
-/* harmony import */ var core_js_modules_es_string_replace_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(5440);
-/* harmony import */ var core_js_modules_es_string_replace_js__WEBPACK_IMPORTED_MODULE_2___default = /*#__PURE__*/__webpack_require__.n(core_js_modules_es_string_replace_js__WEBPACK_IMPORTED_MODULE_2__);
-/* harmony import */ var core_js_modules_esnext_aggregate_error_js__WEBPACK_IMPORTED_MODULE_3__ = __webpack_require__(9806);
-/* harmony import */ var core_js_modules_esnext_aggregate_error_js__WEBPACK_IMPORTED_MODULE_3___default = /*#__PURE__*/__webpack_require__.n(core_js_modules_esnext_aggregate_error_js__WEBPACK_IMPORTED_MODULE_3__);
-/* harmony import */ var core_js_modules_esnext_promise_any_js__WEBPACK_IMPORTED_MODULE_4__ = __webpack_require__(7575);
-/* harmony import */ var core_js_modules_esnext_promise_any_js__WEBPACK_IMPORTED_MODULE_4___default = /*#__PURE__*/__webpack_require__.n(core_js_modules_esnext_promise_any_js__WEBPACK_IMPORTED_MODULE_4__);
+
+// EXTERNAL MODULE: ./node_modules/core-js/modules/es.array.includes.js
+var es_array_includes = __webpack_require__(4423);
+// EXTERNAL MODULE: ./node_modules/core-js/modules/es.regexp.exec.js
+var es_regexp_exec = __webpack_require__(7495);
+// EXTERNAL MODULE: ./node_modules/core-js/modules/es.string.replace.js
+var es_string_replace = __webpack_require__(5440);
+// EXTERNAL MODULE: ./node_modules/core-js/modules/esnext.aggregate-error.js
+var esnext_aggregate_error = __webpack_require__(9806);
+// EXTERNAL MODULE: ./node_modules/core-js/modules/esnext.promise.any.js
+var esnext_promise_any = __webpack_require__(7575);
+;// ./src/ui/base.ts
+// 各用户脚本独立构建。选择器只覆盖显式标记的控件，不改写宿主页面的通用样式。
+const motion = {
+  ease: 'cubic-bezier(.2,.8,.25,1)',
+  spring: 'cubic-bezier(.2,1.38,.36,1)',
+  press: 115,
+  hover: 180,
+  change: 260,
+  enter: 380,
+  exit: 180,
+  page: 430,
+  count: 480
+};
+function canAnimate() {
+  return !document.hidden && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+function sheet(id, css) {
+  if (document.getElementById(id)) return;
+  const style = document.createElement('style');
+  style.id = id;
+  style.textContent = css;
+  (document.head || document.documentElement).append(style);
+}
+;// ./src/ui/controls.ts
+
+function controls(root, accent = '#326de3') {
+  root.dataset.tmUi = '';
+  root.style.setProperty('--tm-accent', accent);
+  sheet('tm-control-style-v1', `
+    [data-tm-ui] {
+      --tm-ease: ${motion.ease}; --tm-spring: ${motion.spring};
+      --tm-bg: #fff; --tm-fg: #1d2532; --tm-muted: #596679; --tm-soft: #f3f5f8;
+      --tm-line: #7d899b40; --tm-shadow: 0 14px 54px #0e192121, 0 2px 9px #0e19210a;
+      --tm-font: -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    }
+    @media (prefers-color-scheme: dark) {
+      [data-tm-ui] {
+        --tm-bg: #1d2026; --tm-fg: #f4f6fb; --tm-muted: #b2bccb; --tm-soft: #292e36;
+        --tm-line: #aab4cc3b; --tm-shadow: 0 16px 54px #0005, 0 2px 8px #0002;
+      }
+    }
+    [data-tm-ui] :is(button,select,input), [data-tm-ui][data-tm-action] {
+      font-family: var(--tm-font); box-sizing: border-box;
+    }
+    [data-tm-ui] button:not(:disabled), [data-tm-action] { cursor: pointer; touch-action: manipulation; }
+    [data-tm-ui] :is(button,select,input):focus-visible, [data-tm-ui][data-tm-action]:focus-visible {
+      outline: 2px solid var(--tm-accent); outline-offset: 3px;
+    }
+    [data-tm-ui] button:disabled { cursor: default; }
+    [data-tm-ui] [data-tm-card] {
+      position: relative; isolation:isolate;
+    }
+    [data-tm-ui] [data-tm-card]::before {
+      content:''; position:absolute; inset:0; border-radius:inherit; z-index:-1; pointer-events:none;
+      opacity:0; transition:opacity .18s;
+      background-image: radial-gradient(180px circle at var(--tm-x,50%) var(--tm-y,50%), var(--tm-glow,transparent), transparent);
+    }
+    @media (hover:hover) {
+      [data-tm-ui] [data-tm-card]:hover::before { opacity:1; --tm-glow: color-mix(in srgb, var(--tm-accent) 7%, transparent); }
+    }
+    @media (prefers-reduced-motion:no-preference) {
+      [data-tm-ui] button, [data-tm-ui][data-tm-action] {
+        transition: scale ${motion.change}ms var(--tm-spring), background-color ${motion.hover}ms, color .18s,
+          box-shadow .18s, border-color .18s, opacity .18s, filter .18s !important;
+      }
+      [data-tm-ui] button:enabled:hover, [data-tm-ui][data-tm-action]:hover { scale: 1.025; filter: brightness(1.045); }
+      [data-tm-ui] button:enabled:active, [data-tm-ui][data-tm-action]:active {
+        scale: .95; transition-duration: ${motion.press}ms !important;
+      }
+      [data-tm-ui] button svg { transition: scale .26s var(--tm-spring); }
+      [data-tm-ui] button:active svg { scale: .9; }
+      [data-tm-ui] :is(input,select) { transition: background-color .2s, box-shadow .2s, border-color .2s; }
+    }
+    @media (prefers-reduced-motion:reduce) {
+      [data-tm-ui], [data-tm-ui] *, [data-tm-ui] *::before, [data-tm-ui] *::after {
+        animation: none !important; transition: none !important; scroll-behavior: auto !important;
+      }
+    }
+  `);
+  if (root.matches('button,input[type=button],a,[role=button]')) root.dataset.tmAction = '';
+}
+function switches(root) {
+  root.dataset.tmSwitches = '';
+  sheet('tm-switch-style-v1', `
+    [data-tm-switches] input[type=checkbox] {
+      appearance: none; position: relative; display: inline-block; flex: none; vertical-align: middle;
+      width: 38px; height: 23px; margin: 0 9px 0 0; padding: 0; border: 0; border-radius: 30px;
+      background: #8793a578; cursor: pointer; box-shadow: inset 0 0 0 1px #74819533;
+    }
+    [data-tm-switches] input[type=checkbox]:checked { background: var(--tm-accent); }
+    [data-tm-switches] input[type=checkbox]::before {
+      content: ''; position: absolute; top: 3px; left: 3px; background: white; width: 17px; height: 17px;
+      border-radius: 12px; box-shadow: 0 1px 4px #0003; transform-origin: left center;
+      transition: transform .28s var(--tm-spring), scale .24s var(--tm-spring);
+    }
+    [data-tm-switches] input[type=checkbox]:checked::before { transform: translateX(15px); transform-origin: right center; }
+    @media (prefers-reduced-motion:no-preference) {
+      [data-tm-switches] input[type=checkbox]:active::before { scale: 1.25 .94; }
+    }
+    @media (forced-colors:active) {
+      [data-tm-switches] input[type=checkbox] { appearance: auto; }
+      [data-tm-switches] input[type=checkbox]::before { content: none; }
+    }
+  `);
+}
+function spotlight(card) {
+  if (card.hasAttribute('data-tm-card')) return;
+  card.dataset.tmCard = '';
+  let frame = 0;
+  card.addEventListener('pointermove', event => {
+    if (frame || event.pointerType !== 'mouse' || !canAnimate()) return;
+    frame = requestAnimationFrame(() => {
+      frame = 0;
+      if (!card.isConnected) return;
+      const rect = card.getBoundingClientRect();
+      card.style.setProperty('--tm-x', event.clientX - rect.left + 'px');
+      card.style.setProperty('--tm-y', event.clientY - rect.top + 'px');
+    });
+  });
+}
+;// ./src/ui/motion.ts
+
+const playing = new WeakMap();
+function animate(el, frames, duration = motion.change, easing = motion.ease) {
+  var _playing$get;
+  (_playing$get = playing.get(el)) === null || _playing$get === void 0 || _playing$get.cancel();
+  if (!canAnimate() || !el.animate) return;
+  const effect = el.animate(frames, {
+    duration,
+    easing
+  });
+  playing.set(el, effect);
+  return effect;
+}
+function reveal(el) {
+  const maskImage = 'linear-gradient(to bottom right,black 32%,transparent 68%)';
+  animate(el, [{
+    maskImage,
+    maskSize: '320% 320%',
+    maskPosition: '100% 100%'
+  }, {
+    maskImage,
+    maskSize: '320% 320%',
+    maskPosition: '0% 0%'
+  }], motion.page, 'cubic-bezier(.22,.55,.28,1)');
+}
+
+// 用独立的 translate / scale 属性保留定位用的 transform。
+function panelMotion(panel, trigger, exiting = false, done) {
+  const rect = panel.getBoundingClientRect();
+  const from = trigger === null || trigger === void 0 ? void 0 : trigger.getBoundingClientRect();
+  const delta = from !== null && from !== void 0 && from.width ? `${from.left + from.width / 2 - rect.left - rect.width / 2}px ${from.top + from.height / 2 - rect.top - rect.height / 2}px` : '0 12px';
+  const small = {
+    translate: delta,
+    scale: from !== null && from !== void 0 && from.width ? '.18' : '.96',
+    opacity: 0
+  };
+  const large = {
+    translate: '0 0',
+    scale: '1',
+    opacity: 1
+  };
+  const style = getComputedStyle(panel);
+  const current = {
+    translate: style.translate,
+    scale: style.scale,
+    opacity: style.opacity
+  };
+  const effect = animate(panel, exiting ? [current, small] : [small, large], exiting ? motion.exit : motion.enter);
+  if (!effect) done === null || done === void 0 || done();else if (done) effect.onfinish = done;
+}
+;// ./src/ui/dialogs.ts
+
+
+
+
+/** 原生模态层负责焦点、Esc 与背景隔离，关闭动画结束后再释放焦点。 */
+function modal(dialog, trigger) {
+  document.body.append(dialog);
+  dialog.showModal();
+  panelMotion(dialog, trigger);
+  function close() {
+    if (dialog.inert || !dialog.open) return;
+    dialog.inert = true;
+    panelMotion(dialog, trigger, true, () => {
+      dialog.close();
+      dialog.remove();
+    });
+  }
+  dialog.oncancel = event => {
+    event.preventDefault();
+    close();
+  };
+  dialog.addEventListener('click', event => {
+    if (event.target !== dialog) return;
+    const r = dialog.getBoundingClientRect();
+    if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) close();
+  });
+  return close;
+}
+function confirmAction(title, message, action, trigger, accent, onConfirm) {
+  const dialog = document.createElement('dialog');
+  dialog.className = 'tm-confirm-action';
+  dialog.setAttribute('aria-label', title);
+  controls(dialog, accent);
+  sheet('tm-confirm-style', `
+    dialog.tm-confirm-action { box-sizing:border-box; padding:24px; width:min(380px,92vw); margin:auto;
+      color:var(--tm-fg);background:var(--tm-bg);border:1px solid var(--tm-line);border-radius:20px;
+      box-shadow:var(--tm-shadow);font: 15px/1.6 var(--tm-font); }
+    dialog.tm-confirm-action::backdrop { background:#11132570; }
+    dialog.tm-confirm-action strong { font-size:19px; }
+    dialog.tm-confirm-action p { color:var(--tm-muted);margin:12px 0 20px; }
+    dialog.tm-confirm-action footer { display:flex;gap:10px; }
+    dialog.tm-confirm-action button { border:0;border-radius:12px;height:42px;flex:1;background:var(--tm-soft);color:inherit; }
+    dialog.tm-confirm-action button:last-child { background:var(--tm-accent);color:white; }
+  `);
+  dialog.innerHTML = '<strong></strong><p></p><footer><button type="button">取消</button><button type="button"></button></footer>';
+  dialog.querySelector('strong').textContent = title;
+  dialog.querySelector('p').textContent = message;
+  const [cancel, confirm] = dialog.querySelectorAll('button');
+  confirm.textContent = action;
+  const close = modal(dialog, trigger);
+  cancel.onclick = close;
+  confirm.onclick = () => {
+    onConfirm();
+    close();
+  };
+}
+;// ./node_modules/esm-env/true.js
+/* harmony default export */ const esm_env_true = (true);
+
+;// ./node_modules/number-flow/dist/ssr-DvIINv8w.mjs
+
+const h = String.raw, ssr_DvIINv8w_m = String.raw, v = esm_env_true && (() => {
+  try {
+    document.createElement("div").animate({ opacity: 0 }, { easing: "linear(0, 1)" });
+  } catch {
+    return !1;
+  }
+  return !0;
+})(), k = esm_env_true && typeof CSS < "u" && CSS.supports && CSS.supports("line-height", "mod(1,1)"), S = esm_env_true && typeof matchMedia < "u" ? matchMedia("(prefers-reduced-motion: reduce)") : null, d = "--_number-flow-d-opacity", g = "--_number-flow-d-width", c = "--_number-flow-dx", u = "--_number-flow-d", _ = (() => {
+  try {
+    return CSS.registerProperty({
+      name: d,
+      syntax: "<number>",
+      inherits: !1,
+      initialValue: "0"
+    }), CSS.registerProperty({
+      name: c,
+      syntax: "<length>",
+      inherits: !0,
+      initialValue: "0px"
+    }), CSS.registerProperty({
+      name: g,
+      syntax: "<number>",
+      inherits: !1,
+      initialValue: "0"
+    }), CSS.registerProperty({
+      name: u,
+      syntax: "<number>",
+      inherits: !0,
+      initialValue: "0"
+    }), !0;
+  } catch {
+    return !1;
+  }
+})(), s = "round(nearest, calc(var(--number-flow-mask-height, 0.25em) / 2), 1px)", t = `calc(${s} * 2)`, p = "var(--number-flow-mask-width, 0.5em)", n = `calc(${p} / var(--scale-x))`, ssr_DvIINv8w_r = "#000 0, transparent 71%", x = ssr_DvIINv8w_m`:host{display:inline-block;direction:ltr;white-space:nowrap;isolation:isolate;line-height:1}.number,.number__inner{display:inline-block;transform-origin:left top}:host([data-will-change]) :is(.number,.number__inner,.section,.digit,.digit__num,.symbol){will-change:transform}.number{--scale-x:calc(1 + var(${g}) / var(--width));transform:translateX(var(${c})) scaleX(var(--scale-x));margin:0 calc(-1 * ${p});position:relative;-webkit-mask-image:linear-gradient(to right,transparent 0,#000 ${n},#000 calc(100% - ${n}),transparent ),linear-gradient(to bottom,transparent 0,#000 ${t},#000 calc(100% - ${t}),transparent 100% ),radial-gradient(at bottom right,${ssr_DvIINv8w_r}),radial-gradient(at bottom left,${ssr_DvIINv8w_r}),radial-gradient(at top left,${ssr_DvIINv8w_r}),radial-gradient(at top right,${ssr_DvIINv8w_r});-webkit-mask-size:100% calc(100% - ${t} * 2),calc(100% - ${n} * 2) 100%,${n} ${t},${n} ${t},${n} ${t},${n} ${t};-webkit-mask-position:center,center,top left,top right,bottom right,bottom left;-webkit-mask-repeat:no-repeat}.number__inner{padding:${s} ${p};transform:scaleX(calc(1 / var(--scale-x))) translateX(calc(-1 * var(${c})))}:host > :not(.number){z-index:5}.section,.symbol{display:inline-block;position:relative;isolation:isolate}.section::after{content:'\200b';display:inline-block}.section--justify-left{transform-origin:center left}.section--justify-right{transform-origin:center right}.section > [inert],.symbol > [inert]{margin:0 !important;position:absolute !important;z-index:-1}.digit{display:inline-block;position:relative;--c:var(--current) + var(${u})}.digit__num,.number .section::after{padding:${s} 0}.digit__num{display:inline-block;--offset-raw:mod(var(--length) + var(--n) - mod(var(--c),var(--length)),var(--length));--offset:calc( var(--offset-raw) - var(--length) * round(down,var(--offset-raw) / (var(--length) / 2),1) );--y:clamp(-100%,var(--offset) * 100%,100%);transform:translateY(var(--y))}.digit__num[inert]{position:absolute;top:0;left:50%;transform:translateX(-50%) translateY(var(--y))}.digit:not(.is-spinning) .digit__num[inert]{display:none}.symbol__value{display:inline-block;mix-blend-mode:plus-lighter;white-space:pre}.section--justify-left .symbol > [inert]{left:0}.section--justify-right .symbol > [inert]{right:0}.animate-presence{opacity:calc(1 + var(${d}))}`, M = esm_env_true && typeof HTMLElement < "u" ? HTMLElement : class {
+}, y = ssr_DvIINv8w_m`:host{display:inline-block;direction:ltr;white-space:nowrap;line-height:1}span{display:inline-block}:host([data-will-change]) span{will-change:transform}.number,.digit{padding:${s} 0}.symbol{white-space:pre}`, b = (e) => `<span class="${e.type === "integer" || e.type === "fraction" ? "digit" : "symbol"}" part="${e.type === "integer" || e.type === "fraction" ? `digit ${e.type}-digit` : `symbol ${e.type}`}">${e.value}</span>`, i = (e, a) => `<span part="${a}">${e.reduce((l, f) => l + b(f), "")}</span>`, $ = (e = "") => ssr_DvIINv8w_m`:where(number-flow${e}){line-height:1}number-flow${e} > span{font-kerning:none;display:inline-block;padding:${t} 0}`, V = (e, { nonce: a, elementSuffix: l } = {}) => (
+  // shadowroot="open" non-standard attribute for old Chrome:
+  h`<template shadowroot="open" shadowrootmode="open"
+			><style${a ? ` nonce="${a}"` : ""}>${y}</style
+			><span role="img" aria-label="${e.valueAsString}"
+				>${i(e.pre, "left")}<span part="number" class="number"
+					>${i(e.integer, "integer")}${i(e.fraction, "fraction")}</span
+				>${i(e.post, "right")}</span
+			></template
+		><style${a ? ` nonce="${a}"` : ""}>${$(l)}</style
+		><span>${e.valueAsString}</span>`
+);
+
+
+;// ./node_modules/number-flow/dist/plugins.mjs
+const f = (e, n) => e == null ? n : n == null ? e : Math.max(e, n), plugins_i = /* @__PURE__ */ new WeakMap(), l = {
+  onUpdate(e, n, o) {
+    if (plugins_i.set(o, void 0), !o.computedTrend)
+      return;
+    const s = n.integer.concat(n.fraction).filter((t) => t.type === "integer" || t.type === "fraction"), r = e.integer.concat(e.fraction).filter((t) => t.type === "integer" || t.type === "fraction"), u = s.find((t) => !r.find((c) => c.pos === t.pos && c.value === t.value)), a = r.find((t) => !s.find((c) => t.pos === c.pos && t.value === c.value));
+    plugins_i.set(o, f(u == null ? void 0 : u.pos, a == null ? void 0 : a.pos));
+  },
+  getDelta(e, n, o) {
+    const s = e - n, r = plugins_i.get(o.flow);
+    if (!s && r != null && r >= o.pos)
+      return o.length * o.flow.computedTrend;
+  }
+};
+
+
+;// ./node_modules/number-flow/dist/lite.mjs
+
+
+
+
+const lite_f = (n, t, e) => {
+  const i = document.createElement(n), [s, o] = Array.isArray(t) ? [void 0, t] : [t, e];
+  return s && Object.assign(i, s), o == null || o.forEach((a) => i.appendChild(a)), i;
+}, D = (n, t) => {
+  var e;
+  return t === "left" ? n.offsetLeft : (((e = n.offsetParent instanceof HTMLElement ? n.offsetParent : null) == null ? void 0 : e.offsetWidth) ?? 0) - n.offsetWidth - n.offsetLeft;
+}, W = (n) => n.offsetWidth > 0 && n.offsetHeight > 0, X = (n, t) => {
+  esm_env_true && typeof HTMLElement < "u" && typeof customElements < "u" && !customElements.get(n) && customElements.define(n, t);
+};
+function lite_k(n, t, { reverse: e = !1 } = {}) {
+  const i = n.length;
+  for (let s = e ? i - 1 : 0; e ? s >= 0 : s < i; e ? s-- : s++)
+    t(n[s], s);
+}
+function z(n, t, e, i) {
+  const s = t.formatToParts(n);
+  e && s.unshift({ type: "prefix", value: e }), i && s.push({ type: "suffix", value: i });
+  const o = [], a = [], r = [], d = [], c = {}, p = (l) => `${l}:${c[l] = (c[l] ?? -1) + 1}`;
+  let u = "", m = !1, g = !1;
+  for (const l of s) {
+    u += l.value;
+    const h = l.type === "minusSign" || l.type === "plusSign" ? "sign" : l.type;
+    h === "integer" ? (m = !0, a.push(...l.value.split("").map((_) => ({ type: h, value: parseInt(_) })))) : h === "group" ? a.push({ type: h, value: l.value }) : h === "decimal" ? (g = !0, r.push({ type: h, value: l.value, key: p(h) })) : h === "fraction" ? r.push(...l.value.split("").map((_) => ({
+      type: h,
+      value: parseInt(_),
+      key: p(h),
+      pos: -1 - c[h]
+    }))) : (m || g ? d : o).push({
+      type: h,
+      value: l.value,
+      key: p(h)
+    });
+  }
+  const v = [];
+  for (let l = a.length - 1; l >= 0; l--) {
+    const h = a[l];
+    v.unshift(h.type === "integer" ? {
+      ...h,
+      key: p(h.type),
+      pos: c[h.type]
+    } : {
+      ...h,
+      key: p(h.type)
+    });
+  }
+  return {
+    pre: o,
+    integer: v,
+    fraction: r,
+    post: d,
+    valueAsString: u,
+    value: typeof n == "string" ? parseFloat(n) : n
+  };
+}
+const E = k && v && _;
+class B extends M {
+  constructor() {
+    super(), this.created = !1, this.batched = !1, this._preUpdated = !1;
+    const { animated: t, ...e } = this.constructor.defaultProps;
+    this._animated = this.computedAnimated = t, Object.assign(this, e);
+  }
+  get animated() {
+    return this._animated;
+  }
+  set animated(t) {
+    var e;
+    this.animated !== t && (this._animated = t, (e = this.shadowRoot) == null || e.getAnimations().forEach((i) => i.finish()));
+  }
+  /**
+   * @internal
+   */
+  set data(t) {
+    var r, d;
+    if (t == null || t === this._data)
+      return;
+    const { pre: e, integer: i, fraction: s, post: o, value: a } = t;
+    if (this.created) {
+      const c = this._data;
+      this._data = t, this.computedTrend = typeof this.trend == "function" ? this.trend(c.value, a) : this.trend, this.computedAnimated = E && this._animated && (!this.respectMotionPreference || !((r = S) != null && r.matches)) && // https://github.com/barvian/number-flow/issues/9
+      W(this) && // https://github.com/barvian/number-flow/issues/165
+      this.ownerDocument.visibilityState === "visible", (d = this.plugins) == null || d.forEach((p) => {
+        var u;
+        return (u = p.onUpdate) == null ? void 0 : u.call(p, t, c, this);
+      }), this.batched || this.willUpdate(), this._pre.update(e), this._num.update({ integer: i, fraction: s }), this._post.update(o), this.batched || this.didUpdate();
+    } else {
+      this._data = t, this.attachShadow({ mode: "open" });
+      try {
+        this._internals ?? (this._internals = this.attachInternals()), this._internals.role = "img";
+      } catch {
+      }
+      const c = document.createElement("style");
+      this.nonce && (c.nonce = this.nonce), c.textContent = x, this.shadowRoot.appendChild(c), this._pre = new U(this, e, {
+        justify: "right",
+        part: "left"
+      }), this.shadowRoot.appendChild(this._pre.el), this._num = new F(this, i, s), this.shadowRoot.appendChild(this._num.el), this._post = new U(this, o, {
+        justify: "left",
+        part: "right"
+      }), this.shadowRoot.appendChild(this._post.el), this.created = !0;
+    }
+    try {
+      this._internals.ariaLabel = t.valueAsString;
+    } catch {
+    }
+  }
+  /**
+   * @internal
+   */
+  willUpdate() {
+    var t;
+    this._preUpdated = E && this._animated && (!this.respectMotionPreference || !((t = S) != null && t.matches)) && this.ownerDocument.visibilityState === "visible", this._preUpdated && (this._pre.willUpdate(), this._num.willUpdate(), this._post.willUpdate());
+  }
+  /**
+   * @internal
+   */
+  didUpdate() {
+    if (!this.computedAnimated || !this._preUpdated)
+      return;
+    this._abortAnimationsFinish ? this._abortAnimationsFinish.abort() : this.dispatchEvent(new Event("animationsstart")), this._pre.didUpdate(), this._num.didUpdate(), this._post.didUpdate();
+    const t = new AbortController();
+    Promise.all(this.shadowRoot.getAnimations().map((e) => e.finished)).then(() => {
+      t.signal.aborted || (this.dispatchEvent(new Event("animationsfinish")), this._abortAnimationsFinish = void 0);
+    }), this._abortAnimationsFinish = t;
+  }
+}
+B.defaultProps = {
+  transformTiming: {
+    duration: 900,
+    // Make sure to keep this minified:
+    easing: "linear(0,.005,.019,.039,.066,.096,.129,.165,.202,.24,.278,.316,.354,.39,.426,.461,.494,.526,.557,.586,.614,.64,.665,.689,.711,.731,.751,.769,.786,.802,.817,.831,.844,.856,.867,.877,.887,.896,.904,.912,.919,.925,.931,.937,.942,.947,.951,.955,.959,.962,.965,.968,.971,.973,.976,.978,.98,.981,.983,.984,.986,.987,.988,.989,.99,.991,.992,.992,.993,.994,.994,.995,.995,.996,.996,.9963,.9967,.9969,.9972,.9975,.9977,.9979,.9981,.9982,.9984,.9985,.9987,.9988,.9989,1)"
+  },
+  spinTiming: void 0,
+  opacityTiming: { duration: 450, easing: "ease-out" },
+  animated: !0,
+  trend: (n, t) => Math.sign(t - n),
+  respectMotionPreference: !0,
+  plugins: void 0,
+  digits: void 0
+};
+class F {
+  constructor(t, e, i, { className: s, ...o } = {}) {
+    this.flow = t, this._integer = new A(t, e, {
+      justify: "right",
+      part: "integer"
+    }), this._fraction = new A(t, i, {
+      justify: "left",
+      part: "fraction"
+    }), this._inner = lite_f("span", {
+      className: "number__inner"
+    }, [this._integer.el, this._fraction.el]), this.el = lite_f("span", {
+      ...o,
+      part: "number",
+      className: `number ${s ?? ""}`
+    }, [this._inner]);
+  }
+  willUpdate() {
+    this._prevWidth = this.el.offsetWidth, this._prevLeft = this.el.getBoundingClientRect().left, this._integer.willUpdate(), this._fraction.willUpdate();
+  }
+  update({ integer: t, fraction: e }) {
+    this._integer.update(t), this._fraction.update(e);
+  }
+  didUpdate() {
+    const t = this.el.getBoundingClientRect();
+    this._integer.didUpdate(), this._fraction.didUpdate();
+    const e = this._prevLeft - t.left, i = this.el.offsetWidth, s = this._prevWidth - i;
+    this.el.style.setProperty("--width", String(i)), this.el.animate({
+      [c]: [`${e}px`, "0px"],
+      [g]: [s, 0]
+    }, {
+      ...this.flow.transformTiming,
+      composite: "accumulate"
+    });
+  }
+}
+class R {
+  constructor(t, e, { justify: i, className: s, ...o }, a) {
+    this.flow = t, this.children = /* @__PURE__ */ new Map(), this.onCharRemove = (d) => () => {
+      this.children.delete(d);
+    }, this.justify = i;
+    const r = e.map((d) => this.addChar(d).el);
+    this.el = lite_f("span", {
+      ...o,
+      className: `section section--justify-${i} ${s ?? ""}`
+    }, a ? a(r) : r);
+  }
+  addChar(t, { startDigitsAtZero: e = !1, ...i } = {}) {
+    const s = t.type === "integer" || t.type === "fraction" ? new C(this, t.type, e ? 0 : t.value, t.pos, {
+      ...i,
+      onRemove: this.onCharRemove(t.key)
+    }) : new I(this, t.type, t.value, {
+      ...i,
+      onRemove: this.onCharRemove(t.key)
+    });
+    return this.children.set(t.key, s), s;
+  }
+  unpop(t) {
+    t.el.removeAttribute("inert"), t.el.style.top = "", t.el.style[this.justify] = "";
+  }
+  pop(t) {
+    t.forEach((e) => {
+      e.el.style.top = `${e.el.offsetTop}px`, e.el.style[this.justify] = `${D(e.el, this.justify)}px`;
+    }), t.forEach((e) => {
+      e.el.setAttribute("inert", ""), e.present = !1;
+    });
+  }
+  addNewAndUpdateExisting(t) {
+    const e = /* @__PURE__ */ new Map(), i = /* @__PURE__ */ new Map(), s = this.justify === "left", o = s ? "prepend" : "append";
+    if (lite_k(t, (a) => {
+      let r;
+      this.children.has(a.key) ? (r = this.children.get(a.key), i.set(a, r), this.unpop(r), r.present = !0) : (r = this.addChar(a, { startDigitsAtZero: !0, animateIn: !0 }), e.set(a, r)), this.el[o](r.el);
+    }, { reverse: s }), this.flow.computedAnimated) {
+      const a = this.el.getBoundingClientRect();
+      e.forEach((r) => {
+        r.willUpdate(a);
+      });
+    }
+    e.forEach((a, r) => {
+      a.update(r.value);
+    }), i.forEach((a, r) => {
+      a.update(r.value);
+    });
+  }
+  willUpdate() {
+    const t = this.el.getBoundingClientRect();
+    this._prevOffset = t[this.justify], this.children.forEach((e) => e.willUpdate(t));
+  }
+  didUpdate() {
+    const t = this.el.getBoundingClientRect();
+    this.children.forEach((s) => s.didUpdate(t));
+    const e = t[this.justify], i = this._prevOffset - e;
+    i && this.children.size && this.el.animate({
+      transform: [`translateX(${i}px)`, "none"]
+    }, {
+      ...this.flow.transformTiming,
+      composite: "accumulate"
+    });
+  }
+}
+class A extends R {
+  update(t) {
+    const e = /* @__PURE__ */ new Map();
+    this.children.forEach((i, s) => {
+      t.find((o) => o.key === s) || e.set(s, i), this.unpop(i);
+    }), this.addNewAndUpdateExisting(t), e.forEach((i) => {
+      i instanceof C && i.update(0);
+    }), this.pop(e);
+  }
+}
+class U extends R {
+  update(t) {
+    const e = /* @__PURE__ */ new Map();
+    this.children.forEach((i, s) => {
+      t.find((o) => o.key === s) || e.set(s, i);
+    }), this.pop(e), this.addNewAndUpdateExisting(t);
+  }
+}
+class lite_y {
+  constructor(t, e, { onRemove: i, animateIn: s = !1 } = {}) {
+    this.flow = t, this.el = e, this._present = !0, this._remove = () => {
+      var o;
+      this.el.remove(), (o = this._onRemove) == null || o.call(this);
+    }, this.el.classList.add("animate-presence"), this.flow.computedAnimated && s && this.el.animate({
+      [d]: [-0.9999, 0]
+    }, {
+      ...this.flow.opacityTiming,
+      composite: "accumulate"
+    }), this._onRemove = i;
+  }
+  get present() {
+    return this._present;
+  }
+  set present(t) {
+    if (this._present !== t) {
+      if (this._present = t, t ? this.el.removeAttribute("inert") : this.el.setAttribute("inert", ""), !this.flow.computedAnimated) {
+        t || this._remove();
+        return;
+      }
+      this.el.style.setProperty("--_number-flow-d-opacity", t ? "0" : "-.999"), this.el.animate({
+        [d]: t ? [-0.9999, 0] : [0.999, 0]
+      }, {
+        ...this.flow.opacityTiming,
+        composite: "accumulate"
+      }), t ? this.flow.removeEventListener("animationsfinish", this._remove) : this.flow.addEventListener("animationsfinish", this._remove, {
+        once: !0
+      });
+    }
+  }
+}
+class lite_x extends lite_y {
+  constructor(t, e, i, s) {
+    super(t.flow, i, s), this.section = t, this.value = e, this.el = i;
+  }
+}
+class C extends lite_x {
+  constructor(t, e, i, s, o) {
+    var c, p;
+    const a = (((p = (c = t.flow.digits) == null ? void 0 : c[s]) == null ? void 0 : p.max) ?? 9) + 1, r = Array.from({ length: a }).map((u, m) => {
+      const g = lite_f("span", { className: "digit__num" }, [
+        document.createTextNode(String(m))
+      ]);
+      return m !== i && g.setAttribute("inert", ""), g.style.setProperty("--n", String(m)), g;
+    }), d = lite_f("span", {
+      part: `digit ${e}-digit`,
+      className: "digit"
+    }, r);
+    d.style.setProperty("--current", String(i)), d.style.setProperty("--length", String(a)), super(t, i, d, o), this.pos = s, this._onAnimationsFinish = () => {
+      this.el.classList.remove("is-spinning");
+    }, this._numbers = r, this.length = a;
+  }
+  willUpdate(t) {
+    const e = this.el.getBoundingClientRect();
+    this._prevValue = this.value;
+    const i = e[this.section.justify] - t[this.section.justify], s = e.width / 2;
+    this._prevCenter = this.section.justify === "left" ? i + s : i - s;
+  }
+  update(t) {
+    this.el.style.setProperty("--current", String(t)), this._numbers.forEach((e, i) => i === t ? e.removeAttribute("inert") : e.setAttribute("inert", "")), this.value = t;
+  }
+  didUpdate(t) {
+    const e = this.el.getBoundingClientRect(), i = e[this.section.justify] - t[this.section.justify], s = e.width / 2, o = this.section.justify === "left" ? i + s : i - s, a = this._prevCenter - o;
+    a && this.el.animate({
+      transform: [`translateX(${a}px)`, "none"]
+    }, {
+      ...this.flow.transformTiming,
+      composite: "accumulate"
+    });
+    const r = this.getDelta();
+    r && (this.el.classList.add("is-spinning"), this.el.animate({
+      [u]: [-r, 0]
+    }, {
+      ...this.flow.spinTiming ?? this.flow.transformTiming,
+      composite: "accumulate"
+    }), this.flow.addEventListener("animationsfinish", this._onAnimationsFinish, { once: !0 }));
+  }
+  getDelta() {
+    var i;
+    if (this.flow.plugins)
+      for (const s of this.flow.plugins) {
+        const o = (i = s.getDelta) == null ? void 0 : i.call(s, this.value, this._prevValue, this);
+        if (o != null)
+          return o;
+      }
+    const t = this.value - this._prevValue, e = this.flow.computedTrend || Math.sign(t);
+    return e < 0 && this.value > this._prevValue ? this.value - this.length - this._prevValue : e > 0 && this.value < this._prevValue ? this.length - this._prevValue + this.value : t;
+  }
+}
+class I extends lite_x {
+  constructor(t, e, i, s) {
+    const o = lite_f("span", {
+      className: "symbol__value",
+      textContent: i
+    });
+    super(t, i, lite_f("span", {
+      part: `symbol ${e}`,
+      className: "symbol"
+    }, [o]), s), this.type = e, this._children = /* @__PURE__ */ new Map(), this._onChildRemove = (a) => () => {
+      this._children.delete(a);
+    }, this._children.set(i, new lite_y(this.flow, o, {
+      onRemove: this._onChildRemove(i)
+    }));
+  }
+  willUpdate(t) {
+    if (this.type === "decimal")
+      return;
+    const e = this.el.getBoundingClientRect();
+    this._prevOffset = e[this.section.justify] - t[this.section.justify];
+  }
+  update(t) {
+    if (this.value !== t) {
+      const e = this._children.get(this.value);
+      e && (e.present = !1);
+      const i = this._children.get(t);
+      if (i)
+        i.present = !0;
+      else {
+        const s = lite_f("span", {
+          className: "symbol__value",
+          textContent: t
+        });
+        this.el.appendChild(s), this._children.set(t, new lite_y(this.flow, s, {
+          animateIn: !0,
+          onRemove: this._onChildRemove(t)
+        }));
+      }
+    }
+    this.value = t;
+  }
+  didUpdate(t) {
+    if (this.type === "decimal")
+      return;
+    const i = this.el.getBoundingClientRect()[this.section.justify] - t[this.section.justify], s = this._prevOffset - i;
+    s && this.el.animate({
+      transform: [`translateX(${s}px)`, "none"]
+    }, { ...this.flow.transformTiming, composite: "accumulate" });
+  }
+}
+
+
+;// ./node_modules/number-flow/dist/csp.mjs
+
+const csp_r = (s) => [y, $(s), x];
+
+
+;// ./node_modules/number-flow/dist/index.mjs
+
+
+
+
+
+
+const dist_v = csp_r(), dist_f = "number-flow-connect", dist_h = "number-flow-update", dist_E = (e, { locales: t, format: s, numberPrefix: n, numberSuffix: o, nonce: i } = {}) => {
+  const a = r(e, new Intl.NumberFormat(t, s), n, o);
+  return m(a, { nonce: i });
+};
+class dist_b extends B {
+  constructor() {
+    super(...arguments), this.connected = !1;
+  }
+  connectedCallback() {
+    this.connected = !0, this.dispatchEvent(new Event(dist_f, { bubbles: !0 }));
+  }
+  disconnectedCallback() {
+    this.connected = !1;
+  }
+  get value() {
+    return this._value;
+  }
+  update(t) {
+    (!this._formatter || this._prevFormat !== this.format || this._prevLocales !== this.locales) && (this._formatter = new Intl.NumberFormat(this.locales, this.format), this._prevFormat = this.format, this._prevLocales = this.locales), t != null && (this._value = t), this.dispatchEvent(new Event(dist_h, { bubbles: !0 })), this.data = z(this._value, this._formatter, this.numberPrefix, this.numberSuffix);
+  }
+}
+X("number-flow", dist_b);
+
+
+;// ./src/ui/counter.ts
+/*! MIT License
+
+Number Flow, Copyright (c) 2024 Maxwell Barvian
+esm-env, Copyright 2022 Benjamin McCann
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+*/
+
+
+
+// 保留单位和标签，只更新数值。每个脚本的构建产物都带有上述许可。
+function counter(unit = '', digits = 1) {
+  const el = document.createElement('number-flow');
+  el.transformTiming = {
+    duration: motion.count,
+    easing: motion.ease
+  };
+  el.opacityTiming = {
+    duration: 200,
+    easing: motion.ease
+  };
+  el.numberSuffix = unit;
+  el.style.cssText = `display:inline-block;min-width:${digits}ch;text-align:right;font-variant-numeric:tabular-nums;vertical-align:middle`;
+  let last;
+  function set(value, animated = true) {
+    if (last === value) return;
+    last = value;
+    el.title = String(value) + unit;
+    // 某些用户脚本隔离环境不允许注册自定义元素，仍要显示数值。
+    if (typeof el.update !== 'function') {
+      el.textContent = el.title;
+      return;
+    }
+    el.animated = animated && el.value != null && canAnimate();
+    el.update(value);
+  }
+  return {
+    el,
+    set
+  };
+}
+;// ./src/ui/notice.ts
+
+
+let current;
+function notice(message, tone = 'info') {
+  var _current;
+  const box = document.createElement('div');
+  (_current = current) === null || _current === void 0 || _current.remove();
+  current = box;
+  box.setAttribute('role', tone === 'error' ? 'alert' : 'status');
+  box.textContent = message;
+  const color = {
+    info: '#2362bd',
+    error: '#b92f3a',
+    success: '#16764f'
+  }[tone];
+  box.style.cssText = `position:fixed;inset:18px auto auto 50%;transform:translateX(-50%);z-index:2147483647;
+    width:max-content;max-width:calc(100vw - 40px);padding:11px 18px;border-radius:16px;color:#fff;
+    background:${color};box-shadow:0 6px 24px #0002;font:500 14px/1.5 system-ui;overflow-wrap:anywhere;pointer-events:none`;
+  document.body.append(box);
+  animate(box, [{
+    translate: '0 -12px',
+    opacity: 0
+  }, {
+    translate: '0 0',
+    opacity: 1
+  }]);
+  const timer = window.setTimeout(dismiss, 3200);
+  function dismiss() {
+    window.clearTimeout(timer);
+    if (current === box) current = undefined;
+    if (!box.isConnected) return;
+    const exit = animate(box, [{
+      opacity: 1
+    }, {
+      opacity: 0
+    }], motion.exit);
+    if (exit) exit.onfinish = () => box.remove();else box.remove();
+  }
+  return dismiss;
+}
+;// ./src/scripts/koishi-market-redirector/settings.ts
+
+
+
+
+
+function showSettings(trigger, config, defaults) {
+  if (document.getElementById('tm-market-settings')) return;
+  const panel = document.createElement('dialog');
+  panel.id = 'tm-market-settings';
+  panel.setAttribute('aria-label', '镜像源设置');
+  controls(panel, 'var(--vp-c-brand-1, var(--vp-c-brand, #7155c7))');
+  switches(panel);
+  sheet('tm-market-styles', `
+    #tm-market-settings {
+      --surface: var(--vp-c-bg,var(--tm-bg)); --soft: var(--vp-c-bg-soft,var(--tm-soft));
+      --sub:var(--vp-c-text-2,var(--tm-muted)); padding:0; margin:auto; width:min(600px,94vw);
+      border:1px solid var(--tm-line); border-radius:22px; color:var(--vp-c-text-1,var(--tm-fg));
+      background:var(--surface); box-shadow:var(--tm-shadow); font:14px/1.5 var(--tm-font);
+      box-sizing:border-box; overflow:clip; max-height:94dvh;
+    }
+    #tm-market-settings[open] { display:flex; flex-direction:column; }
+    #tm-market-settings::backdrop { background:#0f10215e; }
+    #tm-market-settings :is(header,footer,.actions,.settings-bar) { display:flex; align-items:center; gap:8px; }
+    #tm-market-settings header { padding:20px 22px 14px; }
+    #tm-market-settings header strong { font-size:20px; letter-spacing:-.45px; margin-right:auto; }
+    #tm-market-settings header small { font-size:12px;color:var(--sub); }
+    #tm-market-settings button { background:var(--soft);color:inherit; border:1px solid transparent; padding:0 14px; height:36px; border-radius:10px; font:550 14px var(--tm-font); }
+    #tm-market-settings header button { width:32px;height:32px;border-radius:50%;font:22px/1 system-ui;padding:0;display:grid;place-items:center; }
+    #tm-market-settings button:hover { border-color:var(--tm-line); }
+    #tm-market-settings .settings-bar { margin:0 22px 12px; background:var(--soft); position:relative; padding:4px; border-radius:13px; gap:0; }
+    #tm-market-settings .settings-bar button { flex:1; background:transparent; border:none;position:relative; color:var(--sub); }
+    #tm-market-settings .settings-bar [aria-pressed=true] { color:inherit; }
+    #tm-market-settings .settings-bar::before { content:'';position:absolute;inset:4px auto 4px 4px;width:calc(50% - 4px);
+      border-radius:10px;background:var(--surface);box-shadow:0 1px 5px #13142b1f;transition:transform .32s var(--tm-spring); }
+    #tm-market-settings .settings-bar.advanced::before { transform:translateX(100%); }
+    #tm-market-settings .pages { overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable; padding:2px 18px 16px 22px; height:min(57dvh,472px); }
+    #tm-market-settings .mirror-item { padding:14px; background-color:var(--soft); border:1px solid var(--tm-line);border-radius:15px;margin-bottom:10px; }
+    #tm-market-settings input:not([type=checkbox]) { color:inherit; background:var(--surface);border:1px solid var(--tm-line);border-radius:9px;font-size:14px;padding:9px 11px;width:100%;text-overflow:ellipsis; }
+    #tm-market-settings .mirror-item input[type=text] { margin-bottom:12px; }
+    #tm-market-settings .actions button { background:var(--surface);height:32px;width:34px;padding:0;font-size:17px; }
+    #tm-market-settings .actions label { margin-right:auto;font-size:13px; }
+    #tm-market-settings .remove-mirror { color:#de425b; }
+    #tm-market-settings p { color:var(--sub); font-size:13px; margin:5px 0 14px; }
+    #tm-market-settings .form-item { padding:10px 0; }
+    #tm-market-settings .form-item>label { font-weight:600;display:block;margin-bottom:7px; }
+    #tm-market-settings #add-mirror { width:100%; color:var(--tm-accent);height:40px; }
+    #tm-market-settings footer { border-top:1px solid var(--tm-line);padding:15px 22px; }
+    #tm-market-settings #reset-btn { margin-right:auto; background:transparent; padding:0 4px; color:var(--sub); }
+    #tm-market-settings #save-btn { background:var(--tm-accent); color:white; }
+    @media(max-width:450px) {
+      #tm-market-settings :is(header,footer,.pages) { padding-left:12px; padding-right:12px; }
+      #tm-market-settings .mirror-item { padding:10px; }
+      #tm-market-settings .actions { gap:5px; flex-wrap:wrap; }
+      #tm-market-settings footer button { font-size:13px; padding:0 9px; }
+    }
+  `);
+  panel.innerHTML = `
+    <header><strong>镜像源设置</strong><small aria-live="polite"></small><button title="关闭配置" aria-label="关闭配置">×</button></header>
+    <div class="settings-bar"><button aria-pressed="true">镜像源列表</button><button aria-pressed="false">高级配置</button></div>
+    <div class="pages">
+      <section><p>按优先顺序请求镜像源。请确认地址有效，按需开启代理。</p>
+        <div id="mirror-list"></div><button id="add-mirror">＋ 添加镜像源</button></section>
+      <section hidden>
+        <div class="form-item"><label for="timeout">请求超时时间（毫秒）</label><input id="timeout" type="number" min="1000"><p>建议保留足够的时间等待镜像响应。</p></div>
+        <div class="form-item"><label><input id="disableCache" type="checkbox">禁用磁盘缓存</label><p>每次请求镜像时获取最新数据。</p></div>
+        <div class="form-item"><label><input id="useProxy" type="checkbox">启用代理请求</label><p>用于处理部分镜像的跨域限制。</p></div>
+        <div class="form-item"><label for="proxyUrl">代理服务器地址</label><input id="proxyUrl" type="text"><p>非开发人员请保留默认地址。</p></div>
+        <div class="form-item"><label><input id="debug" type="checkbox">调试模式</label><p>在控制台显示详细日志。</p></div>
+      </section>
+    </div>
+    <footer><button id="reset-btn">恢复默认</button><button id="cancel-btn">关闭</button><button id="save-btn">保存配置</button></footer>`;
+  const get = id => panel.querySelector('#' + id);
+  const button = id => panel.querySelector('#' + id);
+  get('timeout').value = String(config.requestTimeout);
+  get('proxyUrl').value = config.proxyUrl;
+  for (const key of ['disableCache', 'useProxy', 'debug']) get(key).checked = config[key];
+  const pages = panel.querySelector('.pages');
+  const sections = pages.querySelectorAll('section');
+  const bar = panel.querySelector('.settings-bar');
+  const tabs = bar.querySelectorAll('button');
+  const positions = [0, 0];
+  tabs.forEach((tab, index) => tab.onclick = () => {
+    if (!sections[index].hidden) return;
+    positions[1 - index] = pages.scrollTop;
+    bar.classList.toggle('advanced', index === 1);
+    sections.forEach((section, i) => {
+      section.hidden = i !== index;
+      tabs[i].setAttribute('aria-pressed', String(i === index));
+    });
+    pages.scrollTop = positions[index];
+    reveal(sections[index]);
+  });
+  const dirty = () => {
+    panel.querySelector('small').textContent = '尚未保存';
+  };
+  panel.oninput = dirty;
+  const list = panel.querySelector('#mirror-list');
+  function addRow(url, proxy) {
+    const row = document.createElement('div');
+    row.className = 'mirror-item';
+    row.innerHTML = `<input type="text" data-field="url" aria-label="镜像源地址" placeholder="https://">
+      <div class="actions"><label><input type="checkbox" data-field="useProxy">使用代理</label>
+      <button class="move-up" title="上移" aria-label="上移">↑</button>
+      <button class="move-down" title="下移" aria-label="下移">↓</button>
+      <button class="remove-mirror" title="移除" aria-label="移除">×</button></div>`;
+    const field = row.querySelector('input');
+    field.value = url;
+    field.title = url;
+    field.oninput = () => {
+      field.title = field.value;
+    };
+    row.querySelector('input[type=checkbox]').checked = proxy;
+    const buttons = row.querySelectorAll('button');
+    buttons.forEach((button, i) => button.onclick = () => {
+      const remove = i === 2;
+      const adjacent = i === 0 ? row.previousElementSibling : row.nextElementSibling;
+      if (remove ? url === 'https://registry.koishi.chat/index.json' : !adjacent) {
+        animate(row, [0, -4, 3, -2, 0].map(x => ({
+          translate: x + 'px 0'
+        })), 230);
+        return;
+      }
+      // 先调整真实节点次序，再按原位置补间，保留未保存的输入。
+      const affected = remove ? Array.from(list.children).slice(Array.from(list.children).indexOf(row) + 1) : [row, adjacent];
+      const tops = affected.map(node => node.getBoundingClientRect().top);
+      if (remove) row.remove();else if (i === 0) adjacent.before(row);else adjacent.after(row);
+      affected.forEach(node => node.getAnimations().forEach(effect => effect.cancel()));
+      const deltas = affected.map((node, j) => tops[j] - node.getBoundingClientRect().top);
+      affected.forEach((node, j) => animate(node, [{
+        translate: '0 ' + deltas[j] + 'px'
+      }, {
+        translate: '0 0'
+      }]));
+      dirty();
+    });
+    spotlight(row);
+    list.append(row);
+    return field;
+  }
+  config.mirrorUrls.forEach(item => addRow(item.url, item.useProxy));
+  button('add-mirror').onclick = () => {
+    const field = addRow('', false);
+    field.focus();
+    animate(field.parentElement, [{
+      opacity: 0,
+      translate: '0 -8px'
+    }, {
+      opacity: 1,
+      translate: '0 0'
+    }]);
+    dirty();
+  };
+  const close = modal(panel, trigger);
+  panel.querySelector('header button').addEventListener('click', close);
+  button('cancel-btn').onclick = close;
+  function save(next) {
+    try {
+      localStorage.setItem('koishiMarketConfig', JSON.stringify(next));
+    } catch {
+      panel.querySelector('small').textContent = '保存失败，请检查站点存储';
+      return;
+    }
+    Object.assign(config, next);
+    close();
+    notice('配置已保存，刷新页面后生效', 'success');
+  }
+  button('reset-btn').onclick = () => confirmAction('恢复默认配置', '将重置所有镜像地址与高级配置，此操作无法撤销。', '确认重置', button('reset-btn'), '#ce3d52', () => save({
+    ...defaults,
+    mirrorUrls: defaults.mirrorUrls.map(item => ({
+      ...item
+    }))
+  }));
+  button('save-btn').onclick = () => {
+    const mirrorUrls = Array.from(list.children).map(row => ({
+      url: row.querySelector('input').value.trim(),
+      useProxy: row.querySelector('input[type=checkbox]').checked
+    })).filter(item => item.url);
+    save({
+      ...config,
+      mirrorUrls,
+      requestTimeout: parseInt(get('timeout').value) || 5000,
+      debug: get('debug').checked,
+      disableCache: get('disableCache').checked,
+      useProxy: get('useProxy').checked,
+      proxyUrl: get('proxyUrl').value.trim() || defaults.proxyUrl
+    });
+  };
+}
+;// ./src/scripts/koishi-market-redirector/index.ts
+
+
+
+
+
+
 
 
 
@@ -3368,7 +4369,6 @@ var __webpack_exports__ = {};
     ...savedConfig
   };
   let registryData = null;
-  let configUIOpen = false;
   let configButtonAdded = false;
 
   // 声明 log 和 error 函数
@@ -3394,642 +4394,6 @@ var __webpack_exports__ = {};
     window.location.replace(newUrl);
     return;
   }
-  function createConfigUI() {
-    var _document$getElementB, _document$getElementB2, _document$getElementB5, _document$getElementB6;
-    if (!configUIOpen) return;
-
-    // 创建配置容器（使用页面主题变量）
-    const container = document.createElement('div');
-    container.className = 'vp-doc';
-    container.style.padding = '2rem';
-    container.style.position = 'fixed';
-    container.style.top = '50%';
-    container.style.left = '50%';
-    container.style.transform = 'translate(-50%, -50%)';
-    container.style.width = '90%';
-    container.style.maxWidth = '700px';
-    container.style.maxHeight = '80%';
-    container.style.backgroundColor = 'var(--vp-c-bg)'; // 使用主题背景色
-    container.style.color = 'var(--vp-c-text)'; // 使用主题文字颜色
-    container.style.zIndex = '1000';
-    container.style.overflow = 'auto';
-    container.style.boxSizing = 'border-box';
-    container.style.borderRadius = '8px';
-    container.style.boxShadow = '0 0 10px rgba(0, 0, 0, 0.2)';
-    container.style.border = '1px solid var(--vp-c-divider)'; // 使用主题边框颜色
-
-    // 创建右上角关闭按钮
-    const closeButton = document.createElement('button');
-    closeButton.innerHTML = '<span style="transform: translateY(-1.8px); display: inline-block;">×</span>';
-    closeButton.style.position = 'absolute';
-    closeButton.style.top = '10px';
-    closeButton.style.right = '10px';
-    closeButton.style.width = '80px';
-    closeButton.style.height = '50px';
-    closeButton.style.border = 'none';
-    closeButton.style.backgroundColor = '#ff4757';
-    closeButton.style.color = 'white';
-    closeButton.style.fontSize = '40px';
-    closeButton.style.fontWeight = 'bold';
-    closeButton.style.cursor = 'pointer';
-    closeButton.style.borderRadius = '24px';
-    closeButton.style.display = 'flex';
-    closeButton.style.alignItems = 'center';
-    closeButton.style.justifyContent = 'center';
-    closeButton.style.lineHeight = '1';
-    closeButton.style.zIndex = '1001';
-    closeButton.title = '关闭配置';
-
-    // 添加悬停效果
-    closeButton.addEventListener('mouseenter', () => {
-      closeButton.style.backgroundColor = '#ff3742';
-      closeButton.style.transform = 'scale(1.1)';
-    });
-    closeButton.addEventListener('mouseleave', () => {
-      closeButton.style.backgroundColor = '#ff4757';
-      closeButton.style.transform = 'scale(1)';
-    });
-    container.appendChild(closeButton);
-
-    // 遮罩层保持原样
-    const overlay = document.createElement('div');
-    overlay.style.position = 'fixed';
-    overlay.style.top = '0';
-    overlay.style.left = '0';
-    overlay.style.width = '100%';
-    overlay.style.height = '100%';
-    overlay.style.backgroundColor = 'rgba(0, 0, 0, 0.5)';
-    overlay.style.zIndex = '999';
-
-    // 镜像源列表
-    const mirrorSection = document.createElement('section');
-    mirrorSection.innerHTML = `
-            <h2>镜像源列表</h2>
-            <p>请确保地址正确，否则会导致插件市场无法正常加载。</p>
-            <div id="mirror-list" style="margin-bottom: 1rem;"></div>
-            <button id="add-mirror" class="VPLink link button" style="margin-bottom: 2rem;">+ 添加镜像源</button>
-    
-        `;
-    container.appendChild(mirrorSection);
-
-    // 其他配置
-    const configSection = document.createElement('section');
-    configSection.innerHTML = `
-            <h2>高级配置</h2>
-            <div class="form-item">
-                <label for="timeout">请求超时时间（毫秒）</label>
-                <input type="number" id="timeout" value="${CONFIG.requestTimeout}" min="1000" style="border: 1px solid #ccc; padding: 0.5rem; width: 100%; box-sizing: border-box;">
-                <p>请求超时时间，单位毫秒，建议不要设置过小。</p>
-            </div>
-            <div class="form-item">
-                <label for="disableCache"><input type="checkbox" id="disableCache" ${CONFIG.disableCache ? 'checked' : ''}> 禁用从磁盘缓存</label>
-                <p>启用后，请求镜像源时将禁用浏览器缓存，确保获取最新数据。</p>
-            </div>
-            <div class="form-item">
-                <label for="useProxy"><input type="checkbox" id="useProxy" ${CONFIG.useProxy ? 'checked' : ''}> 启用代理请求</label>
-                <p>启用代理请求可以解决CORS跨域问题，提高镜像源的兼容性。</p>
-            </div>
-            <div class="form-item">
-                <label for="proxyUrl">代理服务器地址</label>
-                <input type="text" id="proxyUrl" value="${CONFIG.proxyUrl}" style="border: 1px solid #ccc; padding: 0.5rem; width: 100%; box-sizing: border-box;">
-                <p>代理服务器的URL地址，用于转发请求以避免CORS问题。非开发人员请勿修改。</p>
-            </div>
-            <div class="form-item">
-                <label for="debug"><input type="checkbox" id="debug" ${CONFIG.debug ? 'checked' : ''}> 启用调试模式</label>
-                <p>启用调试模式后，会在控制台输出更多信息，方便排查问题。</p>
-                <p>注意更改配置项后，需刷新页面生效。</p>
-            </div>
-        `;
-    container.appendChild(configSection);
-
-    // 重置按钮
-    const resetButtonGroup = document.createElement('div');
-    resetButtonGroup.style.marginTop = '2rem';
-    resetButtonGroup.style.display = 'flex';
-    resetButtonGroup.style.width = '100%';
-    resetButtonGroup.innerHTML = `
-            <button id="reset-btn" class="VPLink link button" style="width: 100%;">重置为默认配置</button>
-        `;
-    container.appendChild(resetButtonGroup);
-
-    // 操作按钮
-    const buttonGroup = document.createElement('div');
-    buttonGroup.style.marginTop = '1rem';
-    buttonGroup.style.display = 'flex';
-    buttonGroup.style.width = '100%';
-    buttonGroup.innerHTML = `
-            <button id="cancel-btn" class="VPLink link button" style="width: 50%; margin-right: 0.5rem;">关闭配置</button>
-            <button id="save-btn" class="VPLink link button" style="width: 50%; margin-left: 0.5rem;">保存配置</button>
-        `;
-    container.appendChild(buttonGroup);
-
-    // 插入到页面
-    document.body.appendChild(overlay);
-    document.body.appendChild(container);
-
-    // 初始状态设为透明，准备淡入动画
-    container.style.opacity = '0';
-    container.style.transform = 'translate(-50%, -50%) scale(0.95)';
-    overlay.style.opacity = '0';
-
-    // 禁用背景页面滚动
-    document.body.style.overflow = 'hidden';
-
-    // 触发淡入动画
-    setTimeout(() => {
-      container.style.transition = 'opacity 0.2s ease-out, transform 0.2s ease-out';
-      overlay.style.transition = 'opacity 0.2s ease-out';
-      container.style.opacity = '1';
-      container.style.transform = 'translate(-50%, -50%) scale(1)';
-      overlay.style.opacity = '1';
-    }, 10);
-
-    // 点击遮罩层关闭配置UI
-    overlay.addEventListener('click', () => {
-      closeConfigUI();
-    });
-
-    // 阻止点击配置容器时关闭UI
-    container.addEventListener('click', e => {
-      e.stopPropagation();
-    });
-
-    // 阻止滚动穿透到背景页面
-    container.addEventListener('wheel', e => {
-      const {
-        scrollTop,
-        scrollHeight,
-        clientHeight
-      } = container;
-      const isScrollingUp = e.deltaY < 0;
-      const isScrollingDown = e.deltaY > 0;
-
-      // 如果向上滚动且已经到顶部，或向下滚动且已经到底部，阻止事件冒泡
-      if (isScrollingUp && scrollTop === 0 || isScrollingDown && scrollTop + clientHeight >= scrollHeight) {
-        e.preventDefault();
-        e.stopPropagation();
-      }
-    }, {
-      passive: false
-    });
-
-    // 初始化镜像源列表
-    const mirrorList = document.getElementById('mirror-list');
-    if (!mirrorList) return;
-    function renderMirrorList() {
-      if (!mirrorList) return;
-      mirrorList.innerHTML = CONFIG.mirrorUrls.map((mirror, index) => `
-                <div class="mirror-item" style="margin-bottom: 1rem; display: flex; flex-direction: column; align-items: stretch; border: 1px solid var(--vp-c-divider); border-radius: 8px; padding: 1rem;">
-                    <div style="margin-bottom: 0.5rem;">
-                        <label style="display: block; margin-bottom: 0.25rem; font-weight: bold; color: var(--vp-c-text);"></label>
-                        <input type="text" value="${mirror.url}" data-field="url" style="width: 100%; border: 1px solid #ccc; padding: 0.5rem; box-sizing: border-box;">
-                    </div>
-                    <div style="margin-bottom: 0.5rem;">
-                        <label style="display: flex; align-items: center; color: var(--vp-c-text);">
-                            <input type="checkbox" ${mirror.useProxy ? 'checked' : ''} data-field="useProxy" style="margin-right: 0.5rem;">
-                            使用代理请求
-                        </label>
-                        <p style="margin: 0.25rem 0 0 1.5rem; font-size: 0.8rem; color: var(--vp-c-text-2);">非开发人员，请勿修改代理开关！</p>
-                    </div>
-                    <div style="display: flex; width: 100%;">
-                        <button class="move-up VPLink link button" data-index="${index}" style="width: 33.33%; margin-right: 0.25rem;">↑</button>
-                        <button class="move-down VPLink link button" data-index="${index}" style="width: 33.33%; margin: 0 0.125rem;">↓</button>
-                        <button class="remove-mirror VPLink link button" data-index="${index}" style="width: 33.33%; margin-left: 0.25rem;">×</button>
-                    </div>
-                </div>
-            `).join('');
-    }
-    renderMirrorList();
-
-    // 事件监听
-    (_document$getElementB = document.getElementById('add-mirror')) === null || _document$getElementB === void 0 || _document$getElementB.addEventListener('click', () => {
-      CONFIG.mirrorUrls.push({
-        url: '',
-        useProxy: false
-      });
-      renderMirrorList();
-    });
-
-    // 带动画的移动函数
-    function animateMove(fromIndex, toIndex, direction) {
-      if (!mirrorList) return;
-      const items = mirrorList.querySelectorAll('.mirror-item');
-      const fromItem = items[fromIndex];
-      const toItem = items[toIndex];
-      if (!fromItem || !toItem) return;
-
-      // 获取当前输入框的值，确保不会丢失用户输入
-      if (!mirrorList) return;
-      const mirrorItems = mirrorList.querySelectorAll('.mirror-item');
-      const currentValues = Array.from(mirrorItems).map(item => {
-        const urlInput = item.querySelector('input[data-field="url"]');
-        const proxyCheckbox = item.querySelector('input[data-field="useProxy"]');
-        return {
-          url: (urlInput === null || urlInput === void 0 ? void 0 : urlInput.value) || '',
-          useProxy: (proxyCheckbox === null || proxyCheckbox === void 0 ? void 0 : proxyCheckbox.checked) || false
-        };
-      });
-
-      // 禁用所有按钮防止重复点击
-      if (!mirrorList) return;
-      const buttons = mirrorList.querySelectorAll('button');
-      buttons.forEach(btn => btn.disabled = true);
-
-      // 计算精确的移动距离
-      const fromRect = fromItem.getBoundingClientRect();
-      const toRect = toItem.getBoundingClientRect();
-      const distance = Math.abs(fromRect.top - toRect.top);
-
-      // 应用动画变换
-      if (direction === 'up') {
-        fromItem.style.transform = `translateY(-${distance}px)`;
-        toItem.style.transform = `translateY(${distance}px)`;
-      } else {
-        fromItem.style.transform = `translateY(${distance}px)`;
-        toItem.style.transform = `translateY(-${distance}px)`;
-      }
-
-      // 动画完成后更新数据和重新渲染
-      setTimeout(() => {
-        // 使用用户当前输入的值更新CONFIG
-        CONFIG.mirrorUrls = currentValues;
-
-        // 交换数据
-        const temp = CONFIG.mirrorUrls[fromIndex];
-        CONFIG.mirrorUrls[fromIndex] = CONFIG.mirrorUrls[toIndex];
-        CONFIG.mirrorUrls[toIndex] = temp;
-
-        // 重新渲染列表
-        renderMirrorList();
-
-        // 重新启用按钮
-        setTimeout(() => {
-          if (!mirrorList) return;
-          const newButtons = mirrorList.querySelectorAll('button');
-          newButtons.forEach(btn => btn.disabled = false);
-        }, 50);
-      }, 300);
-    }
-
-    // 晃动动画函数
-    function shakeAnimation(element) {
-      if (!mirrorList) return;
-      // 禁用所有按钮防止重复点击
-      const buttons = mirrorList.querySelectorAll('button');
-      buttons.forEach(btn => btn.disabled = true);
-      const htmlElement = element;
-      // 添加晃动动画，模拟手机震动反馈
-      htmlElement.style.transition = 'transform 0.08s cubic-bezier(0.36, 0.07, 0.19, 0.97)';
-
-      // 更自然的晃动序列，类似手机解锁失败的震动
-      const shakeSequence = [{
-        transform: 'translateX(-10px)',
-        delay: 0
-      }, {
-        transform: 'translateX(10px)',
-        delay: 80
-      }, {
-        transform: 'translateX(-8px)',
-        delay: 160
-      }, {
-        transform: 'translateX(8px)',
-        delay: 240
-      }, {
-        transform: 'translateX(-4px)',
-        delay: 320
-      }, {
-        transform: 'translateX(4px)',
-        delay: 400
-      }, {
-        transform: 'translateX(0px)',
-        delay: 480
-      }];
-      shakeSequence.forEach(({
-        transform,
-        delay
-      }) => {
-        setTimeout(() => {
-          htmlElement.style.transform = transform;
-        }, delay);
-      });
-
-      // 动画完成后清理样式并重新启用按钮
-      setTimeout(() => {
-        htmlElement.style.transition = '';
-        htmlElement.style.transform = '';
-        buttons.forEach(btn => btn.disabled = false);
-      }, 600);
-    }
-    mirrorList.addEventListener('click', e => {
-      if (!mirrorList) return;
-      const target = e.target;
-      if (!target) return;
-      const index = parseInt(target.dataset.index || '0');
-      if (target.classList.contains('remove-mirror')) {
-        // 检查是否尝试删除受保护的镜像源
-        const mirrorToDelete = CONFIG.mirrorUrls[index];
-        if (mirrorToDelete.url === 'https://registry.koishi.chat/index.json') {
-          // 对受保护的镜像源执行摇晃动画
-          if (!mirrorList) return;
-          const items = mirrorList.querySelectorAll('.mirror-item');
-          shakeAnimation(items[index]);
-        } else {
-          CONFIG.mirrorUrls.splice(index, 1);
-          renderMirrorList();
-        }
-      } else if (target.classList.contains('move-up')) {
-        if (index > 0) {
-          animateMove(index, index - 1, 'up');
-        } else {
-          // 第一个项目无法上移，执行晃动动画
-          if (!mirrorList) return;
-          const items = mirrorList.querySelectorAll('.mirror-item');
-          shakeAnimation(items[index]);
-        }
-      } else if (target.classList.contains('move-down')) {
-        if (index < CONFIG.mirrorUrls.length - 1) {
-          animateMove(index, index + 1, 'down');
-        } else {
-          // 最后一个项目无法下移，执行晃动动画
-          if (!mirrorList) return;
-          const items = mirrorList.querySelectorAll('.mirror-item');
-          shakeAnimation(items[index]);
-        }
-      }
-    });
-    const closeConfigUI = () => {
-      configUIOpen = false;
-
-      // 添加淡出动画
-      container.style.transition = 'opacity 0.2s ease-out, transform 0.2s ease-out';
-      overlay.style.transition = 'opacity 0.2s ease-out';
-      container.style.opacity = '0';
-      container.style.transform = 'translate(-50%, -50%) scale(0.95)';
-      overlay.style.opacity = '0';
-
-      // 动画完成后移除元素
-      setTimeout(() => {
-        container.remove();
-        overlay.remove();
-        document.body.style.overflow = '';
-      }, 200);
-    };
-
-    // 右上角关闭按钮事件
-    closeButton.addEventListener('click', () => {
-      closeConfigUI();
-    });
-
-    // 重置按钮事件
-    (_document$getElementB2 = document.getElementById('reset-btn')) === null || _document$getElementB2 === void 0 || _document$getElementB2.addEventListener('click', () => {
-      showResetConfirmDialog();
-    });
-
-    // 创建重置确认对话框
-    function showResetConfirmDialog() {
-      var _document$getElementB3, _document$getElementB4;
-      // 创建遮罩层
-      const resetOverlay = document.createElement('div');
-      resetOverlay.style.position = 'fixed';
-      resetOverlay.style.top = '0';
-      resetOverlay.style.left = '0';
-      resetOverlay.style.width = '100%';
-      resetOverlay.style.height = '100%';
-      resetOverlay.style.backgroundColor = 'rgba(0, 0, 0, 0.6)';
-      resetOverlay.style.zIndex = '1002';
-      resetOverlay.style.display = 'flex';
-      resetOverlay.style.alignItems = 'center';
-      resetOverlay.style.justifyContent = 'center';
-
-      // 创建对话框容器
-      const resetDialog = document.createElement('div');
-      resetDialog.style.backgroundColor = 'var(--vp-c-bg)';
-      resetDialog.style.color = 'var(--vp-c-text)';
-      resetDialog.style.padding = '2rem';
-      resetDialog.style.borderRadius = '8px';
-      resetDialog.style.boxShadow = '0 4px 20px rgba(0, 0, 0, 0.3)';
-      resetDialog.style.border = '1px solid var(--vp-c-divider)';
-      resetDialog.style.maxWidth = '400px';
-      resetDialog.style.width = '90%';
-      resetDialog.style.textAlign = 'center';
-
-      // 对话框内容
-      resetDialog.innerHTML = `
-                <h3 style="margin-top: 0; margin-bottom: 1rem; color: var(--vp-c-text);">确认重置配置</h3>
-                <p style="margin-bottom: 2rem; color: var(--vp-c-text-2);">确定要重置所有配置为默认值吗？<br>此操作不可撤销。</p>
-                <div style="display: flex; gap: 1rem; justify-content: center;">
-                    <button id="reset-cancel-btn" class="VPLink link button" style="padding: 0.75rem 1.5rem; background-color: var(--vp-c-bg-soft); border: 1px solid var(--vp-c-divider);">取消</button>
-                    <button id="reset-confirm-btn" class="VPLink link button" style="padding: 0.75rem 1.5rem; background-color: #ff4757; color: white; border: 1px solid #ff4757; border-radius: 8px;">确认重置</button>
-                </div>
-            `;
-      resetOverlay.appendChild(resetDialog);
-      document.body.appendChild(resetOverlay);
-
-      // 初始动画
-      resetOverlay.style.opacity = '0';
-      resetDialog.style.transform = 'scale(0.9)';
-      resetDialog.style.transition = 'transform 0.2s ease-out';
-      resetOverlay.style.transition = 'opacity 0.2s ease-out';
-      setTimeout(() => {
-        resetOverlay.style.opacity = '1';
-        resetDialog.style.transform = 'scale(1)';
-      }, 10);
-
-      // 取消按钮事件
-      (_document$getElementB3 = document.getElementById('reset-cancel-btn')) === null || _document$getElementB3 === void 0 || _document$getElementB3.addEventListener('click', () => {
-        closeResetDialog();
-      });
-
-      // 确认按钮事件
-      (_document$getElementB4 = document.getElementById('reset-confirm-btn')) === null || _document$getElementB4 === void 0 || _document$getElementB4.addEventListener('click', () => {
-        // 重置配置为默认值
-        CONFIG.mirrorUrls = [...DEFAULT_CONFIG.mirrorUrls];
-        CONFIG.requestTimeout = DEFAULT_CONFIG.requestTimeout;
-        CONFIG.debug = DEFAULT_CONFIG.debug;
-        CONFIG.disableCache = DEFAULT_CONFIG.disableCache;
-        CONFIG.useProxy = DEFAULT_CONFIG.useProxy;
-        CONFIG.proxyUrl = DEFAULT_CONFIG.proxyUrl;
-        CONFIG.currentMirrorIndex = DEFAULT_CONFIG.currentMirrorIndex;
-
-        // 立即保存到localStorage
-        localStorage.setItem('koishiMarketConfig', JSON.stringify(CONFIG));
-
-        // 更新UI显示
-        renderMirrorList();
-        const timeoutEl = document.getElementById('timeout');
-        const disableCacheEl = document.getElementById('disableCache');
-        const useProxyEl = document.getElementById('useProxy');
-        const proxyUrlEl = document.getElementById('proxyUrl');
-        const debugEl = document.getElementById('debug');
-        if (timeoutEl) timeoutEl.value = String(CONFIG.requestTimeout);
-        if (disableCacheEl) disableCacheEl.checked = CONFIG.disableCache;
-        if (useProxyEl) useProxyEl.checked = CONFIG.useProxy;
-        if (proxyUrlEl) proxyUrlEl.value = CONFIG.proxyUrl;
-        if (debugEl) debugEl.checked = CONFIG.debug;
-
-        // 关闭对话框
-        closeResetDialog();
-
-        // 关闭整个配置UI
-        closeConfigUI();
-      });
-
-      // 点击遮罩层关闭对话框
-      resetOverlay.addEventListener('click', e => {
-        if (e.target === resetOverlay) {
-          closeResetDialog();
-        }
-      });
-
-      // 关闭对话框函数
-      function closeResetDialog() {
-        resetOverlay.style.opacity = '0';
-        resetDialog.style.transform = 'scale(0.9)';
-        setTimeout(() => {
-          resetOverlay.remove();
-        }, 200);
-      }
-
-      // ESC键关闭对话框
-      const handleEscKey = e => {
-        if (e.key === 'Escape') {
-          closeResetDialog();
-          document.removeEventListener('keydown', handleEscKey);
-        }
-      };
-      document.addEventListener('keydown', handleEscKey);
-    }
-    (_document$getElementB5 = document.getElementById('save-btn')) === null || _document$getElementB5 === void 0 || _document$getElementB5.addEventListener('click', () => {
-      if (!mirrorList) return;
-      const mirrorItems = mirrorList.querySelectorAll('.mirror-item');
-      CONFIG.mirrorUrls = Array.from(mirrorItems).map(item => {
-        const urlInput = item.querySelector('input[data-field="url"]');
-        const proxyCheckbox = item.querySelector('input[data-field="useProxy"]');
-        return {
-          url: (urlInput === null || urlInput === void 0 ? void 0 : urlInput.value.trim()) || '',
-          useProxy: (proxyCheckbox === null || proxyCheckbox === void 0 ? void 0 : proxyCheckbox.checked) || false
-        };
-      }).filter(mirror => mirror.url);
-      const timeoutEl = document.getElementById('timeout');
-      const disableCacheEl = document.getElementById('disableCache');
-      const useProxyEl = document.getElementById('useProxy');
-      const proxyUrlEl = document.getElementById('proxyUrl');
-      const debugEl = document.getElementById('debug');
-      CONFIG.requestTimeout = parseInt((timeoutEl === null || timeoutEl === void 0 ? void 0 : timeoutEl.value) || '5000') || 5000;
-      CONFIG.disableCache = (disableCacheEl === null || disableCacheEl === void 0 ? void 0 : disableCacheEl.checked) || false;
-      CONFIG.useProxy = (useProxyEl === null || useProxyEl === void 0 ? void 0 : useProxyEl.checked) || false;
-      CONFIG.proxyUrl = (proxyUrlEl === null || proxyUrlEl === void 0 ? void 0 : proxyUrlEl.value.trim()) || DEFAULT_CONFIG.proxyUrl;
-      CONFIG.debug = (debugEl === null || debugEl === void 0 ? void 0 : debugEl.checked) || false;
-      localStorage.setItem('koishiMarketConfig', JSON.stringify(CONFIG));
-      closeConfigUI();
-    });
-    (_document$getElementB6 = document.getElementById('cancel-btn')) === null || _document$getElementB6 === void 0 || _document$getElementB6.addEventListener('click', () => {
-      closeConfigUI();
-    });
-
-    // 添加样式
-    const style = document.createElement('style');
-    style.textContent = `
-            .vp-doc {
-                /* 隐藏滚动条但保持滚动功能 */
-                scrollbar-width: none; /* Firefox */
-                -ms-overflow-style: none; /* IE and Edge */
-            }
-            .vp-doc::-webkit-scrollbar {
-                display: none; /* Chrome, Safari, Opera */
-            }
-            .vp-doc h2 {
-                margin-top: 0rem;
-                margin-bottom: 1rem;
-            }
-            .vp-doc section {
-                margin-top: 0;
-                margin-bottom: 1rem;
-            }
-            .vp-doc .button {
-                border: 1px solid var(--vp-c-divider);
-                padding: 0.5rem 1rem;
-                cursor: pointer;
-                background-color: var(--vp-c-bg-soft);
-                color: var(--vp-c-text);
-                border-radius: 4px;
-                font-size: 0.9rem;
-                transition: all 0.2s;
-            }
-            .vp-doc .button:hover {
-                background-color: var(--vp-c-brand);
-                color: var(--vp-c-bg);
-            }
-            .vp-doc .form-item {
-                margin-bottom: 1rem;
-            }
-            .vp-doc .form-item label {
-                display: block;
-                margin-bottom: 0.5rem;
-                font-weight: bold;
-                color: var(--vp-c-text);
-            }
-            .vp-doc .form-item input[type="number"],
-            .vp-doc .form-item input[type="text"] {
-                width: 100%;
-                padding: 0.5rem;
-                border: 1px solid var(--vp-c-divider);
-                background-color: var(--vp-c-bg);
-                color: var(--vp-c-text);
-                box-sizing: border-box;
-                border-radius: 4px;
-            }
-            .vp-doc .form-item input[type="checkbox"] {
-                margin-right: 0.5rem;
-            }
-            .vp-doc .mirror-item {
-                margin-bottom: 0.5rem;
-                flex-direction: column;
-                align-items: stretch;
-                position: relative;
-                transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-            }
-            .vp-doc .mirror-item input[type="text"] {
-                width: 100%;
-                margin-bottom: 0.5rem;
-            }
-            .vp-doc .mirror-item > div {
-                display: flex;
-                width: 100%;
-            }
-            .vp-doc .mirror-item button:disabled {
-                opacity: 0.6;
-                cursor: not-allowed;
-            }
-            /* 晃动动画相关样式 */
-            .vp-doc .mirror-item.shaking {
-                transform-origin: center;
-            }
-            /* 关闭按钮样式 */
-            .vp-doc button[title="关闭配置"] {
-                transition: all 0.2s ease;
-                box-shadow: 0 2px 4px rgba(255, 71, 87, 0.3);
-            }
-            .vp-doc button[title="关闭配置"]:hover {
-                box-shadow: 0 4px 8px rgba(255, 71, 87, 0.4);
-            }
-            .vp-doc button[title="关闭配置"]:active {
-                transform: scale(0.95) !important;
-            }
-            /* 重置确认对话框样式 */
-            #reset-confirm-btn:hover {
-                background-color: #ff3742 !important;
-                transform: translateY(-1px);
-                box-shadow: 0 2px 8px rgba(255, 71, 87, 0.3);
-            }
-            #reset-cancel-btn:hover {
-                background-color: var(--vp-c-bg-alt);
-                transform: translateY(-1px);
-                box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-            }
-        `;
-    document.head.appendChild(style);
-  }
   function showFailureUI() {
     const loadingElement = document.querySelector('.market-loading');
     // 检查加载元素是否存在，以及是否已经添加了按钮
@@ -4038,6 +4402,7 @@ var __webpack_exports__ = {};
     }
     const controlsContainer = document.createElement('div');
     controlsContainer.className = 'market-failure-controls';
+    controls(controlsContainer);
     controlsContainer.style.textAlign = 'center';
     controlsContainer.style.marginTop = '1rem';
     const resetButton = document.createElement('button');
@@ -4096,6 +4461,7 @@ var __webpack_exports__ = {};
 
       // 创建按钮元素
       const configButton = document.createElement('button');
+      controls(configButton, 'var(--vp-c-brand,#7155c7)');
       configButton.className = 'market-config-button'; // 使用新的类名
       configButton.textContent = '配置镜像源'; // 设置按钮文字
 
@@ -4119,8 +4485,7 @@ var __webpack_exports__ = {};
 
       configButton.addEventListener('click', e => {
         e.preventDefault();
-        configUIOpen = true;
-        createConfigUI();
+        showSettings(configButton, CONFIG, DEFAULT_CONFIG);
       });
 
       // 替换标题为按钮
@@ -4137,8 +4502,8 @@ var __webpack_exports__ = {};
                 opacity: 0.8; /* 鼠标悬停时稍微改变透明度 */
                 color: var(--vp-c-text) !important; /* 悬停时也保持主题颜色 */
             }
-            .market-config-button:focus {
-                outline: none; /* 移除焦点时的轮廓线 */
+            .market-config-button:focus-visible {
+                outline-offset: 3px; /* 移除焦点时的轮廓线 */
                 color: var(--vp-c-text) !important; /* 焦点时也保持主题颜色 */
             }
         `;
@@ -4283,328 +4648,49 @@ var __webpack_exports__ = {};
 
   // 创建增强的镜像选择器
   function createEnhancedMirrorSelector(packageName, marketPackage, githubLink) {
-    // 创建遮罩层
-    const overlay = document.createElement('div');
-    overlay.style.cssText = `
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background-color: rgba(0, 0, 0, 0.5);
-            z-index: 10000;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            opacity: 0;
-            transition: opacity 0.2s ease-out;
-        `;
-
-    // 创建选择器容器
-    const selector = document.createElement('div');
-    selector.style.cssText = `
-            background-color: var(--vp-c-bg);
-            color: var(--vp-c-text);
-            padding: 1.5rem;
-            border-radius: 8px;
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
-            border: 1px solid var(--vp-c-divider);
-            max-width: 500px;
-            width: 90%;
-            max-height: 80vh;
-            overflow-y: auto;
-            transform: scale(0.9);
-            transition: transform 0.2s ease-out;
-        `;
-
-    // 创建标题
-    const title = document.createElement('h3');
-    title.textContent = '请选择要跳转的地址';
-    title.style.cssText = `
-            margin: 0 0 1rem 0;
-            color: var(--vp-c-text);
-            font-size: 1.1rem;
-            text-align: center;
-        `;
-
-    // 创建包名显示
-    const packageInfo = document.createElement('p');
-    packageInfo.textContent = packageName;
-    packageInfo.style.cssText = `
-            margin: 0 0 1.5rem 0;
-            color: var(--vp-c-text-2);
-            font-size: 0.9rem;
-            text-align: center;
-            word-break: break-all;
-        `;
-
-    // 创建链接列表容器
-    const linkList = document.createElement('div');
-    linkList.style.cssText = `
-            display: flex;
-            flex-direction: column;
-            gap: 0.5rem;
-            margin-bottom: 1rem;
-        `;
-
-    // 添加NPM镜像选项
-    const npmSection = document.createElement('div');
-    npmSection.style.marginBottom = '1rem';
-    npmSection.style.textAlign = 'center';
-
-    // const npmTitle = document.createElement('h4');
-    // npmTitle.textContent = 'NPM 镜像';
-    // npmTitle.style.cssText = `
-    //     margin: 0 0 0.5rem 0;
-    //     color: var(--vp-c-text);
-    //     font-size: 1rem;
-    //     font-weight: normal;
-    // `;
-
-    // npmSection.appendChild(npmTitle);
-
-    NPM_MIRRORS.forEach(mirror => {
-      const linkButton = document.createElement('button');
-      linkButton.textContent = mirror.name;
-      linkButton.style.cssText = `
-                padding: 0.75rem 1rem;
-                border: 1px solid var(--vp-c-divider);
-                background-color: var(--vp-c-bg-soft);
-                color: var(--vp-c-text);
-                border-radius: 4px;
-                cursor: pointer;
-                transition: all 0.2s;
-                text-align: center;
-                font-size: 0.9rem;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                gap: 0.5rem;
-                width: 100%;
-            `;
-      const icon = document.createElement('span');
-      icon.innerHTML = '📦';
-      icon.style.fontSize = '1.2rem';
-      linkButton.appendChild(icon);
-      linkButton.addEventListener('mouseenter', () => {
-        linkButton.style.backgroundColor = 'var(--vp-c-brand)';
-        linkButton.style.color = 'var(--vp-c-bg)';
-        linkButton.style.transform = 'translateY(-1px)';
-      });
-      linkButton.addEventListener('mouseleave', () => {
-        linkButton.style.backgroundColor = 'var(--vp-c-bg-soft)';
-        linkButton.style.color = 'var(--vp-c-text)';
-        linkButton.style.transform = 'translateY(0)';
-      });
-      linkButton.addEventListener('click', () => {
-        const fullUrl = mirror.url + packageName;
-        window.open(fullUrl, '_blank');
-        closeEnhancedMirrorSelector();
-      });
-      npmSection.appendChild(linkButton);
-    });
-    linkList.appendChild(npmSection);
-
-    // 添加Repository和Homepage选项
-    const pluginData = findPluginData(packageName);
-    let repositoryUrl = null;
-    let homepageUrl = null;
-
-    // 尝试从插件数据中获取链接
-    if (pluginData && pluginData.package && pluginData.package.links) {
-      repositoryUrl = pluginData.package.links.repository;
-      homepageUrl = pluginData.package.links.homepage;
+    var _findPluginData;
+    const selector = document.createElement('dialog');
+    selector.setAttribute('aria-label', '选择软件包链接');
+    selector.className = 'tm-market-links';
+    controls(selector, 'var(--vp-c-brand,#7155c7)');
+    sheet('tm-market-link-style', `
+      dialog.tm-market-links { box-sizing:border-box; width:min(500px,92vw); max-height:84dvh; overflow:auto; overscroll-behavior:contain;
+        margin:auto; padding:24px; border-radius:22px; border:1px solid var(--tm-line);
+        background:var(--vp-c-bg,var(--tm-bg));color:var(--vp-c-text-1,var(--tm-fg));box-shadow:var(--tm-shadow); }
+      dialog.tm-market-links::backdrop {background:#11132570}
+      dialog.tm-market-links h3 { margin:0;font:650 20px/1.4 var(--tm-font); }
+      dialog.tm-market-links p { margin:6px 0 20px;word-break:break-all;color:var(--vp-c-text-2,var(--tm-muted)); }
+      dialog.tm-market-links button { display:flex;align-items:center;width:100%;margin-top:8px;border-radius:12px;
+        gap:12px;padding:12px 15px;min-height:46px;color:inherit; background:var(--vp-c-bg-soft,var(--tm-soft));border:1px solid transparent; }
+      dialog.tm-market-links button:hover { border-color:var(--tm-accent); }
+      dialog.tm-market-links button:last-child { margin-top:18px;justify-content:center;background:none;border-color:var(--tm-line); }
+      dialog.tm-market-links button span { margin-left:auto;color:var(--tm-accent);font-size:18px; }
+    `);
+    selector.innerHTML = '<h3>选择打开方式</h3><p></p>';
+    selector.querySelector('p').textContent = packageName;
+    function addLink(label, url) {
+      const button = document.createElement('button');
+      button.textContent = label;
+      const arrow = document.createElement('span');
+      arrow.textContent = '↗';
+      arrow.setAttribute('aria-hidden', 'true');
+      button.append(arrow);
+      button.onclick = () => {
+        window.open(url, '_blank', 'noopener');
+        dismiss();
+      };
+      selector.append(button);
     }
-
-    // 如果没有从插件数据获取到，尝试从页面元素获取
-    if (!repositoryUrl && githubLink) {
-      repositoryUrl = githubLink.href;
-    }
-
-    // 添加Repository选项
-    if (repositoryUrl) {
-      const repoSection = document.createElement('div');
-      repoSection.style.marginBottom = '1rem';
-      repoSection.style.textAlign = 'center';
-
-      // const repoTitle = document.createElement('h4');
-      // repoTitle.textContent = 'Repository (仓库)';
-      // repoTitle.style.cssText = `
-      //     margin: 0 0 0.5rem 0;
-      //     color: var(--vp-c-text);
-      //     font-size: 1rem;
-      //     font-weight: normal;
-      // `;
-
-      // repoSection.appendChild(repoTitle);
-
-      const repoButton = document.createElement('button');
-      repoButton.textContent = 'GitHub 仓库';
-      repoButton.style.cssText = `
-                padding: 0.75rem 1rem;
-                border: 1px solid var(--vp-c-divider);
-                background-color: var(--vp-c-bg-soft);
-                color: var(--vp-c-text);
-                border-radius: 4px;
-                cursor: pointer;
-                transition: all 0.2s;
-                text-align: center;
-                font-size: 0.9rem;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                gap: 0.5rem;
-                width: 100%;
-            `;
-      const repoIcon = document.createElement('span');
-      repoIcon.innerHTML = '📁';
-      repoIcon.style.fontSize = '1.2rem';
-      repoButton.appendChild(repoIcon);
-      repoButton.addEventListener('mouseenter', () => {
-        repoButton.style.backgroundColor = 'var(--vp-c-brand)';
-        repoButton.style.color = 'var(--vp-c-bg)';
-        repoButton.style.transform = 'translateY(-1px)';
-      });
-      repoButton.addEventListener('mouseleave', () => {
-        repoButton.style.backgroundColor = 'var(--vp-c-bg-soft)';
-        repoButton.style.color = 'var(--vp-c-text)';
-        repoButton.style.transform = 'translateY(0)';
-      });
-      repoButton.addEventListener('click', () => {
-        window.open(repositoryUrl, '_blank');
-        closeEnhancedMirrorSelector();
-      });
-      repoSection.appendChild(repoButton);
-      linkList.appendChild(repoSection);
-    }
-
-    // 添加Homepage选项
-    if (homepageUrl) {
-      const homeSection = document.createElement('div');
-      homeSection.style.marginBottom = '1rem';
-      homeSection.style.textAlign = 'center';
-
-      // const homeTitle = document.createElement('h4');
-      // homeTitle.textContent = 'Homepage (主页)';
-      // homeTitle.style.cssText = `
-      //     margin: 0 0 0.5rem 0;
-      //     color: var(--vp-c-text);
-      //     font-size: 1rem;
-      //     font-weight: normal;
-      // `;
-
-      // homeSection.appendChild(homeTitle);
-
-      const homeButton = document.createElement('button');
-      homeButton.textContent = '项目主页';
-      homeButton.style.cssText = `
-                padding: 0.75rem 1rem;
-                border: 1px solid var(--vp-c-divider);
-                background-color: var(--vp-c-bg-soft);
-                color: var(--vp-c-text);
-                border-radius: 4px;
-                cursor: pointer;
-                transition: all 0.2s;
-                text-align: center;
-                font-size: 0.9rem;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                gap: 0.5rem;
-                width: 100%;
-            `;
-      const homeIcon = document.createElement('span');
-      homeIcon.innerHTML = '🏠';
-      homeIcon.style.fontSize = '1.2rem';
-      homeButton.appendChild(homeIcon);
-      homeButton.addEventListener('mouseenter', () => {
-        homeButton.style.backgroundColor = 'var(--vp-c-brand)';
-        homeButton.style.color = 'var(--vp-c-bg)';
-        homeButton.style.transform = 'translateY(-1px)';
-      });
-      homeButton.addEventListener('mouseleave', () => {
-        homeButton.style.backgroundColor = 'var(--vp-c-bg-soft)';
-        homeButton.style.color = 'var(--vp-c-text)';
-        homeButton.style.transform = 'translateY(0)';
-      });
-      homeButton.addEventListener('click', () => {
-        window.open(homepageUrl, '_blank');
-        closeEnhancedMirrorSelector();
-      });
-      homeSection.appendChild(homeButton);
-      linkList.appendChild(homeSection);
-    }
-
-    // 创建取消按钮
-    const cancelButton = document.createElement('button');
-    cancelButton.textContent = '取消';
-    cancelButton.style.cssText = `
-            margin-top: 1rem;
-            padding: 0.5rem 1rem;
-            border: 1px solid var(--vp-c-divider);
-            background-color: var(--vp-c-bg);
-            color: var(--vp-c-text-2);
-            border-radius: 4px;
-            cursor: pointer;
-            width: 100%;
-            transition: all 0.2s;
-        `;
-    cancelButton.addEventListener('mouseenter', () => {
-      cancelButton.style.backgroundColor = 'var(--vp-c-bg-soft)';
-      cancelButton.style.color = 'var(--vp-c-text)';
-      cancelButton.style.transform = 'translateY(-1px)';
-    });
-    cancelButton.addEventListener('mouseleave', () => {
-      cancelButton.style.backgroundColor = 'var(--vp-c-bg)';
-      cancelButton.style.color = 'var(--vp-c-text-2)';
-      cancelButton.style.transform = 'translateY(0)';
-    });
-    cancelButton.addEventListener('click', closeEnhancedMirrorSelector);
-
-    // 组装选择器
-    selector.appendChild(title);
-    selector.appendChild(packageInfo);
-    selector.appendChild(linkList);
-    selector.appendChild(cancelButton);
-    overlay.appendChild(selector);
-
-    // 插入到页面
-    document.body.appendChild(overlay);
-
-    // 禁用背景滚动
-    document.body.style.overflow = 'hidden';
-
-    // 触发动画
-    setTimeout(() => {
-      overlay.style.opacity = '1';
-      selector.style.transform = 'scale(1)';
-    }, 10);
-
-    // 关闭选择器函数
-    function closeEnhancedMirrorSelector() {
-      overlay.style.opacity = '0';
-      selector.style.transform = 'scale(0.9)';
-      setTimeout(() => {
-        overlay.remove();
-        document.body.style.overflow = '';
-      }, 200);
-    }
-
-    // 点击遮罩层关闭
-    overlay.addEventListener('click', e => {
-      if (e.target === overlay) {
-        closeEnhancedMirrorSelector();
-      }
-    });
-
-    // ESC键关闭
-    const handleEscKey = e => {
-      if (e.key === 'Escape') {
-        closeEnhancedMirrorSelector();
-        document.removeEventListener('keydown', handleEscKey);
-      }
-    };
-    document.addEventListener('keydown', handleEscKey);
+    for (const mirror of NPM_MIRRORS) addLink(mirror.name, mirror.url + packageName);
+    const links = (_findPluginData = findPluginData(packageName)) === null || _findPluginData === void 0 ? void 0 : _findPluginData.package.links;
+    const repository = (links === null || links === void 0 ? void 0 : links.repository) || (githubLink === null || githubLink === void 0 ? void 0 : githubLink.href);
+    if (repository) addLink('GitHub 仓库', repository);
+    if (links !== null && links !== void 0 && links.homepage) addLink('项目主页', links.homepage);
+    const cancel = document.createElement('button');
+    cancel.textContent = '取消';
+    selector.append(cancel);
+    const dismiss = modal(selector, document.activeElement === document.body ? marketPackage : document.activeElement);
+    cancel.onclick = dismiss;
   }
 
   // 检查是否为标准npm包地址
@@ -4825,11 +4911,17 @@ var __webpack_exports__ = {};
     if (document.querySelector('.dynamic-back-to-top')) {
       return;
     }
-    const backToTopBtn = document.createElement('div');
+    const backToTopBtn = document.createElement('button');
+    backToTopBtn.type = 'button';
+    backToTopBtn.title = '返回顶部';
+    backToTopBtn.setAttribute('aria-label', '返回顶部');
+    controls(backToTopBtn);
     backToTopBtn.className = 'dynamic-back-to-top';
     backToTopBtn.style.cssText = `
             position: fixed;
             right: 20px;
+            border: 0;
+            padding: 0;
             bottom: 20px;
             width: 50px;
             height: 50px;
@@ -4856,12 +4948,14 @@ var __webpack_exports__ = {};
                 <path d="M12 19V5M5 12l7-7 7 7"/>
             </svg>
         `;
+    const scrolled = counter('%');
+    progressText.append(scrolled.el);
     backToTopBtn.appendChild(progressText);
     document.body.appendChild(backToTopBtn);
     backToTopBtn.addEventListener('click', () => {
       window.scrollTo({
         top: 0,
-        behavior: 'smooth'
+        behavior: canAnimate() ? 'smooth' : 'instant'
       });
     });
     const handleScroll = () => {
@@ -4869,6 +4963,7 @@ var __webpack_exports__ = {};
       const scrollHeight = document.documentElement.scrollHeight;
       const clientHeight = document.documentElement.clientHeight;
       const scrollableHeight = scrollHeight - clientHeight;
+      backToTopBtn.inert = scrollableHeight <= 0 || scrollTop <= clientHeight / 2;
       if (scrollableHeight <= 0) {
         backToTopBtn.style.opacity = '0';
         backToTopBtn.style.transform = 'scale(0.8)';
@@ -4883,21 +4978,19 @@ var __webpack_exports__ = {};
       }
       const percentage = Math.min(100, Math.round(scrollTop / scrollableHeight * 100));
       if (percentage >= 98) {
-        if (backToTopBtn.innerHTML !== arrowSvg) {
-          backToTopBtn.innerHTML = arrowSvg;
-        }
-      } else {
-        const textNode = backToTopBtn.querySelector('.progress-text');
-        if (textNode) {
-          textNode.textContent = `${percentage}%`;
-        } else {
-          backToTopBtn.innerHTML = '';
-          backToTopBtn.appendChild(progressText);
-          progressText.textContent = `${percentage}%`;
-        }
+        if (!backToTopBtn.querySelector('svg')) backToTopBtn.innerHTML = arrowSvg;
+      } else if (!backToTopBtn.inert) {
+        if (progressText.parentNode !== backToTopBtn) backToTopBtn.replaceChildren(progressText);
+        scrolled.set(percentage);
       }
     };
-    window.addEventListener('scroll', handleScroll, {
+    let frame = 0;
+    window.addEventListener('scroll', () => {
+      if (!frame) frame = requestAnimationFrame(() => {
+        frame = 0;
+        handleScroll();
+      });
+    }, {
       passive: true
     });
     handleScroll(); // Initial check
@@ -5311,7 +5404,17 @@ var __webpack_exports__ = {};
           if (intervalId) {
             clearInterval(intervalId);
           }
+          const values = [counter('', 2), counter('', 2), counter('', 2)];
+          for (const value of values) value.el.format = {
+            minimumIntegerDigits: 2,
+            useGrouping: false
+          };
           const updateTimeDiff = () => {
+            if (!timeDiffElement.isConnected && intervalId) {
+              clearInterval(intervalId);
+              return;
+            }
+            if (document.hidden) return;
             const now = new Date();
             const diff = now.getTime() - lastUpdateTime.getTime();
 
@@ -5321,10 +5424,10 @@ var __webpack_exports__ = {};
               return;
             }
             const totalSeconds = Math.floor(diff / 1000);
-            const hours = String(Math.floor(totalSeconds / 3600)).padStart(2, '0');
-            const minutes = String(Math.floor(totalSeconds % 3600 / 60)).padStart(2, '0');
-            const seconds = String(totalSeconds % 60).padStart(2, '0');
-            timeDiffElement.textContent = `距离上次更新已经过去 ${hours} 小时 ${minutes} 分钟 ${seconds} 秒`;
+            if (!timeDiffElement.contains(values[0].el)) timeDiffElement.replaceChildren('距离上次更新已经过去 ', values[0].el, ' 小时 ', values[1].el, ' 分钟 ', values[2].el, ' 秒');
+            values[0].set(Math.floor(totalSeconds / 3600));
+            values[1].set(Math.floor(totalSeconds / 60) % 60);
+            values[2].set(totalSeconds % 60);
           };
           updateTimeDiff();
           intervalId = setInterval(updateTimeDiff, 1000);

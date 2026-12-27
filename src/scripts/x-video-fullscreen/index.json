@@ -1,8 +1,8 @@
 {
   "name": "X (Twitter) 视频双击全屏",
   "namespace": "https://github.com/shangxueink",
-  "version": "1.3.0",
-  "description": "独立查看图片和 GIF，双击视频全屏开声、退出静音，支持浏览器前进和后退。精简首页右栏，保留搜索和页脚。",
+  "version": "1.3.5",
+  "description": "独立查看图片和 GIF。单击视频开声或暂停，双击全屏有声播放、退出静音。支持浏览器前进和后退，精简首页右栏。",
   "author": "shangxueink",
   "license": "MIT",
   "match": [

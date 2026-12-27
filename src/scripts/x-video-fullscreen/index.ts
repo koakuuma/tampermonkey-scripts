@@ -37,6 +37,8 @@ import { installHomeSidebar } from './sidebar';
   let fullscreenVideo: HTMLVideoElement | undefined;
   let expanded: HTMLVideoElement | undefined;
   let cleanupPlayer: (() => void) | undefined;
+  const clickedInline = new WeakSet<HTMLVideoElement>();
+  const startingWithSound = new WeakSet<HTMLVideoElement>();
 
   function activeSurface()
   {
@@ -65,13 +67,14 @@ import { installHomeSidebar } from './sidebar';
     };
   }
 
-  // X 在全屏动画期间可能异步写回上一次的静音状态。
+  // X 在开始播放或全屏动画期间可能异步写回上一次的静音状态。
   // 只在切换期间纠正，用户操作音量时立即让出控制权。
   function setSound(video: HTMLVideoElement, enabled: boolean)
   {
+    const surface = activeSurface();
     function applySound()
     {
-      if (!video.isConnected || !!activeSurface()?.contains(video) !== enabled) return;
+      if (!video.isConnected || activeSurface() !== surface) return;
       if (enabled && video.volume === 0) video.volume = FALLBACK_VOLUME;
       if (video.muted === enabled) video.muted = !enabled;
     }
@@ -79,15 +82,42 @@ import { installHomeSidebar } from './sidebar';
     function stop()
     {
       video.removeEventListener('volumechange', applySound);
+      video.removeEventListener('emptied', stop);
+      video.removeEventListener('pause', stop);
       document.removeEventListener('pointerdown', stop, true);
       document.removeEventListener('keydown', stop, true);
     }
 
     applySound();
     video.addEventListener('volumechange', applySound);
+    video.addEventListener('emptied', stop);
+    if (enabled && !surface) video.addEventListener('pause', stop);
     document.addEventListener('pointerdown', stop, true);
     document.addEventListener('keydown', stop, true);
     window.setTimeout(stop, COOLDOWN_MS);
+    return stop;
+  }
+
+  function handleInlineClick(video: HTMLVideoElement)
+  {
+    // 首次点击静音自动播放的画面，只开声，不打断进度。
+    const firstMutedClick = !clickedInline.has(video) && (video.muted || video.volume === 0);
+    clickedInline.add(video);
+    if (!video.paused && !video.ended && !firstMutedClick)
+    {
+      video.pause();
+      return;
+    }
+
+    const stop = setSound(video, true);
+    if (!video.paused && !video.ended) return;
+    startingWithSound.add(video);
+    video.play().catch(error =>
+    {
+      stop();
+      if (video.paused && !activeSurface() && startingWithSound.has(video)) video.muted = true;
+      if (error.name !== 'AbortError') console.warn('[X 视频双击全屏] 有声播放失败', error);
+    }).finally(() => startingWithSound.delete(video));
   }
 
   // 首页滚动时 X 会复用或重新挂载播放器。
@@ -96,9 +126,15 @@ import { installHomeSidebar } from './sidebar';
     const video = event.target;
     if (!(video instanceof HTMLVideoElement) || !video.closest(`${PLAYER}, ${COMPONENT}, ${TILE}`)) return;
     if (location.pathname !== '/home' && location.pathname !== '/') return;
-    if (!activeSurface()?.contains(video)) video.muted = true;
+    if (!activeSurface()?.contains(video) && !startingWithSound.has(video)) video.muted = true;
   }
 
+  document.addEventListener('emptied', event =>
+  {
+    if (!(event.target instanceof HTMLVideoElement)) return;
+    clickedInline.delete(event.target);
+    startingWithSound.delete(event.target);
+  }, true);
   document.addEventListener('loadstart', muteHomeVideo, true);
   document.addEventListener('play', muteHomeVideo, true);
 
@@ -303,13 +339,14 @@ import { installHomeSidebar } from './sidebar';
   {
     if (expanded === video && !document.fullscreenElement) return closeExpanded(video);
     const entering = !document.fullscreenElement;
-    const paused = video.paused;
+    // 双击进入时即使原来暂停也要开始播放，退出时保留全屏中的播放状态。
+    const paused = !entering && video.paused;
     function restorePlayback()
     {
       if (!video.isConnected || !!document.fullscreenElement?.contains(video) !== entering) return;
-      if (video.ended || video.paused === paused) return;
+      if ((!entering && video.ended) || video.paused === paused) return;
       if (paused) video.pause();
-      else video.play().catch(error => console.warn('[X 视频双击全屏] 恢复播放失败', error));
+      else video.play().catch(error => console.warn('[X 视频双击全屏] 播放失败', error));
     }
 
     // 等浏览器确认切换成功后再开声，避免请求失败时在首页外放。
@@ -393,19 +430,26 @@ import { installHomeSidebar } from './sidebar';
       return;
     }
 
-    // 首击可能触发播放、取消静音或路由跳转。确认是单击后再交给 X 处理。
-    const directFullscreen = activeSurface() === video;
+    // 延迟确认单击。时间线画面由脚本直接控制，避免触发 X 的媒体路由。
+    const fullscreen = activeSurface();
+    const src = video.currentSrc || video.src;
     const timer = window.setTimeout(() =>
     {
       if (pending?.timer === timer) pending = undefined;
-      if (!target.isConnected || !scope.contains(video) || !scope.contains(target)) return;
-      if (directFullscreen)
+      if (!video.isConnected || !scope.contains(video) || activeSurface() !== fullscreen ||
+          (src && src !== (video.currentSrc || video.src))) return;
+      if (!fullscreen)
       {
-        if (activeSurface() !== video) return;
+        if (!document.getElementById('x-media-photo-viewer')) handleInlineClick(video);
+        return;
+      }
+      if (fullscreen === video)
+      {
         if (video.paused) video.play().catch(error => console.warn('[X 视频双击全屏] 播放失败', error));
         else video.pause();
         return;
       }
+      if (!target.isConnected || !scope.contains(target)) return;
       for (const type of ['mousedown', 'mouseup', 'click'])
       {
         target.dispatchEvent(new MouseEvent(type, {

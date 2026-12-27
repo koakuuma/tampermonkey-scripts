@@ -1,7 +1,7 @@
 {
   "name": "QQ 机器人开发文档一键下载",
   "namespace": "https://github.com/shangxueink",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "在 QQ 机器人官方开发文档页面右上角增加“下载文档”按钮，按左侧目录将当前开发文档下载为 Markdown 并打包为 zip。",
   "author": "shangxueink",
   "license": "MIT",

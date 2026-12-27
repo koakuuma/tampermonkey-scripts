@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Bilibili专栏原图链接提取2024改版
 // @namespace    https://github.com/shangxueink
-// @version      5.4
+// @version      5.5.0
 // @description  PC端B站专栏图片默认是经压缩过的webp。此脚本帮助用户点击按钮后获取哔哩哔哩专栏中所有原图的直链，方便使用其他工具批量下载原图。
 // @author       shangxueink
 // @license      MIT
@@ -2476,43 +2476,232 @@ module.exports = {
 /******/ 	}
 /******/ 	
 /************************************************************************/
-/******/ 	/* webpack/runtime/compat get default export */
-/******/ 	(() => {
-/******/ 		// getDefaultExport function for compatibility with non-harmony modules
-/******/ 		__webpack_require__.n = (module) => {
-/******/ 			var getter = module && module.__esModule ?
-/******/ 				() => (module['default']) :
-/******/ 				() => (module);
-/******/ 			__webpack_require__.d(getter, { a: getter });
-/******/ 			return getter;
-/******/ 		};
-/******/ 	})();
-/******/ 	
-/******/ 	/* webpack/runtime/define property getters */
-/******/ 	(() => {
-/******/ 		// define getter functions for harmony exports
-/******/ 		__webpack_require__.d = (exports, definition) => {
-/******/ 			for(var key in definition) {
-/******/ 				if(__webpack_require__.o(definition, key) && !__webpack_require__.o(exports, key)) {
-/******/ 					Object.defineProperty(exports, key, { enumerable: true, get: definition[key] });
-/******/ 				}
-/******/ 			}
-/******/ 		};
-/******/ 	})();
-/******/ 	
-/******/ 	/* webpack/runtime/hasOwnProperty shorthand */
-/******/ 	(() => {
-/******/ 		__webpack_require__.o = (obj, prop) => (Object.prototype.hasOwnProperty.call(obj, prop))
-/******/ 	})();
-/******/ 	
-/************************************************************************/
 var __webpack_exports__ = {};
-/* harmony import */ var core_js_modules_es_array_includes_js__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(4423);
-/* harmony import */ var core_js_modules_es_array_includes_js__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(core_js_modules_es_array_includes_js__WEBPACK_IMPORTED_MODULE_0__);
-/* harmony import */ var core_js_modules_es_regexp_exec_js__WEBPACK_IMPORTED_MODULE_1__ = __webpack_require__(7495);
-/* harmony import */ var core_js_modules_es_regexp_exec_js__WEBPACK_IMPORTED_MODULE_1___default = /*#__PURE__*/__webpack_require__.n(core_js_modules_es_regexp_exec_js__WEBPACK_IMPORTED_MODULE_1__);
-/* harmony import */ var core_js_modules_es_string_replace_js__WEBPACK_IMPORTED_MODULE_2__ = __webpack_require__(5440);
-/* harmony import */ var core_js_modules_es_string_replace_js__WEBPACK_IMPORTED_MODULE_2___default = /*#__PURE__*/__webpack_require__.n(core_js_modules_es_string_replace_js__WEBPACK_IMPORTED_MODULE_2__);
+
+// EXTERNAL MODULE: ./node_modules/core-js/modules/es.array.includes.js
+var es_array_includes = __webpack_require__(4423);
+// EXTERNAL MODULE: ./node_modules/core-js/modules/es.regexp.exec.js
+var es_regexp_exec = __webpack_require__(7495);
+// EXTERNAL MODULE: ./node_modules/core-js/modules/es.string.replace.js
+var es_string_replace = __webpack_require__(5440);
+;// ./src/ui/base.ts
+// 各用户脚本独立构建。选择器只覆盖显式标记的控件，不改写宿主页面的通用样式。
+const base_motion = {
+  ease: 'cubic-bezier(.2,.8,.25,1)',
+  spring: 'cubic-bezier(.2,1.38,.36,1)',
+  press: 115,
+  hover: 180,
+  change: 260,
+  enter: 380,
+  exit: 180,
+  page: 430,
+  count: 480
+};
+function base_canAnimate() {
+  return !document.hidden && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+function base_sheet(id, css) {
+  if (document.getElementById(id)) return;
+  const style = document.createElement('style');
+  style.id = id;
+  style.textContent = css;
+  (document.head || document.documentElement).append(style);
+}
+;// ./src/ui/controls.ts
+
+function controls(root, accent = '#326de3') {
+  root.dataset.tmUi = '';
+  root.style.setProperty('--tm-accent', accent);
+  base_sheet('tm-control-style-v1', `
+    [data-tm-ui] {
+      --tm-ease: ${base_motion.ease}; --tm-spring: ${base_motion.spring};
+      --tm-bg: #fff; --tm-fg: #1d2532; --tm-muted: #596679; --tm-soft: #f3f5f8;
+      --tm-line: #7d899b40; --tm-shadow: 0 14px 54px #0e192121, 0 2px 9px #0e19210a;
+      --tm-font: -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    }
+    @media (prefers-color-scheme: dark) {
+      [data-tm-ui] {
+        --tm-bg: #1d2026; --tm-fg: #f4f6fb; --tm-muted: #b2bccb; --tm-soft: #292e36;
+        --tm-line: #aab4cc3b; --tm-shadow: 0 16px 54px #0005, 0 2px 8px #0002;
+      }
+    }
+    [data-tm-ui] :is(button,select,input), [data-tm-ui][data-tm-action] {
+      font-family: var(--tm-font); box-sizing: border-box;
+    }
+    [data-tm-ui] button:not(:disabled), [data-tm-action] { cursor: pointer; touch-action: manipulation; }
+    [data-tm-ui] :is(button,select,input):focus-visible, [data-tm-ui][data-tm-action]:focus-visible {
+      outline: 2px solid var(--tm-accent); outline-offset: 3px;
+    }
+    [data-tm-ui] button:disabled { cursor: default; }
+    [data-tm-ui] [data-tm-card] {
+      position: relative; isolation:isolate;
+    }
+    [data-tm-ui] [data-tm-card]::before {
+      content:''; position:absolute; inset:0; border-radius:inherit; z-index:-1; pointer-events:none;
+      opacity:0; transition:opacity .18s;
+      background-image: radial-gradient(180px circle at var(--tm-x,50%) var(--tm-y,50%), var(--tm-glow,transparent), transparent);
+    }
+    @media (hover:hover) {
+      [data-tm-ui] [data-tm-card]:hover::before { opacity:1; --tm-glow: color-mix(in srgb, var(--tm-accent) 7%, transparent); }
+    }
+    @media (prefers-reduced-motion:no-preference) {
+      [data-tm-ui] button, [data-tm-ui][data-tm-action] {
+        transition: scale ${base_motion.change}ms var(--tm-spring), background-color ${base_motion.hover}ms, color .18s,
+          box-shadow .18s, border-color .18s, opacity .18s, filter .18s !important;
+      }
+      [data-tm-ui] button:enabled:hover, [data-tm-ui][data-tm-action]:hover { scale: 1.025; filter: brightness(1.045); }
+      [data-tm-ui] button:enabled:active, [data-tm-ui][data-tm-action]:active {
+        scale: .95; transition-duration: ${base_motion.press}ms !important;
+      }
+      [data-tm-ui] button svg { transition: scale .26s var(--tm-spring); }
+      [data-tm-ui] button:active svg { scale: .9; }
+      [data-tm-ui] :is(input,select) { transition: background-color .2s, box-shadow .2s, border-color .2s; }
+    }
+    @media (prefers-reduced-motion:reduce) {
+      [data-tm-ui], [data-tm-ui] *, [data-tm-ui] *::before, [data-tm-ui] *::after {
+        animation: none !important; transition: none !important; scroll-behavior: auto !important;
+      }
+    }
+  `);
+  if (root.matches('button,input[type=button],a,[role=button]')) root.dataset.tmAction = '';
+}
+function switches(root) {
+  root.dataset.tmSwitches = '';
+  sheet('tm-switch-style-v1', `
+    [data-tm-switches] input[type=checkbox] {
+      appearance: none; position: relative; display: inline-block; flex: none; vertical-align: middle;
+      width: 38px; height: 23px; margin: 0 9px 0 0; padding: 0; border: 0; border-radius: 30px;
+      background: #8793a578; cursor: pointer; box-shadow: inset 0 0 0 1px #74819533;
+    }
+    [data-tm-switches] input[type=checkbox]:checked { background: var(--tm-accent); }
+    [data-tm-switches] input[type=checkbox]::before {
+      content: ''; position: absolute; top: 3px; left: 3px; background: white; width: 17px; height: 17px;
+      border-radius: 12px; box-shadow: 0 1px 4px #0003; transform-origin: left center;
+      transition: transform .28s var(--tm-spring), scale .24s var(--tm-spring);
+    }
+    [data-tm-switches] input[type=checkbox]:checked::before { transform: translateX(15px); transform-origin: right center; }
+    @media (prefers-reduced-motion:no-preference) {
+      [data-tm-switches] input[type=checkbox]:active::before { scale: 1.25 .94; }
+    }
+    @media (forced-colors:active) {
+      [data-tm-switches] input[type=checkbox] { appearance: auto; }
+      [data-tm-switches] input[type=checkbox]::before { content: none; }
+    }
+  `);
+}
+function spotlight(card) {
+  if (card.hasAttribute('data-tm-card')) return;
+  card.dataset.tmCard = '';
+  let frame = 0;
+  card.addEventListener('pointermove', event => {
+    if (frame || event.pointerType !== 'mouse' || !canAnimate()) return;
+    frame = requestAnimationFrame(() => {
+      frame = 0;
+      if (!card.isConnected) return;
+      const rect = card.getBoundingClientRect();
+      card.style.setProperty('--tm-x', event.clientX - rect.left + 'px');
+      card.style.setProperty('--tm-y', event.clientY - rect.top + 'px');
+    });
+  });
+}
+;// ./src/ui/motion.ts
+
+const playing = new WeakMap();
+function animate(el, frames, duration = base_motion.change, easing = base_motion.ease) {
+  var _playing$get;
+  (_playing$get = playing.get(el)) === null || _playing$get === void 0 || _playing$get.cancel();
+  if (!base_canAnimate() || !el.animate) return;
+  const effect = el.animate(frames, {
+    duration,
+    easing
+  });
+  playing.set(el, effect);
+  return effect;
+}
+function reveal(el) {
+  const maskImage = 'linear-gradient(to bottom right,black 32%,transparent 68%)';
+  animate(el, [{
+    maskImage,
+    maskSize: '320% 320%',
+    maskPosition: '100% 100%'
+  }, {
+    maskImage,
+    maskSize: '320% 320%',
+    maskPosition: '0% 0%'
+  }], motion.page, 'cubic-bezier(.22,.55,.28,1)');
+}
+
+// 用独立的 translate / scale 属性保留定位用的 transform。
+function panelMotion(panel, trigger, exiting = false, done) {
+  const rect = panel.getBoundingClientRect();
+  const from = trigger === null || trigger === void 0 ? void 0 : trigger.getBoundingClientRect();
+  const delta = from !== null && from !== void 0 && from.width ? `${from.left + from.width / 2 - rect.left - rect.width / 2}px ${from.top + from.height / 2 - rect.top - rect.height / 2}px` : '0 12px';
+  const small = {
+    translate: delta,
+    scale: from !== null && from !== void 0 && from.width ? '.18' : '.96',
+    opacity: 0
+  };
+  const large = {
+    translate: '0 0',
+    scale: '1',
+    opacity: 1
+  };
+  const style = getComputedStyle(panel);
+  const current = {
+    translate: style.translate,
+    scale: style.scale,
+    opacity: style.opacity
+  };
+  const effect = animate(panel, exiting ? [current, small] : [small, large], exiting ? motion.exit : motion.enter);
+  if (!effect) done === null || done === void 0 || done();else if (done) effect.onfinish = done;
+}
+;// ./src/ui/notice.ts
+
+
+let current;
+function notice(message, tone = 'info') {
+  var _current;
+  const box = document.createElement('div');
+  (_current = current) === null || _current === void 0 || _current.remove();
+  current = box;
+  box.setAttribute('role', tone === 'error' ? 'alert' : 'status');
+  box.textContent = message;
+  const color = {
+    info: '#2362bd',
+    error: '#b92f3a',
+    success: '#16764f'
+  }[tone];
+  box.style.cssText = `position:fixed;inset:18px auto auto 50%;transform:translateX(-50%);z-index:2147483647;
+    width:max-content;max-width:calc(100vw - 40px);padding:11px 18px;border-radius:16px;color:#fff;
+    background:${color};box-shadow:0 6px 24px #0002;font:500 14px/1.5 system-ui;overflow-wrap:anywhere;pointer-events:none`;
+  document.body.append(box);
+  animate(box, [{
+    translate: '0 -12px',
+    opacity: 0
+  }, {
+    translate: '0 0',
+    opacity: 1
+  }]);
+  const timer = window.setTimeout(dismiss, 3200);
+  function dismiss() {
+    window.clearTimeout(timer);
+    if (current === box) current = undefined;
+    if (!box.isConnected) return;
+    const exit = animate(box, [{
+      opacity: 1
+    }, {
+      opacity: 0
+    }], base_motion.exit);
+    if (exit) exit.onfinish = () => box.remove();else box.remove();
+  }
+  return dismiss;
+}
+;// ./src/scripts/bilibili-img-extract/index.ts
+
+
+
+
+
 
 
 
@@ -2522,10 +2711,25 @@ var __webpack_exports__ = {};
 (function () {
   'use strict';
 
-  const iconExtractLink = 'https://i0.hdslb.com/bfs/article/7a0cc21280e2ba013d2681cff4dee947312276085.png';
-  const iconCopyLink = 'https://i0.hdslb.com/bfs/article/cecac694c99629afbe764eb2b2066a46312276085.png';
-  const iconDownloadEach = 'https://i0.hdslb.com/bfs/article/0896498c861585719a122e0fc6ef5689312276085.png';
-  const iconDownloadMarkdown = 'https://www.svgrepo.com/show/510065/markdown.svg';
+  function icon(d) {
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" stroke="#233447" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="${d}"/></svg>`;
+    return 'data:image/svg+xml,' + encodeURIComponent(svg);
+  }
+  const iconExtractLink = icon('M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4');
+  const iconCopyLink = icon('M8 8h12v13H8ZM15 5V3H4v13h1');
+  const iconDownloadEach = icon('M13 4H3v15h9M3 15l5-6 4 4m6-7v13m-4-4 4 4 4-4');
+  const iconDownloadMarkdown = icon('M2 5h20v14H2ZM5 15V9l3 4 3-4v6m6-6v6m-2-2 2 2 2-2');
+  const labels = ['导出原图链接', '复制原图链接', '逐张下载图片', '下载 Markdown'];
+  function feedback(button, text) {
+    notice(text, 'success');
+    button.textContent = '✓';
+    button.title = text;
+    animate(button, [{
+      scale: '.88'
+    }, {
+      scale: '1'
+    }]);
+  }
   function createButton(targetContainer, showDownloadEach, isHorizontal, showMarkdownButton) {
     const buttonsContainer = document.createElement('div');
     buttonsContainer.style.display = 'flex';
@@ -2570,23 +2774,38 @@ var __webpack_exports__ = {};
       };
       buttonsContainer.appendChild(buttonDownloadMD);
     }
+    controls(buttonsContainer, '#168ac4');
+    buttonsContainer.style.gap = '5px';
+    for (const button of buttonsContainer.querySelectorAll('button')) {
+      button.type = 'button';
+      button.title = labels[Number(button.id.slice(-1)) - 1];
+      button.setAttribute('aria-label', button.title);
+    }
     targetContainer.appendChild(buttonsContainer);
+    animate(buttonsContainer, [{
+      opacity: 0,
+      translate: '0 6px'
+    }, {
+      opacity: 1,
+      translate: '0 0'
+    }]);
   }
   function setButtonStyle(backgroundColor, width, height, icon) {
     return `
-            border-radius: 6px;
-            margin: 5px 0;
-            height: ${height}px;
-            width: ${width}px;
-            padding: 0px;
+            border-radius: 12px;
+            margin: 0;
+            height: ${Math.min(46, Math.max(36, height))}px;
+            width: ${Math.min(46, Math.max(36, width))}px;
+            padding: 0;
             background-color: ${backgroundColor};
-            color: black;
-            font-weight: bold;
+            color: #233447;
+            font: 600 13px/1.2 system-ui;
             overflow: hidden;
+            border: 1px solid #17213212;
             text-align: center;
-            box-shadow: inset 0 0 20px rgba(255, 255, 255, 1);
+            box-shadow: 0 2px 6px #101b2c0d;
             background-image: url(${icon});
-            background-size: 30px 30px;
+            background-size: 22px 22px;
             background-repeat: no-repeat;
             background-position: center;
         `;
@@ -2627,19 +2846,19 @@ var __webpack_exports__ = {};
     const selectedUrls = getSelectedUrls();
     if (!modeFound) {
       alert('在正文中似乎并没有获取到图片……');
-      button.textContent = '无图片：点击无效，请刷新重试';
+      button.textContent = '—';
     } else {
       const urlStr = (mode === 'each' ? urlList : selectedUrls).join('\n');
       const urlCount = (mode === 'each' ? urlList : selectedUrls).length;
       if (mode === true) {
         downloadTxt('bili_img_urls', urlStr);
-        button.innerHTML = `已提取${urlCount}张`;
+        feedback(button, `已提取${urlCount}张`);
       } else if (mode === false) {
         copyToClipboard(urlStr);
-        button.innerHTML = `已复制${urlCount}张`;
+        feedback(button, `已复制${urlCount}张`);
       } else if (mode === 'each') {
         downloadEachImage(selectedUrls);
-        button.innerHTML = '正在下载';
+        feedback(button, '正在下载');
       }
     }
   }
@@ -2766,10 +2985,10 @@ var __webpack_exports__ = {};
     const urlStr = Array.from(urlSet).join('\n');
     if (download) {
       downloadTxt('bili_dyn_img_urls', urlStr);
-      button.innerHTML = '已整理';
+      feedback(button, '已整理');
     } else {
       copyToClipboard(urlStr);
-      button.innerHTML = '已复制';
+      feedback(button, '已复制');
     }
   }
   function observeDocument() {
@@ -2801,24 +3020,24 @@ var __webpack_exports__ = {};
             z-index: 9;
             cursor: pointer;
         `;
-      const checkbox = document.createElement('div');
-      checkbox.classList.add('image-checkbox');
-      checkbox.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="30" height="30" fill="green" stroke="green" stroke-width="2"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>';
-      checkbox.style.cssText = `
-            position: absolute;
-            right: 5px;
-            bottom: 5px;
-            width: 30px;
-            height: 30px;
-            background-color: rgba(0, 0, 0, 0.7);
-            color: white;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-            z-index: 10;
-        `;
+      const checkbox = document.createElement('button');
+      checkbox.type = 'button';
+      checkbox.className = 'image-checkbox';
+      checkbox.setAttribute('aria-label', '选择原图');
+      checkbox.setAttribute('aria-pressed', 'true');
+      checkbox.textContent = '✓';
+      controls(checkbox, '#148459');
+      base_sheet('tm-bili-check', `
+        button.image-checkbox[data-tm-ui] { position:absolute;right:9px;bottom:9px;display:grid;place-items:center;
+          border:2px solid white;border-radius:50%;width:28px;height:28px;z-index:10;padding:0;
+          font:600 17px/1 system-ui;color:white;background:#148459;box-shadow:0 2px 8px #0002; }
+        button.image-checkbox[data-tm-ui][aria-pressed=false] { background:#20242b8c; }
+      `);
+      checkbox.onclick = e => {
+        e.preventDefault();
+        e.stopPropagation();
+        overlay.click();
+      };
       imgElement.dataset.selected = 'true';
       let parentElement = imgElement.parentNode;
       if (imgElement.classList.contains('opus-para-pic')) {
@@ -2832,13 +3051,16 @@ var __webpack_exports__ = {};
         event.stopPropagation();
         const isSelected = imgElement.dataset.selected === 'true';
         imgElement.dataset.selected = isSelected ? 'false' : 'true';
-        if (isSelected) {
-          checkbox.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="30" height="30" fill="red" stroke="red" stroke-width="2"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>';
-        } else {
-          checkbox.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="30" height="30" fill="green" stroke="green" stroke-width="2"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>';
-        }
+        checkbox.setAttribute('aria-pressed', String(!isSelected));
+        checkbox.textContent = isSelected ? '' : '✓';
+        animate(checkbox, [{
+          scale: '.75'
+        }, {
+          scale: '1.12'
+        }, {
+          scale: '1'
+        }], 230);
       });
-      checkbox.style.display = 'flex';
     });
   }
   function getSelectedUrls() {
@@ -2874,7 +3096,8 @@ var __webpack_exports__ = {};
       button.disabled = true;
       button.style.backgroundColor = '#FDE6E0';
       button.style.backgroundImage = 'none';
-      button.innerHTML = '未选图~';
+      button.textContent = '—';
+      notice('请先选择要提取的图片');
       setTimeout(() => {
         button.disabled = false;
         button.style.backgroundColor = '';
@@ -2886,7 +3109,7 @@ var __webpack_exports__ = {};
       button.disabled = true;
       button.style.backgroundColor = '#FDE6E0';
       button.style.backgroundImage = 'none';
-      button.innerHTML = '正在处理，请稍候...';
+      button.textContent = '…';
       urlGetAllModes(button, mode);
     }
   }
@@ -3069,18 +3292,21 @@ var __webpack_exports__ = {};
     button.disabled = true;
     button.style.backgroundColor = '#FDE6E0';
     button.style.backgroundImage = 'none';
-    button.innerHTML = '正在生成...';
+    button.textContent = '…';
     try {
       const markdownContent = convertArticleToMarkdown();
       if (markdownContent && markdownContent.trim() !== '') {
         downloadMd('bili_article', markdownContent);
-        button.innerHTML = '已下载';
+        button.textContent = '✓';
+        notice('已请求下载 Markdown', 'success');
       } else {
-        button.innerHTML = '内容为空，请【前往新版】';
+        button.textContent = '—';
+        notice('内容为空，请前往新版页面');
       }
     } catch (e) {
       console.error('Markdown conversion failed:', e);
-      button.innerHTML = '生成失败';
+      button.textContent = '!';
+      notice('生成失败', 'error');
     }
     setTimeout(() => {
       button.disabled = false;

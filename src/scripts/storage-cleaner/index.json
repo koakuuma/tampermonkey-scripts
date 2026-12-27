@@ -1,7 +1,7 @@
 {
   "name": "网页存储清理器",
   "namespace": "https://github.com/shangxueink",
-  "version": "1.0",
+  "version": "1.0.1",
   "description": "清空当前网页的所有存储数据（localStorage、sessionStorage、IndexedDB、Cookies等）",
   "author": "shangxueink",
   "license": "MIT",

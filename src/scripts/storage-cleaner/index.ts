@@ -1,3 +1,5 @@
+import { notice } from '../../ui/notice';
+
 // 网页存储清理器
 // 清空当前网页的所有存储数据（localStorage、sessionStorage、IndexedDB、Cookies等）
 
@@ -166,6 +168,7 @@ declare function GM_registerMenuCommand(caption: string, commandFunc: () => void
 
       if (confirm(confirmMsg))
       {
+        const dismiss = notice('正在清空此站点的存储…');
         clearAllStorage()
           .then(() =>
           {
@@ -173,6 +176,7 @@ declare function GM_registerMenuCommand(caption: string, commandFunc: () => void
           })
           .catch((error) =>
           {
+            dismiss();
             alert('❌ 清空存储时出错：' + error.message);
           });
       }
@@ -205,6 +209,7 @@ declare function GM_registerMenuCommand(caption: string, commandFunc: () => void
         a.click();
         document.body.removeChild(a);
         URL.revokeObjectURL(url);
+        notice('已请求下载存储备份', 'success');
 
         console.log('✅ 存储数据已导出');
       }

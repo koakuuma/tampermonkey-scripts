@@ -2,7 +2,7 @@
 // @name         Gateway Auto Login
 // @name:zh-CN   网关自动登录
 // @namespace    https://github.com/shangxueink
-// @version      3.4
+// @version      3.5.0
 // @description  Quickly login to 172.19.0.1 gateway
 // @description:zh-CN 快速自动登录 172.19.0.1 网关
 // @author       shangxueink
@@ -1694,39 +1694,228 @@ module.exports = {
 /******/ 	}
 /******/ 	
 /************************************************************************/
-/******/ 	/* webpack/runtime/compat get default export */
-/******/ 	(() => {
-/******/ 		// getDefaultExport function for compatibility with non-harmony modules
-/******/ 		__webpack_require__.n = (module) => {
-/******/ 			var getter = module && module.__esModule ?
-/******/ 				() => (module['default']) :
-/******/ 				() => (module);
-/******/ 			__webpack_require__.d(getter, { a: getter });
-/******/ 			return getter;
-/******/ 		};
-/******/ 	})();
-/******/ 	
-/******/ 	/* webpack/runtime/define property getters */
-/******/ 	(() => {
-/******/ 		// define getter functions for harmony exports
-/******/ 		__webpack_require__.d = (exports, definition) => {
-/******/ 			for(var key in definition) {
-/******/ 				if(__webpack_require__.o(definition, key) && !__webpack_require__.o(exports, key)) {
-/******/ 					Object.defineProperty(exports, key, { enumerable: true, get: definition[key] });
-/******/ 				}
-/******/ 			}
-/******/ 		};
-/******/ 	})();
-/******/ 	
-/******/ 	/* webpack/runtime/hasOwnProperty shorthand */
-/******/ 	(() => {
-/******/ 		__webpack_require__.o = (obj, prop) => (Object.prototype.hasOwnProperty.call(obj, prop))
-/******/ 	})();
-/******/ 	
-/************************************************************************/
 var __webpack_exports__ = {};
-/* harmony import */ var core_js_modules_es_array_includes_js__WEBPACK_IMPORTED_MODULE_0__ = __webpack_require__(4423);
-/* harmony import */ var core_js_modules_es_array_includes_js__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__webpack_require__.n(core_js_modules_es_array_includes_js__WEBPACK_IMPORTED_MODULE_0__);
+
+// EXTERNAL MODULE: ./node_modules/core-js/modules/es.array.includes.js
+var es_array_includes = __webpack_require__(4423);
+;// ./src/ui/base.ts
+// 各用户脚本独立构建。选择器只覆盖显式标记的控件，不改写宿主页面的通用样式。
+const base_motion = {
+  ease: 'cubic-bezier(.2,.8,.25,1)',
+  spring: 'cubic-bezier(.2,1.38,.36,1)',
+  press: 115,
+  hover: 180,
+  change: 260,
+  enter: 380,
+  exit: 180,
+  page: 430,
+  count: 480
+};
+function canAnimate() {
+  return !document.hidden && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+function sheet(id, css) {
+  if (document.getElementById(id)) return;
+  const style = document.createElement('style');
+  style.id = id;
+  style.textContent = css;
+  (document.head || document.documentElement).append(style);
+}
+;// ./src/ui/controls.ts
+
+function controls(root, accent = '#326de3') {
+  root.dataset.tmUi = '';
+  root.style.setProperty('--tm-accent', accent);
+  sheet('tm-control-style-v1', `
+    [data-tm-ui] {
+      --tm-ease: ${base_motion.ease}; --tm-spring: ${base_motion.spring};
+      --tm-bg: #fff; --tm-fg: #1d2532; --tm-muted: #596679; --tm-soft: #f3f5f8;
+      --tm-line: #7d899b40; --tm-shadow: 0 14px 54px #0e192121, 0 2px 9px #0e19210a;
+      --tm-font: -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    }
+    @media (prefers-color-scheme: dark) {
+      [data-tm-ui] {
+        --tm-bg: #1d2026; --tm-fg: #f4f6fb; --tm-muted: #b2bccb; --tm-soft: #292e36;
+        --tm-line: #aab4cc3b; --tm-shadow: 0 16px 54px #0005, 0 2px 8px #0002;
+      }
+    }
+    [data-tm-ui] :is(button,select,input), [data-tm-ui][data-tm-action] {
+      font-family: var(--tm-font); box-sizing: border-box;
+    }
+    [data-tm-ui] button:not(:disabled), [data-tm-action] { cursor: pointer; touch-action: manipulation; }
+    [data-tm-ui] :is(button,select,input):focus-visible, [data-tm-ui][data-tm-action]:focus-visible {
+      outline: 2px solid var(--tm-accent); outline-offset: 3px;
+    }
+    [data-tm-ui] button:disabled { cursor: default; }
+    [data-tm-ui] [data-tm-card] {
+      position: relative; isolation:isolate;
+    }
+    [data-tm-ui] [data-tm-card]::before {
+      content:''; position:absolute; inset:0; border-radius:inherit; z-index:-1; pointer-events:none;
+      opacity:0; transition:opacity .18s;
+      background-image: radial-gradient(180px circle at var(--tm-x,50%) var(--tm-y,50%), var(--tm-glow,transparent), transparent);
+    }
+    @media (hover:hover) {
+      [data-tm-ui] [data-tm-card]:hover::before { opacity:1; --tm-glow: color-mix(in srgb, var(--tm-accent) 7%, transparent); }
+    }
+    @media (prefers-reduced-motion:no-preference) {
+      [data-tm-ui] button, [data-tm-ui][data-tm-action] {
+        transition: scale ${base_motion.change}ms var(--tm-spring), background-color ${base_motion.hover}ms, color .18s,
+          box-shadow .18s, border-color .18s, opacity .18s, filter .18s !important;
+      }
+      [data-tm-ui] button:enabled:hover, [data-tm-ui][data-tm-action]:hover { scale: 1.025; filter: brightness(1.045); }
+      [data-tm-ui] button:enabled:active, [data-tm-ui][data-tm-action]:active {
+        scale: .95; transition-duration: ${base_motion.press}ms !important;
+      }
+      [data-tm-ui] button svg { transition: scale .26s var(--tm-spring); }
+      [data-tm-ui] button:active svg { scale: .9; }
+      [data-tm-ui] :is(input,select) { transition: background-color .2s, box-shadow .2s, border-color .2s; }
+    }
+    @media (prefers-reduced-motion:reduce) {
+      [data-tm-ui], [data-tm-ui] *, [data-tm-ui] *::before, [data-tm-ui] *::after {
+        animation: none !important; transition: none !important; scroll-behavior: auto !important;
+      }
+    }
+  `);
+  if (root.matches('button,input[type=button],a,[role=button]')) root.dataset.tmAction = '';
+}
+function switches(root) {
+  root.dataset.tmSwitches = '';
+  sheet('tm-switch-style-v1', `
+    [data-tm-switches] input[type=checkbox] {
+      appearance: none; position: relative; display: inline-block; flex: none; vertical-align: middle;
+      width: 38px; height: 23px; margin: 0 9px 0 0; padding: 0; border: 0; border-radius: 30px;
+      background: #8793a578; cursor: pointer; box-shadow: inset 0 0 0 1px #74819533;
+    }
+    [data-tm-switches] input[type=checkbox]:checked { background: var(--tm-accent); }
+    [data-tm-switches] input[type=checkbox]::before {
+      content: ''; position: absolute; top: 3px; left: 3px; background: white; width: 17px; height: 17px;
+      border-radius: 12px; box-shadow: 0 1px 4px #0003; transform-origin: left center;
+      transition: transform .28s var(--tm-spring), scale .24s var(--tm-spring);
+    }
+    [data-tm-switches] input[type=checkbox]:checked::before { transform: translateX(15px); transform-origin: right center; }
+    @media (prefers-reduced-motion:no-preference) {
+      [data-tm-switches] input[type=checkbox]:active::before { scale: 1.25 .94; }
+    }
+    @media (forced-colors:active) {
+      [data-tm-switches] input[type=checkbox] { appearance: auto; }
+      [data-tm-switches] input[type=checkbox]::before { content: none; }
+    }
+  `);
+}
+function spotlight(card) {
+  if (card.hasAttribute('data-tm-card')) return;
+  card.dataset.tmCard = '';
+  let frame = 0;
+  card.addEventListener('pointermove', event => {
+    if (frame || event.pointerType !== 'mouse' || !canAnimate()) return;
+    frame = requestAnimationFrame(() => {
+      frame = 0;
+      if (!card.isConnected) return;
+      const rect = card.getBoundingClientRect();
+      card.style.setProperty('--tm-x', event.clientX - rect.left + 'px');
+      card.style.setProperty('--tm-y', event.clientY - rect.top + 'px');
+    });
+  });
+}
+;// ./src/ui/motion.ts
+
+const playing = new WeakMap();
+function animate(el, frames, duration = base_motion.change, easing = base_motion.ease) {
+  var _playing$get;
+  (_playing$get = playing.get(el)) === null || _playing$get === void 0 || _playing$get.cancel();
+  if (!canAnimate() || !el.animate) return;
+  const effect = el.animate(frames, {
+    duration,
+    easing
+  });
+  playing.set(el, effect);
+  return effect;
+}
+function reveal(el) {
+  const maskImage = 'linear-gradient(to bottom right,black 32%,transparent 68%)';
+  animate(el, [{
+    maskImage,
+    maskSize: '320% 320%',
+    maskPosition: '100% 100%'
+  }, {
+    maskImage,
+    maskSize: '320% 320%',
+    maskPosition: '0% 0%'
+  }], base_motion.page, 'cubic-bezier(.22,.55,.28,1)');
+}
+
+// 用独立的 translate / scale 属性保留定位用的 transform。
+function panelMotion(panel, trigger, exiting = false, done) {
+  const rect = panel.getBoundingClientRect();
+  const from = trigger === null || trigger === void 0 ? void 0 : trigger.getBoundingClientRect();
+  const delta = from !== null && from !== void 0 && from.width ? `${from.left + from.width / 2 - rect.left - rect.width / 2}px ${from.top + from.height / 2 - rect.top - rect.height / 2}px` : '0 12px';
+  const small = {
+    translate: delta,
+    scale: from !== null && from !== void 0 && from.width ? '.18' : '.96',
+    opacity: 0
+  };
+  const large = {
+    translate: '0 0',
+    scale: '1',
+    opacity: 1
+  };
+  const style = getComputedStyle(panel);
+  const current = {
+    translate: style.translate,
+    scale: style.scale,
+    opacity: style.opacity
+  };
+  const effect = animate(panel, exiting ? [current, small] : [small, large], exiting ? motion.exit : motion.enter);
+  if (!effect) done === null || done === void 0 || done();else if (done) effect.onfinish = done;
+}
+;// ./src/ui/notice.ts
+
+
+let current;
+function notice(message, tone = 'info') {
+  var _current;
+  const box = document.createElement('div');
+  (_current = current) === null || _current === void 0 || _current.remove();
+  current = box;
+  box.setAttribute('role', tone === 'error' ? 'alert' : 'status');
+  box.textContent = message;
+  const color = {
+    info: '#2362bd',
+    error: '#b92f3a',
+    success: '#16764f'
+  }[tone];
+  box.style.cssText = `position:fixed;inset:18px auto auto 50%;transform:translateX(-50%);z-index:2147483647;
+    width:max-content;max-width:calc(100vw - 40px);padding:11px 18px;border-radius:16px;color:#fff;
+    background:${color};box-shadow:0 6px 24px #0002;font:500 14px/1.5 system-ui;overflow-wrap:anywhere;pointer-events:none`;
+  document.body.append(box);
+  animate(box, [{
+    translate: '0 -12px',
+    opacity: 0
+  }, {
+    translate: '0 0',
+    opacity: 1
+  }]);
+  const timer = window.setTimeout(dismiss, 3200);
+  function dismiss() {
+    window.clearTimeout(timer);
+    if (current === box) current = undefined;
+    if (!box.isConnected) return;
+    const exit = animate(box, [{
+      opacity: 1
+    }, {
+      opacity: 0
+    }], base_motion.exit);
+    if (exit) exit.onfinish = () => box.remove();else box.remove();
+  }
+  return dismiss;
+}
+;// ./src/scripts/gateway-auto-login/index.ts
+
+
+
+
+
 
 // Gateway Auto Login - 网关自动登录
 
@@ -1851,31 +2040,35 @@ var __webpack_exports__ = {};
   }
 
   // 创建配置界面
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+    const card = document.querySelector('#tm-gateway > div');
+    if (card) reveal(card);
+  });
   function createConfigInterface() {
     const configHTML = `
-            <div style="max-width: 600px; margin: 0 auto; padding: 20px; font-family: Arial, sans-serif; font-size: 18px;">
-                <h2 style="text-align: center; color: #333;">网关自动登录 - 配置页</h2>
-                <div style="background: #f5f5f5; border-radius: 8px; padding: 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
-                    <div style="margin-bottom: 15px;">
-                        <label style="display: block; margin-bottom: 5px; font-weight: bold;">教职工号/学号:</label>
-                        <input id="config-username" type="text" value="${CONFIG.username}" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px; box-sizing: border-box; font-size: 16px;">
+            <div id="tm-gateway">
+                <h2>网关自动登录</h2>
+                <div>
+                    <div>
+                        <label for="config-username">教职工号/学号</label>
+                        <input id="config-username" type="text">
                     </div>
-                    <div style="margin-bottom: 15px;">
-                        <label style="display: block; margin-bottom: 5px; font-weight: bold; font-size: 16px;">密码:</label>
-                        <input id="config-password" type="password" value="${CONFIG.password}" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; box-sizing: border-box; font-size: 16px;">
+                    <div>
+                        <label for="config-password">密码</label>
+                        <input id="config-password" type="password">
                     </div>
-                    <div style="margin-bottom: 15px;">
-                        <label style="display: block; margin-bottom: 5px; font-weight: bold;">运营商:</label>
-                        <select id="config-operator" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px; box-sizing: border-box; font-size: 16px;">
+                    <div>
+                        <label for="config-operator">运营商</label>
+                        <select id="config-operator">
                             <option value="0" ${CONFIG.operator === 0 ? 'selected' : ''}>校园网</option>
                             <option value="1" ${CONFIG.operator === 1 ? 'selected' : ''}>中国移动</option>
                             <option value="2" ${CONFIG.operator === 2 ? 'selected' : ''}>中国联通</option>
                             <option value="3" ${CONFIG.operator === 3 ? 'selected' : ''}>中国电信</option>
                         </select>
                     </div>
-                    <div style="margin-bottom: 15px;">
-                        <label style="display: block; margin-bottom: 5px; font-weight: bold;">输入速度:</label>
-                        <select id="config-typing-speed" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px; box-sizing: border-box; font-size: 16px;">
+                    <div>
+                        <label for="config-typing-speed">输入速度</label>
+                        <select id="config-typing-speed">
                             <option value="1" ${CONFIG.typingSpeed === 1 ? 'selected' : ''}>超慢</option>
                             <option value="2" ${CONFIG.typingSpeed === 2 ? 'selected' : ''}>慢</option>
                             <option value="3" ${CONFIG.typingSpeed === 3 ? 'selected' : ''}>中等</option>
@@ -1884,34 +2077,73 @@ var __webpack_exports__ = {};
                             <option value="6" ${CONFIG.typingSpeed === 6 ? 'selected' : ''}>极速</option>
                         </select>
                     </div>
-                    <div style="margin-bottom: 15px;">
-                        <label style="display: flex; align-items: center; cursor: pointer;">
-                            <input id="config-autologin" type="checkbox" ${CONFIG.autologin ? 'checked' : ''} style="margin-right: 8px;">
-                            <span>启用自动登录（请保持开启）</span>
+                    <div class="toggle"><label><input id="config-autologin" type="checkbox" ${CONFIG.autologin ? 'checked' : ''}>
+                            <span>启用自动登录</span>
                         </label>
                     </div>
-                    <div style="margin-bottom: 15px;">
-                        <label style="display: flex; align-items: center; cursor: pointer;">
-                            <input id="config-loginfo" type="checkbox" ${CONFIG.loginfo ? 'checked' : ''} style="margin-right: 8px;">
-                            <span>启用调试日志（debug模式）</span>
+                    <div class="toggle"><label><input id="config-loginfo" type="checkbox" ${CONFIG.loginfo ? 'checked' : ''}>
+                            <span>启用调试日志</span>
                         </label>
                     </div>
-     
-                    <div style="margin-bottom: 15px;">
-        <label style="display: block; margin-bottom: 5px; font-weight: bold;">自动刷新间隔 (秒):</label>
-        <input id="config-refresh-interval" type="number" value="${CONFIG.refreshInterval}" min="10" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px; box-sizing: border-box; font-size: 16px;">
-    </div>
-    <div style="margin-bottom: 15px;">
-        <label style="display: block; margin-bottom: 5px; font-weight: bold;">最大刷新次数:</label>
-        <input id="config-max-refresh" type="number" value="${CONFIG.maxRefreshAttempts}" min="1" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px; box-sizing: border-box; font-size: 16px;">
-    </div>
-     
-                    <button id="save-config" style="width: 100%; padding: 10px; background: #4CAF50; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 16px;">保存配置并登录</button>
-                    <p style="margin-top: 15px; font-size: 12px; color: #666; text-align: center;">配置将保存在浏览器本地，下次访问时自动使用</p>
+
+                    <div>
+                    <label for="config-refresh-interval">自动刷新间隔 (秒)</label>
+                        <input id="config-refresh-interval" type="number" value="${CONFIG.refreshInterval}" min="10">
+                    </div>
+                    <div>
+                        <label for="config-max-refresh">最大刷新次数</label>
+                        <input id="config-max-refresh" type="number" value="${CONFIG.maxRefreshAttempts}" min="1">
+                    </div>
+
+                    <button id="save-config">保存配置并登录</button>
+                    <p>配置将保存在浏览器本地，下次访问时自动使用</p>
                 </div>
             </div>
             `;
     document.body.innerHTML = configHTML;
+    const panel = document.getElementById('tm-gateway');
+    controls(panel, '#209353');
+    switches(panel);
+    const card = panel.querySelector('div');
+    spotlight(card);
+    sheet('tm-gateway-style', `
+      #tm-gateway { position:fixed;inset:0;box-sizing:border-box;padding:clamp(16px,5vh,56px) 16px;overflow:auto;
+        color:var(--tm-fg);background:var(--tm-soft);font:14px/1.55 var(--tm-font); }
+      #tm-gateway h2 { margin:0 auto 20px;color:inherit;max-width:590px;font-size:26px;letter-spacing:-.6px; }
+      #tm-gateway > div { box-sizing:border-box;max-width:590px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+        background-color:var(--tm-bg);border-radius:22px;box-shadow:var(--tm-shadow);margin:auto;padding:clamp(18px,4vw,30px);gap:20px; }
+      #tm-gateway label { font-size:14px;font-weight:550;display:block; }
+      #tm-gateway .toggle label { display:flex; align-items:center; min-height:32px; cursor:pointer; }
+      #tm-gateway :is(input:not([type=checkbox]),select) { display:block; width:100%; height:43px; margin-top:7px;
+        border:1px solid var(--tm-line); border-radius:11px; background:var(--tm-soft);color:inherit;padding:0 12px;font-size:16px; }
+      #tm-gateway :is(input,select):focus { box-shadow:0 0 0 4px #20935318; }
+      @supports (appearance:base-select) and selector(select::picker(select)) {
+        #tm-gateway select, #tm-gateway select::picker(select) { appearance:base-select; }
+        #tm-gateway select:enabled { display:flex; align-items:center; justify-content:space-between; }
+        #tm-gateway select::picker-icon { color:var(--tm-muted); font-size:12px; }
+        #tm-gateway select::picker(select) {
+          padding:5px; border-radius:14px; border:1px solid var(--tm-line); box-shadow:var(--tm-shadow);
+          color:var(--tm-fg); background:var(--tm-bg); margin-block:4px;
+          transform-origin:top; transform:scale(.98,.9); opacity:0;
+        }
+        #tm-gateway select:open::picker(select) { opacity:1; transform:none; }
+        #tm-gateway option { border-radius:9px; padding:8px 12px; }
+        #tm-gateway option:checked { color:var(--tm-accent); font-weight:600; }
+        #tm-gateway option:is(:hover,:focus-visible) { background:var(--tm-soft); }
+        @media (prefers-reduced-motion:no-preference) {
+          #tm-gateway select::picker(select) {
+            transition:opacity .15s, transform .22s var(--tm-ease), overlay .2s allow-discrete, display .2s allow-discrete;
+          }
+          @starting-style { #tm-gateway select:open::picker(select) { opacity:0; transform:scale(.98,.9); } }
+        }
+      }
+      #tm-gateway #save-config { grid-column:1/-1; border:none; background:#18854b;color:white;height:46px;border-radius:13px;font-size:16px; }
+      #tm-gateway p { grid-column:1/-1;margin:0;text-align:center;font-size:13px;color:var(--tm-muted); }
+      @media(max-width:520px){ #tm-gateway > div {grid-template-columns:1fr;gap:13px} }
+    `);
+    panel.querySelector('#config-username').value = CONFIG.username;
+    panel.querySelector('#config-password').value = CONFIG.password;
+    reveal(card);
 
     // 添加保存配置的事件监听
     document.getElementById('save-config').addEventListener('click', function () {
@@ -2082,6 +2314,7 @@ var __webpack_exports__ = {};
       const button = document.createElement('input');
       button.type = 'button';
       button.value = '配置自动登录';
+      controls(button, '#2196f3');
 
       // 复制参考按钮的所有样式
       const computedStyle = window.getComputedStyle(referenceButton);
@@ -2132,37 +2365,7 @@ var __webpack_exports__ = {};
 
   // 显示通知
   function showNotification(message, type = 'info') {
-    const notification = document.createElement('div');
-    notification.textContent = message;
-    notification.style.position = 'fixed';
-    notification.style.top = '60px';
-    notification.style.right = '10px';
-    notification.style.padding = '10px 15px';
-    notification.style.borderRadius = '4px';
-    notification.style.zIndex = '10000';
-    notification.style.boxShadow = '0 2px 10px rgba(0,0,0,0.2)';
-    notification.style.fontSize = '14px';
-    notification.style.transition = 'opacity 0.5s ease-in-out';
-    if (type === 'success') {
-      notification.style.backgroundColor = '#4CAF50';
-      notification.style.color = 'white';
-    } else if (type === 'error') {
-      notification.style.backgroundColor = '#f44336';
-      notification.style.color = 'white';
-    } else {
-      notification.style.backgroundColor = '#2196F3';
-      notification.style.color = 'white';
-    }
-    document.body.appendChild(notification);
-    setTimeout(() => {
-      notification.style.opacity = '0';
-      setTimeout(() => {
-        // 添加检查，确保元素仍然是 document.body 的子元素
-        if (notification.parentNode === document.body) {
-          document.body.removeChild(notification);
-        }
-      }, 500);
-    }, 3000);
+    notice(message, type);
   }
 
   // 初始化函数
@@ -2313,6 +2516,7 @@ var __webpack_exports__ = {};
       const button = document.createElement('input');
       button.type = 'button';
       button.value = '配置自动登录';
+      controls(button, '#2196f3');
 
       // 复制参考按钮的所有样式
       const computedStyle = window.getComputedStyle(referenceButton);

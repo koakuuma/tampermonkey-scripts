@@ -1,3 +1,7 @@
+import { sheet } from '../../ui/base';
+import { controls } from '../../ui/controls';
+import { animate } from '../../ui/motion';
+
 // Koishi Forum Discourse Reacter
 // 长按爱心按钮为当前帖子所有可点赞内容点赞
 
@@ -17,65 +21,17 @@
   // 点赞间隔时间（毫秒）
   const REACT_INTERVAL = 300;
 
-  // 创建样式
-  const style = document.createElement('style');
-  style.textContent = `
-        .koishi-heart-button-container {
-            position: relative;
-            display: inline-block;
-        }
-        
-        .koishi-heart-button {
-            cursor: pointer;
-            user-select: none;
-            transition: transform 0.2s ease;
-            background: none;
-            border: none;
-            padding: 8px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-        
-        .koishi-heart-button:hover {
-            transform: scale(1.1);
-        }
-        
-        .koishi-heart-button:active {
-            transform: scale(0.95);
-        }
-        
-        .koishi-heart-svg {
-            width: 24px;
-            height: 24px;
-            stroke: currentColor;
-            stroke-width: 2;
-            stroke-linecap: round;
-            stroke-linejoin: round;
-            transition: transform 0.3s ease;
-        }
-        
-        .koishi-heart-path {
-            fill: none;
-            transition: fill 0.3s ease;
-        }
-        
-        .koishi-heart-path.filled {
-            fill: #ff6b6b;
-            stroke: #ff6b6b;
-        }
-        
-        .koishi-heart-svg.beat {
-            animation: heartbeat 0.3s ease-in-out;
-        }
-        
-        @keyframes heartbeat {
-            0% { transform: scale(1); }
-            50% { transform: scale(1.3); }
-            100% { transform: scale(1); }
-        }
-    `;
-  document.head.appendChild(style);
+  sheet('tm-forum-heart', `
+    #koishi-reacter-heart-button {
+      position:relative; display:grid; place-items:center; width:40px; height:40px; padding:0;
+      color:inherit; background:transparent; border:0; border-radius:50%; user-select:none;
+    }
+    #koishi-reacter-heart-button:hover { background:#ff6b6b17; color:#ed5965; }
+    #koishi-reacter-heart-button .koishi-heart-svg { width:23px; height:23px; stroke:currentColor; stroke-width:1.8; stroke-linejoin:round; }
+    #koishi-reacter-heart-button .koishi-heart-path { fill:transparent; transition:fill .16s,stroke .16s; }
+    #koishi-reacter-heart-button .filled { fill:#ff6b6b; stroke:#ff6b6b; }
+    #koishi-reacter-heart-button:active { background:#ff6b6b26; }
+  `);
 
   // 显示实心爱心并触发跳动动画
   function showFilledHeart(): void
@@ -89,12 +45,7 @@
     const heartSvg = heartButton?.querySelector('.koishi-heart-svg');
     if (heartSvg)
     {
-      heartSvg.classList.add('beat');
-      // 动画结束后移除类
-      setTimeout(() =>
-      {
-        heartSvg.classList.remove('beat');
-      }, 300);
+      animate(heartSvg, [{ transform: 'scale(1)' }, { transform: 'scale(1.2)' }, { transform: 'scale(1)' }], 290);
     }
   }
 
@@ -313,6 +264,7 @@
 
     if (heartButton)
     {
+      controls(heartButton, '#ff6b6b');
       // 添加鼠标事件监听器
       heartButton.addEventListener('mousedown', handleMouseDown);
       heartButton.addEventListener('mouseup', handleMouseUp);

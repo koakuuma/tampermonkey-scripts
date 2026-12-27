@@ -1,4 +1,7 @@
-
+import { sheet } from '../../ui/base';
+import { controls, spotlight, switches } from '../../ui/controls';
+import { reveal } from '../../ui/motion';
+import { notice } from '../../ui/notice';
 
 // Gateway Auto Login - 网关自动登录
 
@@ -115,32 +118,38 @@
   }
 
   // 创建配置界面
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () =>
+  {
+    const card = document.querySelector<HTMLElement>('#tm-gateway > div');
+    if (card) reveal(card);
+  });
+
   function createConfigInterface()
   {
     const configHTML = `
-            <div style="max-width: 600px; margin: 0 auto; padding: 20px; font-family: Arial, sans-serif; font-size: 18px;">
-                <h2 style="text-align: center; color: #333;">网关自动登录 - 配置页</h2>
-                <div style="background: #f5f5f5; border-radius: 8px; padding: 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
-                    <div style="margin-bottom: 15px;">
-                        <label style="display: block; margin-bottom: 5px; font-weight: bold;">教职工号/学号:</label>
-                        <input id="config-username" type="text" value="${CONFIG.username}" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px; box-sizing: border-box; font-size: 16px;">
+            <div id="tm-gateway">
+                <h2>网关自动登录</h2>
+                <div>
+                    <div>
+                        <label for="config-username">教职工号/学号</label>
+                        <input id="config-username" type="text">
                     </div>
-                    <div style="margin-bottom: 15px;">
-                        <label style="display: block; margin-bottom: 5px; font-weight: bold; font-size: 16px;">密码:</label>
-                        <input id="config-password" type="password" value="${CONFIG.password}" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; box-sizing: border-box; font-size: 16px;">
+                    <div>
+                        <label for="config-password">密码</label>
+                        <input id="config-password" type="password">
                     </div>
-                    <div style="margin-bottom: 15px;">
-                        <label style="display: block; margin-bottom: 5px; font-weight: bold;">运营商:</label>
-                        <select id="config-operator" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px; box-sizing: border-box; font-size: 16px;">
+                    <div>
+                        <label for="config-operator">运营商</label>
+                        <select id="config-operator">
                             <option value="0" ${CONFIG.operator === 0 ? 'selected' : ''}>校园网</option>
                             <option value="1" ${CONFIG.operator === 1 ? 'selected' : ''}>中国移动</option>
                             <option value="2" ${CONFIG.operator === 2 ? 'selected' : ''}>中国联通</option>
                             <option value="3" ${CONFIG.operator === 3 ? 'selected' : ''}>中国电信</option>
                         </select>
                     </div>
-                    <div style="margin-bottom: 15px;">
-                        <label style="display: block; margin-bottom: 5px; font-weight: bold;">输入速度:</label>
-                        <select id="config-typing-speed" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px; box-sizing: border-box; font-size: 16px;">
+                    <div>
+                        <label for="config-typing-speed">输入速度</label>
+                        <select id="config-typing-speed">
                             <option value="1" ${CONFIG.typingSpeed === 1 ? 'selected' : ''}>超慢</option>
                             <option value="2" ${CONFIG.typingSpeed === 2 ? 'selected' : ''}>慢</option>
                             <option value="3" ${CONFIG.typingSpeed === 3 ? 'selected' : ''}>中等</option>
@@ -149,35 +158,75 @@
                             <option value="6" ${CONFIG.typingSpeed === 6 ? 'selected' : ''}>极速</option>
                         </select>
                     </div>
-                    <div style="margin-bottom: 15px;">
-                        <label style="display: flex; align-items: center; cursor: pointer;">
-                            <input id="config-autologin" type="checkbox" ${CONFIG.autologin ? 'checked' : ''} style="margin-right: 8px;">
-                            <span>启用自动登录（请保持开启）</span>
+                    <div class="toggle"><label><input id="config-autologin" type="checkbox" ${CONFIG.autologin ? 'checked' : ''}>
+                            <span>启用自动登录</span>
                         </label>
                     </div>
-                    <div style="margin-bottom: 15px;">
-                        <label style="display: flex; align-items: center; cursor: pointer;">
-                            <input id="config-loginfo" type="checkbox" ${CONFIG.loginfo ? 'checked' : ''} style="margin-right: 8px;">
-                            <span>启用调试日志（debug模式）</span>
+                    <div class="toggle"><label><input id="config-loginfo" type="checkbox" ${CONFIG.loginfo ? 'checked' : ''}>
+                            <span>启用调试日志</span>
                         </label>
                     </div>
-     
-                    <div style="margin-bottom: 15px;">
-        <label style="display: block; margin-bottom: 5px; font-weight: bold;">自动刷新间隔 (秒):</label>
-        <input id="config-refresh-interval" type="number" value="${CONFIG.refreshInterval}" min="10" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px; box-sizing: border-box; font-size: 16px;">
-    </div>
-    <div style="margin-bottom: 15px;">
-        <label style="display: block; margin-bottom: 5px; font-weight: bold;">最大刷新次数:</label>
-        <input id="config-max-refresh" type="number" value="${CONFIG.maxRefreshAttempts}" min="1" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px; box-sizing: border-box; font-size: 16px;">
-    </div>
-     
-                    <button id="save-config" style="width: 100%; padding: 10px; background: #4CAF50; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 16px;">保存配置并登录</button>
-                    <p style="margin-top: 15px; font-size: 12px; color: #666; text-align: center;">配置将保存在浏览器本地，下次访问时自动使用</p>
+
+                    <div>
+                    <label for="config-refresh-interval">自动刷新间隔 (秒)</label>
+                        <input id="config-refresh-interval" type="number" value="${CONFIG.refreshInterval}" min="10">
+                    </div>
+                    <div>
+                        <label for="config-max-refresh">最大刷新次数</label>
+                        <input id="config-max-refresh" type="number" value="${CONFIG.maxRefreshAttempts}" min="1">
+                    </div>
+
+                    <button id="save-config">保存配置并登录</button>
+                    <p>配置将保存在浏览器本地，下次访问时自动使用</p>
                 </div>
             </div>
             `;
 
     document.body.innerHTML = configHTML;
+
+    const panel = document.getElementById('tm-gateway')!;
+    controls(panel, '#209353');
+    switches(panel);
+    const card = panel.querySelector('div')!;
+    spotlight(card);
+    sheet('tm-gateway-style', `
+      #tm-gateway { position:fixed;inset:0;box-sizing:border-box;padding:clamp(16px,5vh,56px) 16px;overflow:auto;
+        color:var(--tm-fg);background:var(--tm-soft);font:14px/1.55 var(--tm-font); }
+      #tm-gateway h2 { margin:0 auto 20px;color:inherit;max-width:590px;font-size:26px;letter-spacing:-.6px; }
+      #tm-gateway > div { box-sizing:border-box;max-width:590px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+        background-color:var(--tm-bg);border-radius:22px;box-shadow:var(--tm-shadow);margin:auto;padding:clamp(18px,4vw,30px);gap:20px; }
+      #tm-gateway label { font-size:14px;font-weight:550;display:block; }
+      #tm-gateway .toggle label { display:flex; align-items:center; min-height:32px; cursor:pointer; }
+      #tm-gateway :is(input:not([type=checkbox]),select) { display:block; width:100%; height:43px; margin-top:7px;
+        border:1px solid var(--tm-line); border-radius:11px; background:var(--tm-soft);color:inherit;padding:0 12px;font-size:16px; }
+      #tm-gateway :is(input,select):focus { box-shadow:0 0 0 4px #20935318; }
+      @supports (appearance:base-select) and selector(select::picker(select)) {
+        #tm-gateway select, #tm-gateway select::picker(select) { appearance:base-select; }
+        #tm-gateway select:enabled { display:flex; align-items:center; justify-content:space-between; }
+        #tm-gateway select::picker-icon { color:var(--tm-muted); font-size:12px; }
+        #tm-gateway select::picker(select) {
+          padding:5px; border-radius:14px; border:1px solid var(--tm-line); box-shadow:var(--tm-shadow);
+          color:var(--tm-fg); background:var(--tm-bg); margin-block:4px;
+          transform-origin:top; transform:scale(.98,.9); opacity:0;
+        }
+        #tm-gateway select:open::picker(select) { opacity:1; transform:none; }
+        #tm-gateway option { border-radius:9px; padding:8px 12px; }
+        #tm-gateway option:checked { color:var(--tm-accent); font-weight:600; }
+        #tm-gateway option:is(:hover,:focus-visible) { background:var(--tm-soft); }
+        @media (prefers-reduced-motion:no-preference) {
+          #tm-gateway select::picker(select) {
+            transition:opacity .15s, transform .22s var(--tm-ease), overlay .2s allow-discrete, display .2s allow-discrete;
+          }
+          @starting-style { #tm-gateway select:open::picker(select) { opacity:0; transform:scale(.98,.9); } }
+        }
+      }
+      #tm-gateway #save-config { grid-column:1/-1; border:none; background:#18854b;color:white;height:46px;border-radius:13px;font-size:16px; }
+      #tm-gateway p { grid-column:1/-1;margin:0;text-align:center;font-size:13px;color:var(--tm-muted); }
+      @media(max-width:520px){ #tm-gateway > div {grid-template-columns:1fr;gap:13px} }
+    `);
+    (panel.querySelector('#config-username') as HTMLInputElement).value = CONFIG.username;
+    (panel.querySelector('#config-password') as HTMLInputElement).value = CONFIG.password;
+    reveal(card);
 
     // 添加保存配置的事件监听
     document.getElementById('save-config')!.addEventListener('click', function ()
@@ -402,6 +451,7 @@
       const button = document.createElement('input');
       button.type = 'button';
       button.value = '配置自动登录';
+      controls(button, '#2196f3');
 
       // 复制参考按钮的所有样式
       const computedStyle = window.getComputedStyle(referenceButton);
@@ -458,46 +508,7 @@
   // 显示通知
   function showNotification(message: string, type: 'info' | 'success' | 'error' = 'info'): void
   {
-    const notification = document.createElement('div');
-    notification.textContent = message;
-    notification.style.position = 'fixed';
-    notification.style.top = '60px';
-    notification.style.right = '10px';
-    notification.style.padding = '10px 15px';
-    notification.style.borderRadius = '4px';
-    notification.style.zIndex = '10000';
-    notification.style.boxShadow = '0 2px 10px rgba(0,0,0,0.2)';
-    notification.style.fontSize = '14px';
-    notification.style.transition = 'opacity 0.5s ease-in-out';
-
-    if (type === 'success')
-    {
-      notification.style.backgroundColor = '#4CAF50';
-      notification.style.color = 'white';
-    } else if (type === 'error')
-    {
-      notification.style.backgroundColor = '#f44336';
-      notification.style.color = 'white';
-    } else
-    {
-      notification.style.backgroundColor = '#2196F3';
-      notification.style.color = 'white';
-    }
-
-    document.body.appendChild(notification);
-
-    setTimeout(() =>
-    {
-      notification.style.opacity = '0';
-      setTimeout(() =>
-      {
-        // 添加检查，确保元素仍然是 document.body 的子元素
-        if (notification.parentNode === document.body)
-        {
-          document.body.removeChild(notification);
-        }
-      }, 500);
-    }, 3000);
+    notice(message, type);
   }
 
 
@@ -681,6 +692,7 @@
       const button = document.createElement('input');
       button.type = 'button';
       button.value = '配置自动登录';
+      controls(button, '#2196f3');
 
       // 复制参考按钮的所有样式
       const computedStyle = window.getComputedStyle(referenceButton);

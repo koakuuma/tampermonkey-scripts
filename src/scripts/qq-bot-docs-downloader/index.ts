@@ -1,3 +1,7 @@
+import { controls } from '../../ui/controls';
+import { animate } from '../../ui/motion';
+import { counter } from '../../ui/counter';
+
 // QQ 机器人开发文档一键下载
 // 读取当前开发文档的侧边栏目录，逐页抓取正文并转换为 Markdown，最后打包为 zip。
 
@@ -59,7 +63,7 @@ interface DownloadFailure {
 }
 
 interface CentralRecord {
-  nameBytes: Uint8Array;
+  nameBytes: Uint8Array<ArrayBuffer>;
   crc: number;
   size: number;
   localOffset: number;
@@ -77,6 +81,10 @@ interface CentralRecord {
   let button: HTMLButtonElement | null = null;
   let statusBox: HTMLDivElement | null = null;
 
+  const completedCount = counter();
+  const progress = document.createElement('progress');
+  progress.setAttribute('aria-label', '文档下载进度');
+  const summary = document.createElement('span');
   GM_addStyle(`
     #qq-bot-doc-downloader {
       position: fixed;
@@ -91,48 +99,25 @@ interface CentralRecord {
     }
 
     #qq-bot-doc-downloader .qq-bot-doc-btn {
-      appearance: none;
-      border: 1px solid #0b6efd;
-      background: #0b6efd;
-      color: #fff;
-      padding: 7px 12px;
-      border-radius: 6px;
-      font-size: 13px;
-      line-height: 18px;
-      cursor: pointer;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16);
+      display:flex;gap:8px;justify-content:center;align-items:center;width:128px;height:42px;
+      color:white;background:#1268d8;border:0;border-radius:24px;box-shadow:0 4px 14px #075cd033;font:600 14px var(--tm-font);
     }
-
-    #qq-bot-doc-downloader .qq-bot-doc-btn:hover:not(:disabled) {
-      background: #075cd0;
-      border-color: #075cd0;
-    }
-
-    #qq-bot-doc-downloader .qq-bot-doc-btn:disabled {
-      cursor: wait;
-      opacity: 0.7;
-    }
-
+    #qq-bot-doc-downloader .qq-bot-doc-btn:hover { background:#075cd0; }
+    #qq-bot-doc-downloader .qq-bot-doc-btn:disabled { cursor:wait; }
     #qq-bot-doc-downloader .qq-bot-doc-status {
-      display: none;
-      max-width: 320px;
-      min-width: 180px;
-      padding: 9px 11px;
-      border: 1px solid #d9dee7;
-      border-radius: 6px;
-      background: #fff;
-      color: #243247;
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
-      font-size: 12px;
-      line-height: 1.5;
-      word-break: break-word;
+      display:none;box-sizing:border-box;width:min(310px,calc(100vw - 28px));padding:15px 17px;
+      border:1px solid var(--tm-line);border-radius:16px;background:var(--tm-bg);color:var(--tm-fg);
+      box-shadow:var(--tm-shadow);font:14px/1.55 var(--tm-font);overflow-wrap:anywhere;
     }
-
-    #qq-bot-doc-downloader .qq-bot-doc-status.is-error {
-      border-color: #f0b5b5;
-      background: #fff5f5;
-      color: #9b1c1c;
+    #qq-bot-doc-downloader progress { appearance:none; display:block; border:0; border-radius:8px; background:var(--tm-soft); margin-top:10px;width:100%;height:7px;accent-color:#1268d8; }
+    #qq-bot-doc-downloader progress::-webkit-progress-bar { background:var(--tm-soft);border-radius:8px; }
+    #qq-bot-doc-downloader progress::-webkit-progress-value { background:#1677ff;border-radius:8px;transition:width .2s; }
+    #qq-bot-doc-downloader progress::-moz-progress-bar { background:#1677ff;border-radius:8px; }
+    @media (prefers-reduced-motion:reduce) {
+      #qq-bot-doc-downloader progress::-webkit-progress-value { transition:none; }
     }
+    #qq-bot-doc-downloader .is-error { border-color:#ea6565; }
+    #qq-bot-doc-downloader .is-error::before { content:'!';color:#df4444;font-weight:700;margin-right:8px; }
   `);
 
   function ensureUi(): void
@@ -141,16 +126,18 @@ interface CentralRecord {
 
     const container = document.createElement('div');
     container.id = 'qq-bot-doc-downloader';
+    controls(container, '#1268d8');
 
     button = document.createElement('button');
     button.type = 'button';
     button.className = 'qq-bot-doc-btn';
-    button.textContent = '下载文档';
+    button.innerHTML = '<svg width="17" height="17" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linecap="round" aria-hidden="true"><path d="M10 2v11m-4-4 4 4 4-4M3 14v3h14v-3"/></svg><span>下载文档</span>';
     button.title = '下载当前 QQ 机器人开发文档目录为 Markdown 压缩包';
     button.addEventListener('click', () => { void handleDownload(); });
 
     statusBox = document.createElement('div');
     statusBox.className = 'qq-bot-doc-status';
+    statusBox.setAttribute('role', 'status');
 
     container.appendChild(button);
     container.appendChild(statusBox);
@@ -167,8 +154,15 @@ interface CentralRecord {
       statusBox.classList.remove('is-error');
       return;
     }
+    if (statusBox.style.display !== 'block')
+      animate(statusBox, [{opacity:0, translate:'0 -6px'}, {opacity:1, translate:'0 0'}]);
     statusBox.style.display = 'block';
     statusBox.textContent = message;
+    if (running && !isError)
+    {
+      progress.removeAttribute('value');
+      statusBox.append(progress);
+    }
     statusBox.classList.toggle('is-error', Boolean(isError));
   }
 
@@ -297,7 +291,7 @@ interface CentralRecord {
         {
           output.leaves.push({
             rel: item[0],
-            titleOverride: item[1],
+            titleOverride: typeof item[1] === 'string' ? item[1] : undefined,
             base,
             folders: currentGroups.slice()
           });
@@ -450,7 +444,7 @@ interface CentralRecord {
       usedHrefs.add(baseHref);
 
       const title = leaf.title
-        || baseHref.split('/').filter(Boolean).pop().replace(/\.html$/, '')
+        || baseHref.split('/').filter(Boolean).pop()?.replace(/\.html$/, '')
         || '未命名';
       const folders = leaf.groups.filter(Boolean).map(sanitizeName);
       let outputPath = [ROOT_FOLDER, ...folders, `${sanitizeName(title)}.md`].join('/');
@@ -493,7 +487,7 @@ interface CentralRecord {
 
       const title = page.title
         || leaf.titleOverride
-        || rel.split('/').pop().replace(/\.md$/, '')
+        || rel.split('/').pop()?.replace(/\.md$/, '')
         || '未命名';
       const folders = leaf.folders.filter(Boolean).map(sanitizeName);
       let outputPath = [ROOT_FOLDER, ...folders, `${sanitizeName(title)}.md`].join('/');
@@ -1067,7 +1061,7 @@ interface CentralRecord {
     }
   }
 
-  async function mapWithConcurrency<T>(
+  async function mapWithConcurrency<T extends { title: string; url: string }>(
     items: T[],
     limit: number,
     worker: (item: T, index: number) => Promise<void>,
@@ -1128,7 +1122,7 @@ interface CentralRecord {
 
     running = true;
     button.disabled = true;
-    button.textContent = '下载中...';
+    button.querySelector('span')!.textContent = '下载中…';
     setStatus('正在读取文档索引...');
 
     try
@@ -1174,10 +1168,14 @@ interface CentralRecord {
         },
         (done, total, failCount) => {
           completed = done;
-          setStatus(
-            `下载中：${done}/${total}${failCount ? `，失败 ${failCount}` : ''}...`,
-            failCount > 0
-          );
+          if (!statusBox) return;
+          if (!statusBox.contains(summary))
+            statusBox.replaceChildren('下载中　', completedCount.el, summary, progress);
+          completedCount.set(done);
+          summary.textContent = ` / ${total}${failCount ? '　失败 ' + failCount : ''}`;
+          progress.max = total;
+          progress.value = done;
+          statusBox.classList.toggle('is-error', failCount > 0);
         },
         failures
       );
@@ -1215,7 +1213,8 @@ interface CentralRecord {
       if (button)
       {
         button.disabled = false;
-        button.textContent = '下载文档';
+        progress.remove();
+        button.querySelector('span')!.textContent = '下载文档';
       }
     }
   }
