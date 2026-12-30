@@ -13,7 +13,8 @@ export function notice(message: string, tone: 'info' | 'success' | 'error' = 'in
   box.style.cssText = `position:fixed;inset:18px auto auto 50%;transform:translateX(-50%);z-index:2147483647;
     width:max-content;max-width:calc(100vw - 40px);padding:11px 18px;border-radius:16px;color:#fff;
     background:${color};box-shadow:0 6px 24px #0002;font:500 14px/1.5 system-ui;overflow-wrap:anywhere;pointer-events:none`;
-  document.body.append(box);
+  const hosts = document.querySelectorAll('dialog[open][data-tm-ui]:not([inert])');
+  (hosts[hosts.length - 1] || document.body).append(box);
   animate(box, [{ translate: '0 -12px', opacity: 0 }, { translate: '0 0', opacity: 1 }]);
   const timer = window.setTimeout(dismiss, 3200);
   function dismiss()

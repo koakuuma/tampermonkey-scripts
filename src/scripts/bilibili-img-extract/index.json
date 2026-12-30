@@ -1,8 +1,8 @@
 {
   "name": "Bilibili专栏原图链接提取2024改版",
   "namespace": "https://github.com/shangxueink",
-  "version": "5.5.0",
-  "description": "PC端B站专栏图片默认是经压缩过的webp。此脚本帮助用户点击按钮后获取哔哩哔哩专栏中所有原图的直链，方便使用其他工具批量下载原图。",
+  "version": "5.6.0",
+  "description": "提取 B 站专栏、Opus 和动态原图。支持选择、复制链接或 Markdown、批量下载、重试与文章导出。",
   "author": "shangxueink",
   "license": "MIT",
   "match": [

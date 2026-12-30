@@ -1,5 +1,25 @@
 // 同一时刻只有一个查看器。仅在内存里保存最近一次打开的媒体，历史记录里不存图片或视频地址。
 const KEY = '__xMediaViewer';
+
+// 全屏时原播放器可能脱离文档流，浏览器会把滚动位置限制到临时变短的页面底部。
+// 按原媒体在视口中的位置校正，也能兼容查看期间上方帖子发生高度变化。
+export function rememberPosition(anchor: Element)
+{
+  const url = location.href;
+  const top = anchor.getBoundingClientRect().top;
+  const x = window.scrollX;
+  const y = window.scrollY;
+  return () =>
+  {
+    if (location.href !== url || document.fullscreenElement ||
+        document.querySelector('#x-media-photo-viewer,[data-xfs-screen]')) return;
+    const delta = anchor.isConnected && anchor.getClientRects().length
+      ? anchor.getBoundingClientRect().top - top : y - window.scrollY;
+    if (Math.abs(delta) >= 1 || window.scrollX !== x)
+      window.scrollTo({ left: x, top: window.scrollY + delta, behavior: 'instant' });
+  };
+}
+
 let serial = 0;
 let entry: {
   id: string;

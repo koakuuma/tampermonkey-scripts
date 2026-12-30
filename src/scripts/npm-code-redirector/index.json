@@ -1,8 +1,8 @@
 {
   "name": "NPM Code Tab Redirector",
   "namespace": "https://github.com/shangxueink",
-  "version": "1.1.1",
-  "description": "在 npmjs.com 的 package 页面点击 Code 按钮时自动跳转到 npm-package-editor",
+  "version": "1.2.0",
+  "description": "点击 npm 的 Code 标签进入包编辑器，正确处理作用域与版本路径，保留浏览器组合键。",
   "author": "shangxueink",
   "license": "MIT",
   "match": [

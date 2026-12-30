@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         QQ 机器人开发文档一键下载
 // @namespace    https://github.com/shangxueink
-// @version      1.2.0
-// @description  在 QQ 机器人官方开发文档页面右上角增加“下载文档”按钮，按左侧目录将当前开发文档下载为 Markdown 并打包为 zip。
+// @version      1.3.0
+// @description  按目录或章节下载 QQ 机器人开发文档为 Markdown 压缩包，支持取消、失败重试和链接修复。
 // @author       shangxueink
 // @license      MIT
 // @match        https://bot.q.qq.com/wiki/*
@@ -15,12 +15,12 @@
 // @updateURL    https://raw.githubusercontent.com/koakuuma/tampermonkey-scripts/refs/heads/main/dist/qq-bot-docs-downloader.js
 // ==/UserScript==
 /******/ (() => { // webpackBootstrap
-/******/ 	"use strict";
 /******/ 	var __webpack_modules__ = ({
 
 /***/ 34:
 /***/ ((module, __unused_webpack_exports, __webpack_require__) => {
 
+"use strict";
 
 var isCallable = __webpack_require__(4901);
 
@@ -34,6 +34,7 @@ module.exports = function (it) {
 /***/ 283:
 /***/ ((module, __unused_webpack_exports, __webpack_require__) => {
 
+"use strict";
 
 var uncurryThis = __webpack_require__(9504);
 var fails = __webpack_require__(9039);
@@ -96,6 +97,7 @@ Function.prototype.toString = makeBuiltIn(function toString() {
 /***/ 350:
 /***/ ((module, __unused_webpack_exports, __webpack_require__) => {
 
+"use strict";
 
 var DESCRIPTORS = __webpack_require__(3724);
 var hasOwn = __webpack_require__(9297);
@@ -121,6 +123,7 @@ module.exports = {
 /***/ 397:
 /***/ ((module, __unused_webpack_exports, __webpack_require__) => {
 
+"use strict";
 
 var getBuiltIn = __webpack_require__(7751);
 
@@ -132,6 +135,7 @@ module.exports = getBuiltIn('document', 'documentElement');
 /***/ 421:
 /***/ ((module) => {
 
+"use strict";
 
 module.exports = {};
 
@@ -141,6 +145,7 @@ module.exports = {};
 /***/ 616:
 /***/ ((module, __unused_webpack_exports, __webpack_require__) => {
 
+"use strict";
 
 var fails = __webpack_require__(9039);
 
@@ -157,6 +162,7 @@ module.exports = !fails(function () {
 /***/ 655:
 /***/ ((module, __unused_webpack_exports, __webpack_require__) => {
 
+"use strict";
 
 var classof = __webpack_require__(6955);
 
@@ -173,6 +179,7 @@ module.exports = function (argument) {
 /***/ 741:
 /***/ ((module) => {
 
+"use strict";
 
 var ceil = Math.ceil;
 var floor = Math.floor;
@@ -191,6 +198,7 @@ module.exports = Math.trunc || function trunc(x) {
 /***/ 757:
 /***/ ((module, __unused_webpack_exports, __webpack_require__) => {
 
+"use strict";
 
 var getBuiltIn = __webpack_require__(7751);
 var isCallable = __webpack_require__(4901);
@@ -212,6 +220,7 @@ module.exports = USE_SYMBOL_AS_UID ? function (it) {
 /***/ 1034:
 /***/ ((module, __unused_webpack_exports, __webpack_require__) => {
 
+"use strict";
 
 var call = __webpack_require__(9565);
 var hasOwn = __webpack_require__(9297);
@@ -235,6 +244,7 @@ module.exports = regExpFlagsDetection.correct ? function (it) {
 /***/ 1072:
 /***/ ((module, __unused_webpack_exports, __webpack_require__) => {
 
+"use strict";
 
 var internalObjectKeys = __webpack_require__(1828);
 var enumBugKeys = __webpack_require__(8727);
@@ -252,6 +262,7 @@ module.exports = Object.keys || function keys(O) {
 /***/ 1181:
 /***/ ((module, __unused_webpack_exports, __webpack_require__) => {
 
+"use strict";
 
 var NATIVE_WEAK_MAP = __webpack_require__(8622);
 var globalThis = __webpack_require__(4576);
@@ -330,6 +341,7 @@ module.exports = {
 /***/ 1291:
 /***/ ((module, __unused_webpack_exports, __webpack_require__) => {
 
+"use strict";
 
 var trunc = __webpack_require__(741);
 
@@ -347,6 +359,7 @@ module.exports = function (argument) {
 /***/ 1625:
 /***/ ((module, __unused_webpack_exports, __webpack_require__) => {
 
+"use strict";
 
 var uncurryThis = __webpack_require__(9504);
 
@@ -358,6 +371,7 @@ module.exports = uncurryThis({}.isPrototypeOf);
 /***/ 1828:
 /***/ ((module, __unused_webpack_exports, __webpack_require__) => {
 
+"use strict";
 
 var uncurryThis = __webpack_require__(9504);
 var hasOwn = __webpack_require__(9297);
@@ -386,6 +400,7 @@ module.exports = function (object, names) {
 /***/ 2106:
 /***/ ((module, __unused_webpack_exports, __webpack_require__) => {
 
+"use strict";
 
 var makeBuiltIn = __webpack_require__(283);
 var defineProperty = __webpack_require__(4913);
@@ -402,6 +417,7 @@ module.exports = function (target, name, descriptor) {
 /***/ 2140:
 /***/ ((module, __unused_webpack_exports, __webpack_require__) => {
 
+"use strict";
 
 var wellKnownSymbol = __webpack_require__(8227);
 
@@ -418,6 +434,7 @@ module.exports = String(test) === '[object z]';
 /***/ 2195:
 /***/ ((module, __unused_webpack_exports, __webpack_require__) => {
 
+"use strict";
 
 var uncurryThis = __webpack_require__(9504);
 
@@ -434,6 +451,7 @@ module.exports = function (it) {
 /***/ 2211:
 /***/ ((module, __unused_webpack_exports, __webpack_require__) => {
 
+"use strict";
 
 var fails = __webpack_require__(9039);
 
@@ -447,9 +465,52 @@ module.exports = !fails(function () {
 
 /***/ }),
 
+/***/ 2244:
+/***/ ((module, __unused_webpack_exports, __webpack_require__) => {
+
+const unicode = __webpack_require__(5625)
+
+module.exports = {
+    isSpaceSeparator (c) {
+        return typeof c === 'string' && unicode.Space_Separator.test(c)
+    },
+
+    isIdStartChar (c) {
+        return typeof c === 'string' && (
+            (c >= 'a' && c <= 'z') ||
+        (c >= 'A' && c <= 'Z') ||
+        (c === '$') || (c === '_') ||
+        unicode.ID_Start.test(c)
+        )
+    },
+
+    isIdContinueChar (c) {
+        return typeof c === 'string' && (
+            (c >= 'a' && c <= 'z') ||
+        (c >= 'A' && c <= 'Z') ||
+        (c >= '0' && c <= '9') ||
+        (c === '$') || (c === '_') ||
+        (c === '\u200C') || (c === '\u200D') ||
+        unicode.ID_Continue.test(c)
+        )
+    },
+
+    isDigit (c) {
+        return typeof c === 'string' && /[0-9]/.test(c)
+    },
+
+    isHexDigit (c) {
+        return typeof c === 'string' && /[0-9A-Fa-f]/.test(c)
+    },
+}
+
+
+/***/ }),
+
 /***/ 2360:
 /***/ ((module, __unused_webpack_exports, __webpack_require__) => {
 
+"use strict";
 
 /* global ActiveXObject -- old IE, WSH */
 var anObject = __webpack_require__(8551);
@@ -542,6 +603,7 @@ module.exports = Object.create || function create(O, Properties) {
 /***/ 2478:
 /***/ ((module, __unused_webpack_exports, __webpack_require__) => {
 
+"use strict";
 
 var uncurryThis = __webpack_require__(9504);
 var toObject = __webpack_require__(8981);
@@ -595,6 +657,7 @@ module.exports = function (matched, str, position, captures, namedCaptures, repl
 /***/ 2777:
 /***/ ((module, __unused_webpack_exports, __webpack_require__) => {
 
+"use strict";
 
 var call = __webpack_require__(9565);
 var isObject = __webpack_require__(34);
@@ -628,6 +691,7 @@ module.exports = function (input, pref) {
 /***/ 2787:
 /***/ ((module, __unused_webpack_exports, __webpack_require__) => {
 
+"use strict";
 
 var hasOwn = __webpack_require__(9297);
 var isCallable = __webpack_require__(4901);
@@ -657,6 +721,7 @@ module.exports = CORRECT_PROTOTYPE_GETTER ? $Object.getPrototypeOf : function (O
 /***/ 2796:
 /***/ ((module, __unused_webpack_exports, __webpack_require__) => {
 
+"use strict";
 
 var fails = __webpack_require__(9039);
 var isCallable = __webpack_require__(4901);
@@ -687,6 +752,7 @@ module.exports = isForced;
 /***/ 2839:
 /***/ ((module, __unused_webpack_exports, __webpack_require__) => {
 
+"use strict";
 
 var globalThis = __webpack_require__(4576);
 
@@ -701,6 +767,7 @@ module.exports = userAgent ? String(userAgent) : '';
 /***/ 2967:
 /***/ ((module, __unused_webpack_exports, __webpack_require__) => {
 
+"use strict";
 
 /* eslint-disable no-proto -- safe */
 var uncurryThisAccessor = __webpack_require__(6706);
@@ -737,6 +804,7 @@ module.exports = Object.setPrototypeOf || ('__proto__' in {} ? function () {
 /***/ 3392:
 /***/ ((module, __unused_webpack_exports, __webpack_require__) => {
 
+"use strict";
 
 var uncurryThis = __webpack_require__(9504);
 
@@ -754,6 +822,7 @@ module.exports = function (key) {
 /***/ 3506:
 /***/ ((module, __unused_webpack_exports, __webpack_require__) => {
 
+"use strict";
 
 var isPossiblePrototype = __webpack_require__(3925);
 
@@ -771,6 +840,7 @@ module.exports = function (argument) {
 /***/ 3635:
 /***/ ((module, __unused_webpack_exports, __webpack_require__) => {
 
+"use strict";
 
 var fails = __webpack_require__(9039);
 var globalThis = __webpack_require__(4576);
@@ -789,6 +859,7 @@ module.exports = fails(function () {
 /***/ 3706:
 /***/ ((module, __unused_webpack_exports, __webpack_require__) => {
 
+"use strict";
 
 var uncurryThis = __webpack_require__(9504);
 var isCallable = __webpack_require__(4901);
@@ -811,6 +882,7 @@ module.exports = store.inspectSource;
 /***/ 3717:
 /***/ ((__unused_webpack_module, exports) => {
 
+"use strict";
 
 // eslint-disable-next-line es/no-object-getownpropertysymbols -- safe
 exports.f = Object.getOwnPropertySymbols;
@@ -821,6 +893,7 @@ exports.f = Object.getOwnPropertySymbols;
 /***/ 3724:
 /***/ ((module, __unused_webpack_exports, __webpack_require__) => {
 
+"use strict";
 
 var fails = __webpack_require__(9039);
 
@@ -836,6 +909,7 @@ module.exports = !fails(function () {
 /***/ 3925:
 /***/ ((module, __unused_webpack_exports, __webpack_require__) => {
 
+"use strict";
 
 var isObject = __webpack_require__(34);
 
@@ -849,6 +923,7 @@ module.exports = function (argument) {
 /***/ 4055:
 /***/ ((module, __unused_webpack_exports, __webpack_require__) => {
 
+"use strict";
 
 var globalThis = __webpack_require__(4576);
 var isObject = __webpack_require__(34);
@@ -867,6 +942,7 @@ module.exports = function (it) {
 /***/ 4117:
 /***/ ((module) => {
 
+"use strict";
 
 // we can't use just `it == null` since of `document.all` special case
 // https://tc39.es/ecma262/#sec-IsHTMLDDA-internal-slot-aec
@@ -880,6 +956,7 @@ module.exports = function (it) {
 /***/ 4270:
 /***/ ((module, __unused_webpack_exports, __webpack_require__) => {
 
+"use strict";
 
 var call = __webpack_require__(9565);
 var isCallable = __webpack_require__(4901);
@@ -903,6 +980,7 @@ module.exports = function (input, pref) {
 /***/ 4423:
 /***/ ((__unused_webpack_module, __unused_webpack_exports, __webpack_require__) => {
 
+"use strict";
 
 var $ = __webpack_require__(6518);
 var $includes = (__webpack_require__(9617).includes);
@@ -932,6 +1010,7 @@ addToUnscopables('includes');
 /***/ 4495:
 /***/ ((module, __unused_webpack_exports, __webpack_require__) => {
 
+"use strict";
 
 /* eslint-disable es/no-symbol -- required for testing */
 var V8_VERSION = __webpack_require__(9519);
@@ -958,6 +1037,7 @@ module.exports = !!Object.getOwnPropertySymbols && !fails(function () {
 /***/ 4576:
 /***/ (function(module) {
 
+"use strict";
 
 var check = function (it) {
   return it && it.Math === Math && it;
@@ -981,6 +1061,7 @@ module.exports =
 /***/ 4644:
 /***/ ((module, __unused_webpack_exports, __webpack_require__) => {
 
+"use strict";
 
 var NATIVE_ARRAY_BUFFER = __webpack_require__(7811);
 var DESCRIPTORS = __webpack_require__(3724);
@@ -1181,6 +1262,7 @@ module.exports = {
 /***/ 4901:
 /***/ ((module) => {
 
+"use strict";
 
 // https://tc39.es/ecma262/#sec-IsHTMLDDA-internal-slot
 var documentAll = typeof document == 'object' && document.all;
@@ -1200,6 +1282,7 @@ module.exports = typeof documentAll == 'undefined' && documentAll !== undefined 
 /***/ 4913:
 /***/ ((__unused_webpack_module, exports, __webpack_require__) => {
 
+"use strict";
 
 var DESCRIPTORS = __webpack_require__(3724);
 var IE8_DOM_DEFINE = __webpack_require__(5917);
@@ -1248,9 +1331,1131 @@ exports.f = DESCRIPTORS ? V8_PROTOTYPE_DEFINE_BUG ? function defineProperty(O, P
 
 /***/ }),
 
+/***/ 4921:
+/***/ ((module, __unused_webpack_exports, __webpack_require__) => {
+
+const util = __webpack_require__(2244)
+
+let source
+let parseState
+let stack
+let pos
+let line
+let column
+let token
+let key
+let root
+
+module.exports = function parse (text, reviver) {
+    source = String(text)
+    parseState = 'start'
+    stack = []
+    pos = 0
+    line = 1
+    column = 0
+    token = undefined
+    key = undefined
+    root = undefined
+
+    do {
+        token = lex()
+
+        // This code is unreachable.
+        // if (!parseStates[parseState]) {
+        //     throw invalidParseState()
+        // }
+
+        parseStates[parseState]()
+    } while (token.type !== 'eof')
+
+    if (typeof reviver === 'function') {
+        return internalize({'': root}, '', reviver)
+    }
+
+    return root
+}
+
+function internalize (holder, name, reviver) {
+    const value = holder[name]
+    if (value != null && typeof value === 'object') {
+        if (Array.isArray(value)) {
+            for (let i = 0; i < value.length; i++) {
+                const key = String(i)
+                const replacement = internalize(value, key, reviver)
+                if (replacement === undefined) {
+                    delete value[key]
+                } else {
+                    Object.defineProperty(value, key, {
+                        value: replacement,
+                        writable: true,
+                        enumerable: true,
+                        configurable: true,
+                    })
+                }
+            }
+        } else {
+            for (const key in value) {
+                const replacement = internalize(value, key, reviver)
+                if (replacement === undefined) {
+                    delete value[key]
+                } else {
+                    Object.defineProperty(value, key, {
+                        value: replacement,
+                        writable: true,
+                        enumerable: true,
+                        configurable: true,
+                    })
+                }
+            }
+        }
+    }
+
+    return reviver.call(holder, name, value)
+}
+
+let lexState
+let buffer
+let doubleQuote
+let sign
+let c
+
+function lex () {
+    lexState = 'default'
+    buffer = ''
+    doubleQuote = false
+    sign = 1
+
+    for (;;) {
+        c = peek()
+
+        // This code is unreachable.
+        // if (!lexStates[lexState]) {
+        //     throw invalidLexState(lexState)
+        // }
+
+        const token = lexStates[lexState]()
+        if (token) {
+            return token
+        }
+    }
+}
+
+function peek () {
+    if (source[pos]) {
+        return String.fromCodePoint(source.codePointAt(pos))
+    }
+}
+
+function read () {
+    const c = peek()
+
+    if (c === '\n') {
+        line++
+        column = 0
+    } else if (c) {
+        column += c.length
+    } else {
+        column++
+    }
+
+    if (c) {
+        pos += c.length
+    }
+
+    return c
+}
+
+const lexStates = {
+    default () {
+        switch (c) {
+        case '\t':
+        case '\v':
+        case '\f':
+        case ' ':
+        case '\u00A0':
+        case '\uFEFF':
+        case '\n':
+        case '\r':
+        case '\u2028':
+        case '\u2029':
+            read()
+            return
+
+        case '/':
+            read()
+            lexState = 'comment'
+            return
+
+        case undefined:
+            read()
+            return newToken('eof')
+        }
+
+        if (util.isSpaceSeparator(c)) {
+            read()
+            return
+        }
+
+        // This code is unreachable.
+        // if (!lexStates[parseState]) {
+        //     throw invalidLexState(parseState)
+        // }
+
+        return lexStates[parseState]()
+    },
+
+    comment () {
+        switch (c) {
+        case '*':
+            read()
+            lexState = 'multiLineComment'
+            return
+
+        case '/':
+            read()
+            lexState = 'singleLineComment'
+            return
+        }
+
+        throw invalidChar(read())
+    },
+
+    multiLineComment () {
+        switch (c) {
+        case '*':
+            read()
+            lexState = 'multiLineCommentAsterisk'
+            return
+
+        case undefined:
+            throw invalidChar(read())
+        }
+
+        read()
+    },
+
+    multiLineCommentAsterisk () {
+        switch (c) {
+        case '*':
+            read()
+            return
+
+        case '/':
+            read()
+            lexState = 'default'
+            return
+
+        case undefined:
+            throw invalidChar(read())
+        }
+
+        read()
+        lexState = 'multiLineComment'
+    },
+
+    singleLineComment () {
+        switch (c) {
+        case '\n':
+        case '\r':
+        case '\u2028':
+        case '\u2029':
+            read()
+            lexState = 'default'
+            return
+
+        case undefined:
+            read()
+            return newToken('eof')
+        }
+
+        read()
+    },
+
+    value () {
+        switch (c) {
+        case '{':
+        case '[':
+            return newToken('punctuator', read())
+
+        case 'n':
+            read()
+            literal('ull')
+            return newToken('null', null)
+
+        case 't':
+            read()
+            literal('rue')
+            return newToken('boolean', true)
+
+        case 'f':
+            read()
+            literal('alse')
+            return newToken('boolean', false)
+
+        case '-':
+        case '+':
+            if (read() === '-') {
+                sign = -1
+            }
+
+            lexState = 'sign'
+            return
+
+        case '.':
+            buffer = read()
+            lexState = 'decimalPointLeading'
+            return
+
+        case '0':
+            buffer = read()
+            lexState = 'zero'
+            return
+
+        case '1':
+        case '2':
+        case '3':
+        case '4':
+        case '5':
+        case '6':
+        case '7':
+        case '8':
+        case '9':
+            buffer = read()
+            lexState = 'decimalInteger'
+            return
+
+        case 'I':
+            read()
+            literal('nfinity')
+            return newToken('numeric', Infinity)
+
+        case 'N':
+            read()
+            literal('aN')
+            return newToken('numeric', NaN)
+
+        case '"':
+        case "'":
+            doubleQuote = (read() === '"')
+            buffer = ''
+            lexState = 'string'
+            return
+        }
+
+        throw invalidChar(read())
+    },
+
+    identifierNameStartEscape () {
+        if (c !== 'u') {
+            throw invalidChar(read())
+        }
+
+        read()
+        const u = unicodeEscape()
+        switch (u) {
+        case '$':
+        case '_':
+            break
+
+        default:
+            if (!util.isIdStartChar(u)) {
+                throw invalidIdentifier()
+            }
+
+            break
+        }
+
+        buffer += u
+        lexState = 'identifierName'
+    },
+
+    identifierName () {
+        switch (c) {
+        case '$':
+        case '_':
+        case '\u200C':
+        case '\u200D':
+            buffer += read()
+            return
+
+        case '\\':
+            read()
+            lexState = 'identifierNameEscape'
+            return
+        }
+
+        if (util.isIdContinueChar(c)) {
+            buffer += read()
+            return
+        }
+
+        return newToken('identifier', buffer)
+    },
+
+    identifierNameEscape () {
+        if (c !== 'u') {
+            throw invalidChar(read())
+        }
+
+        read()
+        const u = unicodeEscape()
+        switch (u) {
+        case '$':
+        case '_':
+        case '\u200C':
+        case '\u200D':
+            break
+
+        default:
+            if (!util.isIdContinueChar(u)) {
+                throw invalidIdentifier()
+            }
+
+            break
+        }
+
+        buffer += u
+        lexState = 'identifierName'
+    },
+
+    sign () {
+        switch (c) {
+        case '.':
+            buffer = read()
+            lexState = 'decimalPointLeading'
+            return
+
+        case '0':
+            buffer = read()
+            lexState = 'zero'
+            return
+
+        case '1':
+        case '2':
+        case '3':
+        case '4':
+        case '5':
+        case '6':
+        case '7':
+        case '8':
+        case '9':
+            buffer = read()
+            lexState = 'decimalInteger'
+            return
+
+        case 'I':
+            read()
+            literal('nfinity')
+            return newToken('numeric', sign * Infinity)
+
+        case 'N':
+            read()
+            literal('aN')
+            return newToken('numeric', NaN)
+        }
+
+        throw invalidChar(read())
+    },
+
+    zero () {
+        switch (c) {
+        case '.':
+            buffer += read()
+            lexState = 'decimalPoint'
+            return
+
+        case 'e':
+        case 'E':
+            buffer += read()
+            lexState = 'decimalExponent'
+            return
+
+        case 'x':
+        case 'X':
+            buffer += read()
+            lexState = 'hexadecimal'
+            return
+        }
+
+        return newToken('numeric', sign * 0)
+    },
+
+    decimalInteger () {
+        switch (c) {
+        case '.':
+            buffer += read()
+            lexState = 'decimalPoint'
+            return
+
+        case 'e':
+        case 'E':
+            buffer += read()
+            lexState = 'decimalExponent'
+            return
+        }
+
+        if (util.isDigit(c)) {
+            buffer += read()
+            return
+        }
+
+        return newToken('numeric', sign * Number(buffer))
+    },
+
+    decimalPointLeading () {
+        if (util.isDigit(c)) {
+            buffer += read()
+            lexState = 'decimalFraction'
+            return
+        }
+
+        throw invalidChar(read())
+    },
+
+    decimalPoint () {
+        switch (c) {
+        case 'e':
+        case 'E':
+            buffer += read()
+            lexState = 'decimalExponent'
+            return
+        }
+
+        if (util.isDigit(c)) {
+            buffer += read()
+            lexState = 'decimalFraction'
+            return
+        }
+
+        return newToken('numeric', sign * Number(buffer))
+    },
+
+    decimalFraction () {
+        switch (c) {
+        case 'e':
+        case 'E':
+            buffer += read()
+            lexState = 'decimalExponent'
+            return
+        }
+
+        if (util.isDigit(c)) {
+            buffer += read()
+            return
+        }
+
+        return newToken('numeric', sign * Number(buffer))
+    },
+
+    decimalExponent () {
+        switch (c) {
+        case '+':
+        case '-':
+            buffer += read()
+            lexState = 'decimalExponentSign'
+            return
+        }
+
+        if (util.isDigit(c)) {
+            buffer += read()
+            lexState = 'decimalExponentInteger'
+            return
+        }
+
+        throw invalidChar(read())
+    },
+
+    decimalExponentSign () {
+        if (util.isDigit(c)) {
+            buffer += read()
+            lexState = 'decimalExponentInteger'
+            return
+        }
+
+        throw invalidChar(read())
+    },
+
+    decimalExponentInteger () {
+        if (util.isDigit(c)) {
+            buffer += read()
+            return
+        }
+
+        return newToken('numeric', sign * Number(buffer))
+    },
+
+    hexadecimal () {
+        if (util.isHexDigit(c)) {
+            buffer += read()
+            lexState = 'hexadecimalInteger'
+            return
+        }
+
+        throw invalidChar(read())
+    },
+
+    hexadecimalInteger () {
+        if (util.isHexDigit(c)) {
+            buffer += read()
+            return
+        }
+
+        return newToken('numeric', sign * Number(buffer))
+    },
+
+    string () {
+        switch (c) {
+        case '\\':
+            read()
+            buffer += escape()
+            return
+
+        case '"':
+            if (doubleQuote) {
+                read()
+                return newToken('string', buffer)
+            }
+
+            buffer += read()
+            return
+
+        case "'":
+            if (!doubleQuote) {
+                read()
+                return newToken('string', buffer)
+            }
+
+            buffer += read()
+            return
+
+        case '\n':
+        case '\r':
+            throw invalidChar(read())
+
+        case '\u2028':
+        case '\u2029':
+            separatorChar(c)
+            break
+
+        case undefined:
+            throw invalidChar(read())
+        }
+
+        buffer += read()
+    },
+
+    start () {
+        switch (c) {
+        case '{':
+        case '[':
+            return newToken('punctuator', read())
+
+        // This code is unreachable since the default lexState handles eof.
+        // case undefined:
+        //     return newToken('eof')
+        }
+
+        lexState = 'value'
+    },
+
+    beforePropertyName () {
+        switch (c) {
+        case '$':
+        case '_':
+            buffer = read()
+            lexState = 'identifierName'
+            return
+
+        case '\\':
+            read()
+            lexState = 'identifierNameStartEscape'
+            return
+
+        case '}':
+            return newToken('punctuator', read())
+
+        case '"':
+        case "'":
+            doubleQuote = (read() === '"')
+            lexState = 'string'
+            return
+        }
+
+        if (util.isIdStartChar(c)) {
+            buffer += read()
+            lexState = 'identifierName'
+            return
+        }
+
+        throw invalidChar(read())
+    },
+
+    afterPropertyName () {
+        if (c === ':') {
+            return newToken('punctuator', read())
+        }
+
+        throw invalidChar(read())
+    },
+
+    beforePropertyValue () {
+        lexState = 'value'
+    },
+
+    afterPropertyValue () {
+        switch (c) {
+        case ',':
+        case '}':
+            return newToken('punctuator', read())
+        }
+
+        throw invalidChar(read())
+    },
+
+    beforeArrayValue () {
+        if (c === ']') {
+            return newToken('punctuator', read())
+        }
+
+        lexState = 'value'
+    },
+
+    afterArrayValue () {
+        switch (c) {
+        case ',':
+        case ']':
+            return newToken('punctuator', read())
+        }
+
+        throw invalidChar(read())
+    },
+
+    end () {
+        // This code is unreachable since it's handled by the default lexState.
+        // if (c === undefined) {
+        //     read()
+        //     return newToken('eof')
+        // }
+
+        throw invalidChar(read())
+    },
+}
+
+function newToken (type, value) {
+    return {
+        type,
+        value,
+        line,
+        column,
+    }
+}
+
+function literal (s) {
+    for (const c of s) {
+        const p = peek()
+
+        if (p !== c) {
+            throw invalidChar(read())
+        }
+
+        read()
+    }
+}
+
+function escape () {
+    const c = peek()
+    switch (c) {
+    case 'b':
+        read()
+        return '\b'
+
+    case 'f':
+        read()
+        return '\f'
+
+    case 'n':
+        read()
+        return '\n'
+
+    case 'r':
+        read()
+        return '\r'
+
+    case 't':
+        read()
+        return '\t'
+
+    case 'v':
+        read()
+        return '\v'
+
+    case '0':
+        read()
+        if (util.isDigit(peek())) {
+            throw invalidChar(read())
+        }
+
+        return '\0'
+
+    case 'x':
+        read()
+        return hexEscape()
+
+    case 'u':
+        read()
+        return unicodeEscape()
+
+    case '\n':
+    case '\u2028':
+    case '\u2029':
+        read()
+        return ''
+
+    case '\r':
+        read()
+        if (peek() === '\n') {
+            read()
+        }
+
+        return ''
+
+    case '1':
+    case '2':
+    case '3':
+    case '4':
+    case '5':
+    case '6':
+    case '7':
+    case '8':
+    case '9':
+        throw invalidChar(read())
+
+    case undefined:
+        throw invalidChar(read())
+    }
+
+    return read()
+}
+
+function hexEscape () {
+    let buffer = ''
+    let c = peek()
+
+    if (!util.isHexDigit(c)) {
+        throw invalidChar(read())
+    }
+
+    buffer += read()
+
+    c = peek()
+    if (!util.isHexDigit(c)) {
+        throw invalidChar(read())
+    }
+
+    buffer += read()
+
+    return String.fromCodePoint(parseInt(buffer, 16))
+}
+
+function unicodeEscape () {
+    let buffer = ''
+    let count = 4
+
+    while (count-- > 0) {
+        const c = peek()
+        if (!util.isHexDigit(c)) {
+            throw invalidChar(read())
+        }
+
+        buffer += read()
+    }
+
+    return String.fromCodePoint(parseInt(buffer, 16))
+}
+
+const parseStates = {
+    start () {
+        if (token.type === 'eof') {
+            throw invalidEOF()
+        }
+
+        push()
+    },
+
+    beforePropertyName () {
+        switch (token.type) {
+        case 'identifier':
+        case 'string':
+            key = token.value
+            parseState = 'afterPropertyName'
+            return
+
+        case 'punctuator':
+            // This code is unreachable since it's handled by the lexState.
+            // if (token.value !== '}') {
+            //     throw invalidToken()
+            // }
+
+            pop()
+            return
+
+        case 'eof':
+            throw invalidEOF()
+        }
+
+        // This code is unreachable since it's handled by the lexState.
+        // throw invalidToken()
+    },
+
+    afterPropertyName () {
+        // This code is unreachable since it's handled by the lexState.
+        // if (token.type !== 'punctuator' || token.value !== ':') {
+        //     throw invalidToken()
+        // }
+
+        if (token.type === 'eof') {
+            throw invalidEOF()
+        }
+
+        parseState = 'beforePropertyValue'
+    },
+
+    beforePropertyValue () {
+        if (token.type === 'eof') {
+            throw invalidEOF()
+        }
+
+        push()
+    },
+
+    beforeArrayValue () {
+        if (token.type === 'eof') {
+            throw invalidEOF()
+        }
+
+        if (token.type === 'punctuator' && token.value === ']') {
+            pop()
+            return
+        }
+
+        push()
+    },
+
+    afterPropertyValue () {
+        // This code is unreachable since it's handled by the lexState.
+        // if (token.type !== 'punctuator') {
+        //     throw invalidToken()
+        // }
+
+        if (token.type === 'eof') {
+            throw invalidEOF()
+        }
+
+        switch (token.value) {
+        case ',':
+            parseState = 'beforePropertyName'
+            return
+
+        case '}':
+            pop()
+        }
+
+        // This code is unreachable since it's handled by the lexState.
+        // throw invalidToken()
+    },
+
+    afterArrayValue () {
+        // This code is unreachable since it's handled by the lexState.
+        // if (token.type !== 'punctuator') {
+        //     throw invalidToken()
+        // }
+
+        if (token.type === 'eof') {
+            throw invalidEOF()
+        }
+
+        switch (token.value) {
+        case ',':
+            parseState = 'beforeArrayValue'
+            return
+
+        case ']':
+            pop()
+        }
+
+        // This code is unreachable since it's handled by the lexState.
+        // throw invalidToken()
+    },
+
+    end () {
+        // This code is unreachable since it's handled by the lexState.
+        // if (token.type !== 'eof') {
+        //     throw invalidToken()
+        // }
+    },
+}
+
+function push () {
+    let value
+
+    switch (token.type) {
+    case 'punctuator':
+        switch (token.value) {
+        case '{':
+            value = {}
+            break
+
+        case '[':
+            value = []
+            break
+        }
+
+        break
+
+    case 'null':
+    case 'boolean':
+    case 'numeric':
+    case 'string':
+        value = token.value
+        break
+
+    // This code is unreachable.
+    // default:
+    //     throw invalidToken()
+    }
+
+    if (root === undefined) {
+        root = value
+    } else {
+        const parent = stack[stack.length - 1]
+        if (Array.isArray(parent)) {
+            parent.push(value)
+        } else {
+            Object.defineProperty(parent, key, {
+                value,
+                writable: true,
+                enumerable: true,
+                configurable: true,
+            })
+        }
+    }
+
+    if (value !== null && typeof value === 'object') {
+        stack.push(value)
+
+        if (Array.isArray(value)) {
+            parseState = 'beforeArrayValue'
+        } else {
+            parseState = 'beforePropertyName'
+        }
+    } else {
+        const current = stack[stack.length - 1]
+        if (current == null) {
+            parseState = 'end'
+        } else if (Array.isArray(current)) {
+            parseState = 'afterArrayValue'
+        } else {
+            parseState = 'afterPropertyValue'
+        }
+    }
+}
+
+function pop () {
+    stack.pop()
+
+    const current = stack[stack.length - 1]
+    if (current == null) {
+        parseState = 'end'
+    } else if (Array.isArray(current)) {
+        parseState = 'afterArrayValue'
+    } else {
+        parseState = 'afterPropertyValue'
+    }
+}
+
+// This code is unreachable.
+// function invalidParseState () {
+//     return new Error(`JSON5: invalid parse state '${parseState}'`)
+// }
+
+// This code is unreachable.
+// function invalidLexState (state) {
+//     return new Error(`JSON5: invalid lex state '${state}'`)
+// }
+
+function invalidChar (c) {
+    if (c === undefined) {
+        return syntaxError(`JSON5: invalid end of input at ${line}:${column}`)
+    }
+
+    return syntaxError(`JSON5: invalid character '${formatChar(c)}' at ${line}:${column}`)
+}
+
+function invalidEOF () {
+    return syntaxError(`JSON5: invalid end of input at ${line}:${column}`)
+}
+
+// This code is unreachable.
+// function invalidToken () {
+//     if (token.type === 'eof') {
+//         return syntaxError(`JSON5: invalid end of input at ${line}:${column}`)
+//     }
+
+//     const c = String.fromCodePoint(token.value.codePointAt(0))
+//     return syntaxError(`JSON5: invalid character '${formatChar(c)}' at ${line}:${column}`)
+// }
+
+function invalidIdentifier () {
+    column -= 5
+    return syntaxError(`JSON5: invalid identifier character at ${line}:${column}`)
+}
+
+function separatorChar (c) {
+    console.warn(`JSON5: '${formatChar(c)}' in strings is not valid ECMAScript; consider escaping`)
+}
+
+function formatChar (c) {
+    const replacements = {
+        "'": "\\'",
+        '"': '\\"',
+        '\\': '\\\\',
+        '\b': '\\b',
+        '\f': '\\f',
+        '\n': '\\n',
+        '\r': '\\r',
+        '\t': '\\t',
+        '\v': '\\v',
+        '\0': '\\0',
+        '\u2028': '\\u2028',
+        '\u2029': '\\u2029',
+    }
+
+    if (replacements[c]) {
+        return replacements[c]
+    }
+
+    if (c < ' ') {
+        const hexString = c.charCodeAt(0).toString(16)
+        return '\\x' + ('00' + hexString).substring(hexString.length)
+    }
+
+    return c
+}
+
+function syntaxError (message) {
+    const err = new SyntaxError(message)
+    err.lineNumber = line
+    err.columnNumber = column
+    return err
+}
+
+
+/***/ }),
+
 /***/ 5031:
 /***/ ((module, __unused_webpack_exports, __webpack_require__) => {
 
+"use strict";
 
 var getBuiltIn = __webpack_require__(7751);
 var uncurryThis = __webpack_require__(9504);
@@ -1273,6 +2478,7 @@ module.exports = getBuiltIn('Reflect', 'ownKeys') || function ownKeys(it) {
 /***/ 5213:
 /***/ ((module, __unused_webpack_exports, __webpack_require__) => {
 
+"use strict";
 
 var globalThis = __webpack_require__(4576);
 var fails = __webpack_require__(9039);
@@ -1327,6 +2533,7 @@ module.exports = { correct: FLAGS_GETTER_IS_CORRECT };
 /***/ 5397:
 /***/ ((module, __unused_webpack_exports, __webpack_require__) => {
 
+"use strict";
 
 // toObject with fallback for non-array-like ES3 strings
 var IndexedObject = __webpack_require__(7055);
@@ -1342,6 +2549,7 @@ module.exports = function (it) {
 /***/ 5440:
 /***/ ((__unused_webpack_module, __unused_webpack_exports, __webpack_require__) => {
 
+"use strict";
 
 var apply = __webpack_require__(8745);
 var call = __webpack_require__(9565);
@@ -1493,6 +2701,7 @@ fixRegExpWellKnownSymbolLogic('replace', function (_, nativeReplace, maybeCallNa
 /***/ 5610:
 /***/ ((module, __unused_webpack_exports, __webpack_require__) => {
 
+"use strict";
 
 var toIntegerOrInfinity = __webpack_require__(1291);
 
@@ -1510,9 +2719,21 @@ module.exports = function (index, length) {
 
 /***/ }),
 
+/***/ 5625:
+/***/ ((module) => {
+
+// This is a generated file. Do not edit.
+module.exports.Space_Separator = /[\u1680\u2000-\u200A\u202F\u205F\u3000]/
+module.exports.ID_Start = /[\xAA\xB5\xBA\xC0-\xD6\xD8-\xF6\xF8-\u02C1\u02C6-\u02D1\u02E0-\u02E4\u02EC\u02EE\u0370-\u0374\u0376\u0377\u037A-\u037D\u037F\u0386\u0388-\u038A\u038C\u038E-\u03A1\u03A3-\u03F5\u03F7-\u0481\u048A-\u052F\u0531-\u0556\u0559\u0561-\u0587\u05D0-\u05EA\u05F0-\u05F2\u0620-\u064A\u066E\u066F\u0671-\u06D3\u06D5\u06E5\u06E6\u06EE\u06EF\u06FA-\u06FC\u06FF\u0710\u0712-\u072F\u074D-\u07A5\u07B1\u07CA-\u07EA\u07F4\u07F5\u07FA\u0800-\u0815\u081A\u0824\u0828\u0840-\u0858\u0860-\u086A\u08A0-\u08B4\u08B6-\u08BD\u0904-\u0939\u093D\u0950\u0958-\u0961\u0971-\u0980\u0985-\u098C\u098F\u0990\u0993-\u09A8\u09AA-\u09B0\u09B2\u09B6-\u09B9\u09BD\u09CE\u09DC\u09DD\u09DF-\u09E1\u09F0\u09F1\u09FC\u0A05-\u0A0A\u0A0F\u0A10\u0A13-\u0A28\u0A2A-\u0A30\u0A32\u0A33\u0A35\u0A36\u0A38\u0A39\u0A59-\u0A5C\u0A5E\u0A72-\u0A74\u0A85-\u0A8D\u0A8F-\u0A91\u0A93-\u0AA8\u0AAA-\u0AB0\u0AB2\u0AB3\u0AB5-\u0AB9\u0ABD\u0AD0\u0AE0\u0AE1\u0AF9\u0B05-\u0B0C\u0B0F\u0B10\u0B13-\u0B28\u0B2A-\u0B30\u0B32\u0B33\u0B35-\u0B39\u0B3D\u0B5C\u0B5D\u0B5F-\u0B61\u0B71\u0B83\u0B85-\u0B8A\u0B8E-\u0B90\u0B92-\u0B95\u0B99\u0B9A\u0B9C\u0B9E\u0B9F\u0BA3\u0BA4\u0BA8-\u0BAA\u0BAE-\u0BB9\u0BD0\u0C05-\u0C0C\u0C0E-\u0C10\u0C12-\u0C28\u0C2A-\u0C39\u0C3D\u0C58-\u0C5A\u0C60\u0C61\u0C80\u0C85-\u0C8C\u0C8E-\u0C90\u0C92-\u0CA8\u0CAA-\u0CB3\u0CB5-\u0CB9\u0CBD\u0CDE\u0CE0\u0CE1\u0CF1\u0CF2\u0D05-\u0D0C\u0D0E-\u0D10\u0D12-\u0D3A\u0D3D\u0D4E\u0D54-\u0D56\u0D5F-\u0D61\u0D7A-\u0D7F\u0D85-\u0D96\u0D9A-\u0DB1\u0DB3-\u0DBB\u0DBD\u0DC0-\u0DC6\u0E01-\u0E30\u0E32\u0E33\u0E40-\u0E46\u0E81\u0E82\u0E84\u0E87\u0E88\u0E8A\u0E8D\u0E94-\u0E97\u0E99-\u0E9F\u0EA1-\u0EA3\u0EA5\u0EA7\u0EAA\u0EAB\u0EAD-\u0EB0\u0EB2\u0EB3\u0EBD\u0EC0-\u0EC4\u0EC6\u0EDC-\u0EDF\u0F00\u0F40-\u0F47\u0F49-\u0F6C\u0F88-\u0F8C\u1000-\u102A\u103F\u1050-\u1055\u105A-\u105D\u1061\u1065\u1066\u106E-\u1070\u1075-\u1081\u108E\u10A0-\u10C5\u10C7\u10CD\u10D0-\u10FA\u10FC-\u1248\u124A-\u124D\u1250-\u1256\u1258\u125A-\u125D\u1260-\u1288\u128A-\u128D\u1290-\u12B0\u12B2-\u12B5\u12B8-\u12BE\u12C0\u12C2-\u12C5\u12C8-\u12D6\u12D8-\u1310\u1312-\u1315\u1318-\u135A\u1380-\u138F\u13A0-\u13F5\u13F8-\u13FD\u1401-\u166C\u166F-\u167F\u1681-\u169A\u16A0-\u16EA\u16EE-\u16F8\u1700-\u170C\u170E-\u1711\u1720-\u1731\u1740-\u1751\u1760-\u176C\u176E-\u1770\u1780-\u17B3\u17D7\u17DC\u1820-\u1877\u1880-\u1884\u1887-\u18A8\u18AA\u18B0-\u18F5\u1900-\u191E\u1950-\u196D\u1970-\u1974\u1980-\u19AB\u19B0-\u19C9\u1A00-\u1A16\u1A20-\u1A54\u1AA7\u1B05-\u1B33\u1B45-\u1B4B\u1B83-\u1BA0\u1BAE\u1BAF\u1BBA-\u1BE5\u1C00-\u1C23\u1C4D-\u1C4F\u1C5A-\u1C7D\u1C80-\u1C88\u1CE9-\u1CEC\u1CEE-\u1CF1\u1CF5\u1CF6\u1D00-\u1DBF\u1E00-\u1F15\u1F18-\u1F1D\u1F20-\u1F45\u1F48-\u1F4D\u1F50-\u1F57\u1F59\u1F5B\u1F5D\u1F5F-\u1F7D\u1F80-\u1FB4\u1FB6-\u1FBC\u1FBE\u1FC2-\u1FC4\u1FC6-\u1FCC\u1FD0-\u1FD3\u1FD6-\u1FDB\u1FE0-\u1FEC\u1FF2-\u1FF4\u1FF6-\u1FFC\u2071\u207F\u2090-\u209C\u2102\u2107\u210A-\u2113\u2115\u2119-\u211D\u2124\u2126\u2128\u212A-\u212D\u212F-\u2139\u213C-\u213F\u2145-\u2149\u214E\u2160-\u2188\u2C00-\u2C2E\u2C30-\u2C5E\u2C60-\u2CE4\u2CEB-\u2CEE\u2CF2\u2CF3\u2D00-\u2D25\u2D27\u2D2D\u2D30-\u2D67\u2D6F\u2D80-\u2D96\u2DA0-\u2DA6\u2DA8-\u2DAE\u2DB0-\u2DB6\u2DB8-\u2DBE\u2DC0-\u2DC6\u2DC8-\u2DCE\u2DD0-\u2DD6\u2DD8-\u2DDE\u2E2F\u3005-\u3007\u3021-\u3029\u3031-\u3035\u3038-\u303C\u3041-\u3096\u309D-\u309F\u30A1-\u30FA\u30FC-\u30FF\u3105-\u312E\u3131-\u318E\u31A0-\u31BA\u31F0-\u31FF\u3400-\u4DB5\u4E00-\u9FEA\uA000-\uA48C\uA4D0-\uA4FD\uA500-\uA60C\uA610-\uA61F\uA62A\uA62B\uA640-\uA66E\uA67F-\uA69D\uA6A0-\uA6EF\uA717-\uA71F\uA722-\uA788\uA78B-\uA7AE\uA7B0-\uA7B7\uA7F7-\uA801\uA803-\uA805\uA807-\uA80A\uA80C-\uA822\uA840-\uA873\uA882-\uA8B3\uA8F2-\uA8F7\uA8FB\uA8FD\uA90A-\uA925\uA930-\uA946\uA960-\uA97C\uA984-\uA9B2\uA9CF\uA9E0-\uA9E4\uA9E6-\uA9EF\uA9FA-\uA9FE\uAA00-\uAA28\uAA40-\uAA42\uAA44-\uAA4B\uAA60-\uAA76\uAA7A\uAA7E-\uAAAF\uAAB1\uAAB5\uAAB6\uAAB9-\uAABD\uAAC0\uAAC2\uAADB-\uAADD\uAAE0-\uAAEA\uAAF2-\uAAF4\uAB01-\uAB06\uAB09-\uAB0E\uAB11-\uAB16\uAB20-\uAB26\uAB28-\uAB2E\uAB30-\uAB5A\uAB5C-\uAB65\uAB70-\uABE2\uAC00-\uD7A3\uD7B0-\uD7C6\uD7CB-\uD7FB\uF900-\uFA6D\uFA70-\uFAD9\uFB00-\uFB06\uFB13-\uFB17\uFB1D\uFB1F-\uFB28\uFB2A-\uFB36\uFB38-\uFB3C\uFB3E\uFB40\uFB41\uFB43\uFB44\uFB46-\uFBB1\uFBD3-\uFD3D\uFD50-\uFD8F\uFD92-\uFDC7\uFDF0-\uFDFB\uFE70-\uFE74\uFE76-\uFEFC\uFF21-\uFF3A\uFF41-\uFF5A\uFF66-\uFFBE\uFFC2-\uFFC7\uFFCA-\uFFCF\uFFD2-\uFFD7\uFFDA-\uFFDC]|\uD800[\uDC00-\uDC0B\uDC0D-\uDC26\uDC28-\uDC3A\uDC3C\uDC3D\uDC3F-\uDC4D\uDC50-\uDC5D\uDC80-\uDCFA\uDD40-\uDD74\uDE80-\uDE9C\uDEA0-\uDED0\uDF00-\uDF1F\uDF2D-\uDF4A\uDF50-\uDF75\uDF80-\uDF9D\uDFA0-\uDFC3\uDFC8-\uDFCF\uDFD1-\uDFD5]|\uD801[\uDC00-\uDC9D\uDCB0-\uDCD3\uDCD8-\uDCFB\uDD00-\uDD27\uDD30-\uDD63\uDE00-\uDF36\uDF40-\uDF55\uDF60-\uDF67]|\uD802[\uDC00-\uDC05\uDC08\uDC0A-\uDC35\uDC37\uDC38\uDC3C\uDC3F-\uDC55\uDC60-\uDC76\uDC80-\uDC9E\uDCE0-\uDCF2\uDCF4\uDCF5\uDD00-\uDD15\uDD20-\uDD39\uDD80-\uDDB7\uDDBE\uDDBF\uDE00\uDE10-\uDE13\uDE15-\uDE17\uDE19-\uDE33\uDE60-\uDE7C\uDE80-\uDE9C\uDEC0-\uDEC7\uDEC9-\uDEE4\uDF00-\uDF35\uDF40-\uDF55\uDF60-\uDF72\uDF80-\uDF91]|\uD803[\uDC00-\uDC48\uDC80-\uDCB2\uDCC0-\uDCF2]|\uD804[\uDC03-\uDC37\uDC83-\uDCAF\uDCD0-\uDCE8\uDD03-\uDD26\uDD50-\uDD72\uDD76\uDD83-\uDDB2\uDDC1-\uDDC4\uDDDA\uDDDC\uDE00-\uDE11\uDE13-\uDE2B\uDE80-\uDE86\uDE88\uDE8A-\uDE8D\uDE8F-\uDE9D\uDE9F-\uDEA8\uDEB0-\uDEDE\uDF05-\uDF0C\uDF0F\uDF10\uDF13-\uDF28\uDF2A-\uDF30\uDF32\uDF33\uDF35-\uDF39\uDF3D\uDF50\uDF5D-\uDF61]|\uD805[\uDC00-\uDC34\uDC47-\uDC4A\uDC80-\uDCAF\uDCC4\uDCC5\uDCC7\uDD80-\uDDAE\uDDD8-\uDDDB\uDE00-\uDE2F\uDE44\uDE80-\uDEAA\uDF00-\uDF19]|\uD806[\uDCA0-\uDCDF\uDCFF\uDE00\uDE0B-\uDE32\uDE3A\uDE50\uDE5C-\uDE83\uDE86-\uDE89\uDEC0-\uDEF8]|\uD807[\uDC00-\uDC08\uDC0A-\uDC2E\uDC40\uDC72-\uDC8F\uDD00-\uDD06\uDD08\uDD09\uDD0B-\uDD30\uDD46]|\uD808[\uDC00-\uDF99]|\uD809[\uDC00-\uDC6E\uDC80-\uDD43]|[\uD80C\uD81C-\uD820\uD840-\uD868\uD86A-\uD86C\uD86F-\uD872\uD874-\uD879][\uDC00-\uDFFF]|\uD80D[\uDC00-\uDC2E]|\uD811[\uDC00-\uDE46]|\uD81A[\uDC00-\uDE38\uDE40-\uDE5E\uDED0-\uDEED\uDF00-\uDF2F\uDF40-\uDF43\uDF63-\uDF77\uDF7D-\uDF8F]|\uD81B[\uDF00-\uDF44\uDF50\uDF93-\uDF9F\uDFE0\uDFE1]|\uD821[\uDC00-\uDFEC]|\uD822[\uDC00-\uDEF2]|\uD82C[\uDC00-\uDD1E\uDD70-\uDEFB]|\uD82F[\uDC00-\uDC6A\uDC70-\uDC7C\uDC80-\uDC88\uDC90-\uDC99]|\uD835[\uDC00-\uDC54\uDC56-\uDC9C\uDC9E\uDC9F\uDCA2\uDCA5\uDCA6\uDCA9-\uDCAC\uDCAE-\uDCB9\uDCBB\uDCBD-\uDCC3\uDCC5-\uDD05\uDD07-\uDD0A\uDD0D-\uDD14\uDD16-\uDD1C\uDD1E-\uDD39\uDD3B-\uDD3E\uDD40-\uDD44\uDD46\uDD4A-\uDD50\uDD52-\uDEA5\uDEA8-\uDEC0\uDEC2-\uDEDA\uDEDC-\uDEFA\uDEFC-\uDF14\uDF16-\uDF34\uDF36-\uDF4E\uDF50-\uDF6E\uDF70-\uDF88\uDF8A-\uDFA8\uDFAA-\uDFC2\uDFC4-\uDFCB]|\uD83A[\uDC00-\uDCC4\uDD00-\uDD43]|\uD83B[\uDE00-\uDE03\uDE05-\uDE1F\uDE21\uDE22\uDE24\uDE27\uDE29-\uDE32\uDE34-\uDE37\uDE39\uDE3B\uDE42\uDE47\uDE49\uDE4B\uDE4D-\uDE4F\uDE51\uDE52\uDE54\uDE57\uDE59\uDE5B\uDE5D\uDE5F\uDE61\uDE62\uDE64\uDE67-\uDE6A\uDE6C-\uDE72\uDE74-\uDE77\uDE79-\uDE7C\uDE7E\uDE80-\uDE89\uDE8B-\uDE9B\uDEA1-\uDEA3\uDEA5-\uDEA9\uDEAB-\uDEBB]|\uD869[\uDC00-\uDED6\uDF00-\uDFFF]|\uD86D[\uDC00-\uDF34\uDF40-\uDFFF]|\uD86E[\uDC00-\uDC1D\uDC20-\uDFFF]|\uD873[\uDC00-\uDEA1\uDEB0-\uDFFF]|\uD87A[\uDC00-\uDFE0]|\uD87E[\uDC00-\uDE1D]/
+module.exports.ID_Continue = /[\xAA\xB5\xBA\xC0-\xD6\xD8-\xF6\xF8-\u02C1\u02C6-\u02D1\u02E0-\u02E4\u02EC\u02EE\u0300-\u0374\u0376\u0377\u037A-\u037D\u037F\u0386\u0388-\u038A\u038C\u038E-\u03A1\u03A3-\u03F5\u03F7-\u0481\u0483-\u0487\u048A-\u052F\u0531-\u0556\u0559\u0561-\u0587\u0591-\u05BD\u05BF\u05C1\u05C2\u05C4\u05C5\u05C7\u05D0-\u05EA\u05F0-\u05F2\u0610-\u061A\u0620-\u0669\u066E-\u06D3\u06D5-\u06DC\u06DF-\u06E8\u06EA-\u06FC\u06FF\u0710-\u074A\u074D-\u07B1\u07C0-\u07F5\u07FA\u0800-\u082D\u0840-\u085B\u0860-\u086A\u08A0-\u08B4\u08B6-\u08BD\u08D4-\u08E1\u08E3-\u0963\u0966-\u096F\u0971-\u0983\u0985-\u098C\u098F\u0990\u0993-\u09A8\u09AA-\u09B0\u09B2\u09B6-\u09B9\u09BC-\u09C4\u09C7\u09C8\u09CB-\u09CE\u09D7\u09DC\u09DD\u09DF-\u09E3\u09E6-\u09F1\u09FC\u0A01-\u0A03\u0A05-\u0A0A\u0A0F\u0A10\u0A13-\u0A28\u0A2A-\u0A30\u0A32\u0A33\u0A35\u0A36\u0A38\u0A39\u0A3C\u0A3E-\u0A42\u0A47\u0A48\u0A4B-\u0A4D\u0A51\u0A59-\u0A5C\u0A5E\u0A66-\u0A75\u0A81-\u0A83\u0A85-\u0A8D\u0A8F-\u0A91\u0A93-\u0AA8\u0AAA-\u0AB0\u0AB2\u0AB3\u0AB5-\u0AB9\u0ABC-\u0AC5\u0AC7-\u0AC9\u0ACB-\u0ACD\u0AD0\u0AE0-\u0AE3\u0AE6-\u0AEF\u0AF9-\u0AFF\u0B01-\u0B03\u0B05-\u0B0C\u0B0F\u0B10\u0B13-\u0B28\u0B2A-\u0B30\u0B32\u0B33\u0B35-\u0B39\u0B3C-\u0B44\u0B47\u0B48\u0B4B-\u0B4D\u0B56\u0B57\u0B5C\u0B5D\u0B5F-\u0B63\u0B66-\u0B6F\u0B71\u0B82\u0B83\u0B85-\u0B8A\u0B8E-\u0B90\u0B92-\u0B95\u0B99\u0B9A\u0B9C\u0B9E\u0B9F\u0BA3\u0BA4\u0BA8-\u0BAA\u0BAE-\u0BB9\u0BBE-\u0BC2\u0BC6-\u0BC8\u0BCA-\u0BCD\u0BD0\u0BD7\u0BE6-\u0BEF\u0C00-\u0C03\u0C05-\u0C0C\u0C0E-\u0C10\u0C12-\u0C28\u0C2A-\u0C39\u0C3D-\u0C44\u0C46-\u0C48\u0C4A-\u0C4D\u0C55\u0C56\u0C58-\u0C5A\u0C60-\u0C63\u0C66-\u0C6F\u0C80-\u0C83\u0C85-\u0C8C\u0C8E-\u0C90\u0C92-\u0CA8\u0CAA-\u0CB3\u0CB5-\u0CB9\u0CBC-\u0CC4\u0CC6-\u0CC8\u0CCA-\u0CCD\u0CD5\u0CD6\u0CDE\u0CE0-\u0CE3\u0CE6-\u0CEF\u0CF1\u0CF2\u0D00-\u0D03\u0D05-\u0D0C\u0D0E-\u0D10\u0D12-\u0D44\u0D46-\u0D48\u0D4A-\u0D4E\u0D54-\u0D57\u0D5F-\u0D63\u0D66-\u0D6F\u0D7A-\u0D7F\u0D82\u0D83\u0D85-\u0D96\u0D9A-\u0DB1\u0DB3-\u0DBB\u0DBD\u0DC0-\u0DC6\u0DCA\u0DCF-\u0DD4\u0DD6\u0DD8-\u0DDF\u0DE6-\u0DEF\u0DF2\u0DF3\u0E01-\u0E3A\u0E40-\u0E4E\u0E50-\u0E59\u0E81\u0E82\u0E84\u0E87\u0E88\u0E8A\u0E8D\u0E94-\u0E97\u0E99-\u0E9F\u0EA1-\u0EA3\u0EA5\u0EA7\u0EAA\u0EAB\u0EAD-\u0EB9\u0EBB-\u0EBD\u0EC0-\u0EC4\u0EC6\u0EC8-\u0ECD\u0ED0-\u0ED9\u0EDC-\u0EDF\u0F00\u0F18\u0F19\u0F20-\u0F29\u0F35\u0F37\u0F39\u0F3E-\u0F47\u0F49-\u0F6C\u0F71-\u0F84\u0F86-\u0F97\u0F99-\u0FBC\u0FC6\u1000-\u1049\u1050-\u109D\u10A0-\u10C5\u10C7\u10CD\u10D0-\u10FA\u10FC-\u1248\u124A-\u124D\u1250-\u1256\u1258\u125A-\u125D\u1260-\u1288\u128A-\u128D\u1290-\u12B0\u12B2-\u12B5\u12B8-\u12BE\u12C0\u12C2-\u12C5\u12C8-\u12D6\u12D8-\u1310\u1312-\u1315\u1318-\u135A\u135D-\u135F\u1380-\u138F\u13A0-\u13F5\u13F8-\u13FD\u1401-\u166C\u166F-\u167F\u1681-\u169A\u16A0-\u16EA\u16EE-\u16F8\u1700-\u170C\u170E-\u1714\u1720-\u1734\u1740-\u1753\u1760-\u176C\u176E-\u1770\u1772\u1773\u1780-\u17D3\u17D7\u17DC\u17DD\u17E0-\u17E9\u180B-\u180D\u1810-\u1819\u1820-\u1877\u1880-\u18AA\u18B0-\u18F5\u1900-\u191E\u1920-\u192B\u1930-\u193B\u1946-\u196D\u1970-\u1974\u1980-\u19AB\u19B0-\u19C9\u19D0-\u19D9\u1A00-\u1A1B\u1A20-\u1A5E\u1A60-\u1A7C\u1A7F-\u1A89\u1A90-\u1A99\u1AA7\u1AB0-\u1ABD\u1B00-\u1B4B\u1B50-\u1B59\u1B6B-\u1B73\u1B80-\u1BF3\u1C00-\u1C37\u1C40-\u1C49\u1C4D-\u1C7D\u1C80-\u1C88\u1CD0-\u1CD2\u1CD4-\u1CF9\u1D00-\u1DF9\u1DFB-\u1F15\u1F18-\u1F1D\u1F20-\u1F45\u1F48-\u1F4D\u1F50-\u1F57\u1F59\u1F5B\u1F5D\u1F5F-\u1F7D\u1F80-\u1FB4\u1FB6-\u1FBC\u1FBE\u1FC2-\u1FC4\u1FC6-\u1FCC\u1FD0-\u1FD3\u1FD6-\u1FDB\u1FE0-\u1FEC\u1FF2-\u1FF4\u1FF6-\u1FFC\u203F\u2040\u2054\u2071\u207F\u2090-\u209C\u20D0-\u20DC\u20E1\u20E5-\u20F0\u2102\u2107\u210A-\u2113\u2115\u2119-\u211D\u2124\u2126\u2128\u212A-\u212D\u212F-\u2139\u213C-\u213F\u2145-\u2149\u214E\u2160-\u2188\u2C00-\u2C2E\u2C30-\u2C5E\u2C60-\u2CE4\u2CEB-\u2CF3\u2D00-\u2D25\u2D27\u2D2D\u2D30-\u2D67\u2D6F\u2D7F-\u2D96\u2DA0-\u2DA6\u2DA8-\u2DAE\u2DB0-\u2DB6\u2DB8-\u2DBE\u2DC0-\u2DC6\u2DC8-\u2DCE\u2DD0-\u2DD6\u2DD8-\u2DDE\u2DE0-\u2DFF\u2E2F\u3005-\u3007\u3021-\u302F\u3031-\u3035\u3038-\u303C\u3041-\u3096\u3099\u309A\u309D-\u309F\u30A1-\u30FA\u30FC-\u30FF\u3105-\u312E\u3131-\u318E\u31A0-\u31BA\u31F0-\u31FF\u3400-\u4DB5\u4E00-\u9FEA\uA000-\uA48C\uA4D0-\uA4FD\uA500-\uA60C\uA610-\uA62B\uA640-\uA66F\uA674-\uA67D\uA67F-\uA6F1\uA717-\uA71F\uA722-\uA788\uA78B-\uA7AE\uA7B0-\uA7B7\uA7F7-\uA827\uA840-\uA873\uA880-\uA8C5\uA8D0-\uA8D9\uA8E0-\uA8F7\uA8FB\uA8FD\uA900-\uA92D\uA930-\uA953\uA960-\uA97C\uA980-\uA9C0\uA9CF-\uA9D9\uA9E0-\uA9FE\uAA00-\uAA36\uAA40-\uAA4D\uAA50-\uAA59\uAA60-\uAA76\uAA7A-\uAAC2\uAADB-\uAADD\uAAE0-\uAAEF\uAAF2-\uAAF6\uAB01-\uAB06\uAB09-\uAB0E\uAB11-\uAB16\uAB20-\uAB26\uAB28-\uAB2E\uAB30-\uAB5A\uAB5C-\uAB65\uAB70-\uABEA\uABEC\uABED\uABF0-\uABF9\uAC00-\uD7A3\uD7B0-\uD7C6\uD7CB-\uD7FB\uF900-\uFA6D\uFA70-\uFAD9\uFB00-\uFB06\uFB13-\uFB17\uFB1D-\uFB28\uFB2A-\uFB36\uFB38-\uFB3C\uFB3E\uFB40\uFB41\uFB43\uFB44\uFB46-\uFBB1\uFBD3-\uFD3D\uFD50-\uFD8F\uFD92-\uFDC7\uFDF0-\uFDFB\uFE00-\uFE0F\uFE20-\uFE2F\uFE33\uFE34\uFE4D-\uFE4F\uFE70-\uFE74\uFE76-\uFEFC\uFF10-\uFF19\uFF21-\uFF3A\uFF3F\uFF41-\uFF5A\uFF66-\uFFBE\uFFC2-\uFFC7\uFFCA-\uFFCF\uFFD2-\uFFD7\uFFDA-\uFFDC]|\uD800[\uDC00-\uDC0B\uDC0D-\uDC26\uDC28-\uDC3A\uDC3C\uDC3D\uDC3F-\uDC4D\uDC50-\uDC5D\uDC80-\uDCFA\uDD40-\uDD74\uDDFD\uDE80-\uDE9C\uDEA0-\uDED0\uDEE0\uDF00-\uDF1F\uDF2D-\uDF4A\uDF50-\uDF7A\uDF80-\uDF9D\uDFA0-\uDFC3\uDFC8-\uDFCF\uDFD1-\uDFD5]|\uD801[\uDC00-\uDC9D\uDCA0-\uDCA9\uDCB0-\uDCD3\uDCD8-\uDCFB\uDD00-\uDD27\uDD30-\uDD63\uDE00-\uDF36\uDF40-\uDF55\uDF60-\uDF67]|\uD802[\uDC00-\uDC05\uDC08\uDC0A-\uDC35\uDC37\uDC38\uDC3C\uDC3F-\uDC55\uDC60-\uDC76\uDC80-\uDC9E\uDCE0-\uDCF2\uDCF4\uDCF5\uDD00-\uDD15\uDD20-\uDD39\uDD80-\uDDB7\uDDBE\uDDBF\uDE00-\uDE03\uDE05\uDE06\uDE0C-\uDE13\uDE15-\uDE17\uDE19-\uDE33\uDE38-\uDE3A\uDE3F\uDE60-\uDE7C\uDE80-\uDE9C\uDEC0-\uDEC7\uDEC9-\uDEE6\uDF00-\uDF35\uDF40-\uDF55\uDF60-\uDF72\uDF80-\uDF91]|\uD803[\uDC00-\uDC48\uDC80-\uDCB2\uDCC0-\uDCF2]|\uD804[\uDC00-\uDC46\uDC66-\uDC6F\uDC7F-\uDCBA\uDCD0-\uDCE8\uDCF0-\uDCF9\uDD00-\uDD34\uDD36-\uDD3F\uDD50-\uDD73\uDD76\uDD80-\uDDC4\uDDCA-\uDDCC\uDDD0-\uDDDA\uDDDC\uDE00-\uDE11\uDE13-\uDE37\uDE3E\uDE80-\uDE86\uDE88\uDE8A-\uDE8D\uDE8F-\uDE9D\uDE9F-\uDEA8\uDEB0-\uDEEA\uDEF0-\uDEF9\uDF00-\uDF03\uDF05-\uDF0C\uDF0F\uDF10\uDF13-\uDF28\uDF2A-\uDF30\uDF32\uDF33\uDF35-\uDF39\uDF3C-\uDF44\uDF47\uDF48\uDF4B-\uDF4D\uDF50\uDF57\uDF5D-\uDF63\uDF66-\uDF6C\uDF70-\uDF74]|\uD805[\uDC00-\uDC4A\uDC50-\uDC59\uDC80-\uDCC5\uDCC7\uDCD0-\uDCD9\uDD80-\uDDB5\uDDB8-\uDDC0\uDDD8-\uDDDD\uDE00-\uDE40\uDE44\uDE50-\uDE59\uDE80-\uDEB7\uDEC0-\uDEC9\uDF00-\uDF19\uDF1D-\uDF2B\uDF30-\uDF39]|\uD806[\uDCA0-\uDCE9\uDCFF\uDE00-\uDE3E\uDE47\uDE50-\uDE83\uDE86-\uDE99\uDEC0-\uDEF8]|\uD807[\uDC00-\uDC08\uDC0A-\uDC36\uDC38-\uDC40\uDC50-\uDC59\uDC72-\uDC8F\uDC92-\uDCA7\uDCA9-\uDCB6\uDD00-\uDD06\uDD08\uDD09\uDD0B-\uDD36\uDD3A\uDD3C\uDD3D\uDD3F-\uDD47\uDD50-\uDD59]|\uD808[\uDC00-\uDF99]|\uD809[\uDC00-\uDC6E\uDC80-\uDD43]|[\uD80C\uD81C-\uD820\uD840-\uD868\uD86A-\uD86C\uD86F-\uD872\uD874-\uD879][\uDC00-\uDFFF]|\uD80D[\uDC00-\uDC2E]|\uD811[\uDC00-\uDE46]|\uD81A[\uDC00-\uDE38\uDE40-\uDE5E\uDE60-\uDE69\uDED0-\uDEED\uDEF0-\uDEF4\uDF00-\uDF36\uDF40-\uDF43\uDF50-\uDF59\uDF63-\uDF77\uDF7D-\uDF8F]|\uD81B[\uDF00-\uDF44\uDF50-\uDF7E\uDF8F-\uDF9F\uDFE0\uDFE1]|\uD821[\uDC00-\uDFEC]|\uD822[\uDC00-\uDEF2]|\uD82C[\uDC00-\uDD1E\uDD70-\uDEFB]|\uD82F[\uDC00-\uDC6A\uDC70-\uDC7C\uDC80-\uDC88\uDC90-\uDC99\uDC9D\uDC9E]|\uD834[\uDD65-\uDD69\uDD6D-\uDD72\uDD7B-\uDD82\uDD85-\uDD8B\uDDAA-\uDDAD\uDE42-\uDE44]|\uD835[\uDC00-\uDC54\uDC56-\uDC9C\uDC9E\uDC9F\uDCA2\uDCA5\uDCA6\uDCA9-\uDCAC\uDCAE-\uDCB9\uDCBB\uDCBD-\uDCC3\uDCC5-\uDD05\uDD07-\uDD0A\uDD0D-\uDD14\uDD16-\uDD1C\uDD1E-\uDD39\uDD3B-\uDD3E\uDD40-\uDD44\uDD46\uDD4A-\uDD50\uDD52-\uDEA5\uDEA8-\uDEC0\uDEC2-\uDEDA\uDEDC-\uDEFA\uDEFC-\uDF14\uDF16-\uDF34\uDF36-\uDF4E\uDF50-\uDF6E\uDF70-\uDF88\uDF8A-\uDFA8\uDFAA-\uDFC2\uDFC4-\uDFCB\uDFCE-\uDFFF]|\uD836[\uDE00-\uDE36\uDE3B-\uDE6C\uDE75\uDE84\uDE9B-\uDE9F\uDEA1-\uDEAF]|\uD838[\uDC00-\uDC06\uDC08-\uDC18\uDC1B-\uDC21\uDC23\uDC24\uDC26-\uDC2A]|\uD83A[\uDC00-\uDCC4\uDCD0-\uDCD6\uDD00-\uDD4A\uDD50-\uDD59]|\uD83B[\uDE00-\uDE03\uDE05-\uDE1F\uDE21\uDE22\uDE24\uDE27\uDE29-\uDE32\uDE34-\uDE37\uDE39\uDE3B\uDE42\uDE47\uDE49\uDE4B\uDE4D-\uDE4F\uDE51\uDE52\uDE54\uDE57\uDE59\uDE5B\uDE5D\uDE5F\uDE61\uDE62\uDE64\uDE67-\uDE6A\uDE6C-\uDE72\uDE74-\uDE77\uDE79-\uDE7C\uDE7E\uDE80-\uDE89\uDE8B-\uDE9B\uDEA1-\uDEA3\uDEA5-\uDEA9\uDEAB-\uDEBB]|\uD869[\uDC00-\uDED6\uDF00-\uDFFF]|\uD86D[\uDC00-\uDF34\uDF40-\uDFFF]|\uD86E[\uDC00-\uDC1D\uDC20-\uDFFF]|\uD873[\uDC00-\uDEA1\uDEB0-\uDFFF]|\uD87A[\uDC00-\uDFE0]|\uD87E[\uDC00-\uDE1D]|\uDB40[\uDD00-\uDDEF]/
+
+
+/***/ }),
+
 /***/ 5745:
 /***/ ((module, __unused_webpack_exports, __webpack_require__) => {
 
+"use strict";
 
 var store = __webpack_require__(7629);
 
@@ -1526,6 +2747,7 @@ module.exports = function (key, value) {
 /***/ 5917:
 /***/ ((module, __unused_webpack_exports, __webpack_require__) => {
 
+"use strict";
 
 var DESCRIPTORS = __webpack_require__(3724);
 var fails = __webpack_require__(9039);
@@ -1545,6 +2767,7 @@ module.exports = !DESCRIPTORS && !fails(function () {
 /***/ 5966:
 /***/ ((module, __unused_webpack_exports, __webpack_require__) => {
 
+"use strict";
 
 var aCallable = __webpack_require__(9306);
 var isNullOrUndefined = __webpack_require__(4117);
@@ -1562,6 +2785,7 @@ module.exports = function (V, P) {
 /***/ 6119:
 /***/ ((module, __unused_webpack_exports, __webpack_require__) => {
 
+"use strict";
 
 var shared = __webpack_require__(5745);
 var uid = __webpack_require__(3392);
@@ -1578,6 +2802,7 @@ module.exports = function (key) {
 /***/ 6198:
 /***/ ((module, __unused_webpack_exports, __webpack_require__) => {
 
+"use strict";
 
 var toLength = __webpack_require__(8014);
 
@@ -1593,6 +2818,7 @@ module.exports = function (obj) {
 /***/ 6395:
 /***/ ((module) => {
 
+"use strict";
 
 module.exports = false;
 
@@ -1602,6 +2828,7 @@ module.exports = false;
 /***/ 6469:
 /***/ ((module, __unused_webpack_exports, __webpack_require__) => {
 
+"use strict";
 
 var wellKnownSymbol = __webpack_require__(8227);
 var create = __webpack_require__(2360);
@@ -1630,6 +2857,7 @@ module.exports = function (key) {
 /***/ 6518:
 /***/ ((module, __unused_webpack_exports, __webpack_require__) => {
 
+"use strict";
 
 var globalThis = __webpack_require__(4576);
 var getOwnPropertyDescriptor = (__webpack_require__(7347).f);
@@ -1692,6 +2920,7 @@ module.exports = function (options, source) {
 /***/ 6682:
 /***/ ((module, __unused_webpack_exports, __webpack_require__) => {
 
+"use strict";
 
 var call = __webpack_require__(9565);
 var anObject = __webpack_require__(8551);
@@ -1720,6 +2949,7 @@ module.exports = function (R, S) {
 /***/ 6699:
 /***/ ((module, __unused_webpack_exports, __webpack_require__) => {
 
+"use strict";
 
 var DESCRIPTORS = __webpack_require__(3724);
 var definePropertyModule = __webpack_require__(4913);
@@ -1738,6 +2968,7 @@ module.exports = DESCRIPTORS ? function (object, key, value) {
 /***/ 6706:
 /***/ ((module, __unused_webpack_exports, __webpack_require__) => {
 
+"use strict";
 
 var uncurryThis = __webpack_require__(9504);
 var aCallable = __webpack_require__(9306);
@@ -1755,6 +2986,7 @@ module.exports = function (object, key, method) {
 /***/ 6801:
 /***/ ((__unused_webpack_module, exports, __webpack_require__) => {
 
+"use strict";
 
 var DESCRIPTORS = __webpack_require__(3724);
 var V8_PROTOTYPE_DEFINE_BUG = __webpack_require__(8686);
@@ -1783,6 +3015,7 @@ exports.f = DESCRIPTORS && !V8_PROTOTYPE_DEFINE_BUG ? Object.defineProperties : 
 /***/ 6823:
 /***/ ((module) => {
 
+"use strict";
 
 var $String = String;
 
@@ -1800,6 +3033,7 @@ module.exports = function (argument) {
 /***/ 6840:
 /***/ ((module, __unused_webpack_exports, __webpack_require__) => {
 
+"use strict";
 
 var isCallable = __webpack_require__(4901);
 var definePropertyModule = __webpack_require__(4913);
@@ -1835,6 +3069,7 @@ module.exports = function (O, key, value, options) {
 /***/ 6955:
 /***/ ((module, __unused_webpack_exports, __webpack_require__) => {
 
+"use strict";
 
 var TO_STRING_TAG_SUPPORT = __webpack_require__(2140);
 var isCallable = __webpack_require__(4901);
@@ -1872,6 +3107,7 @@ module.exports = TO_STRING_TAG_SUPPORT ? classofRaw : function (it) {
 /***/ 6969:
 /***/ ((module, __unused_webpack_exports, __webpack_require__) => {
 
+"use strict";
 
 var toPrimitive = __webpack_require__(2777);
 var isSymbol = __webpack_require__(757);
@@ -1889,6 +3125,7 @@ module.exports = function (argument) {
 /***/ 6980:
 /***/ ((module) => {
 
+"use strict";
 
 module.exports = function (bitmap, value) {
   return {
@@ -1905,6 +3142,7 @@ module.exports = function (bitmap, value) {
 /***/ 7040:
 /***/ ((module, __unused_webpack_exports, __webpack_require__) => {
 
+"use strict";
 
 /* eslint-disable es/no-symbol -- required for testing */
 var NATIVE_SYMBOL = __webpack_require__(4495);
@@ -1919,6 +3157,7 @@ module.exports = NATIVE_SYMBOL &&
 /***/ 7055:
 /***/ ((module, __unused_webpack_exports, __webpack_require__) => {
 
+"use strict";
 
 var uncurryThis = __webpack_require__(9504);
 var fails = __webpack_require__(9039);
@@ -1942,6 +3181,7 @@ module.exports = fails(function () {
 /***/ 7323:
 /***/ ((module, __unused_webpack_exports, __webpack_require__) => {
 
+"use strict";
 
 /* eslint-disable regexp/no-empty-capturing-group, regexp/no-empty-group, regexp/no-lazy-ends -- testing */
 /* eslint-disable regexp/no-useless-quantifier -- testing */
@@ -2066,6 +3306,7 @@ module.exports = patchedExec;
 /***/ 7347:
 /***/ ((__unused_webpack_module, exports, __webpack_require__) => {
 
+"use strict";
 
 var DESCRIPTORS = __webpack_require__(3724);
 var call = __webpack_require__(9565);
@@ -2096,6 +3337,7 @@ exports.f = DESCRIPTORS ? $getOwnPropertyDescriptor : function getOwnPropertyDes
 /***/ 7495:
 /***/ ((__unused_webpack_module, __unused_webpack_exports, __webpack_require__) => {
 
+"use strict";
 
 var $ = __webpack_require__(6518);
 var exec = __webpack_require__(7323);
@@ -2112,6 +3354,7 @@ $({ target: 'RegExp', proto: true, forced: /./.exec !== exec }, {
 /***/ 7629:
 /***/ ((module, __unused_webpack_exports, __webpack_require__) => {
 
+"use strict";
 
 var IS_PURE = __webpack_require__(6395);
 var globalThis = __webpack_require__(4576);
@@ -2134,6 +3377,7 @@ var store = module.exports = globalThis[SHARED] || defineGlobalProperty(SHARED, 
 /***/ 7740:
 /***/ ((module, __unused_webpack_exports, __webpack_require__) => {
 
+"use strict";
 
 var hasOwn = __webpack_require__(9297);
 var ownKeys = __webpack_require__(5031);
@@ -2158,6 +3402,7 @@ module.exports = function (target, source, exceptions) {
 /***/ 7750:
 /***/ ((module, __unused_webpack_exports, __webpack_require__) => {
 
+"use strict";
 
 var isNullOrUndefined = __webpack_require__(4117);
 
@@ -2176,6 +3421,7 @@ module.exports = function (it) {
 /***/ 7751:
 /***/ ((module, __unused_webpack_exports, __webpack_require__) => {
 
+"use strict";
 
 var globalThis = __webpack_require__(4576);
 var isCallable = __webpack_require__(4901);
@@ -2194,6 +3440,7 @@ module.exports = function (namespace, method) {
 /***/ 7811:
 /***/ ((module) => {
 
+"use strict";
 
 // eslint-disable-next-line es/no-typed-arrays -- safe
 module.exports = typeof ArrayBuffer != 'undefined' && typeof DataView != 'undefined';
@@ -2204,6 +3451,7 @@ module.exports = typeof ArrayBuffer != 'undefined' && typeof DataView != 'undefi
 /***/ 7829:
 /***/ ((module, __unused_webpack_exports, __webpack_require__) => {
 
+"use strict";
 
 var charAt = (__webpack_require__(8183).charAt);
 
@@ -2219,6 +3467,7 @@ module.exports = function (S, index, unicode) {
 /***/ 7979:
 /***/ ((module, __unused_webpack_exports, __webpack_require__) => {
 
+"use strict";
 
 var anObject = __webpack_require__(8551);
 
@@ -2244,6 +3493,7 @@ module.exports = function () {
 /***/ 8014:
 /***/ ((module, __unused_webpack_exports, __webpack_require__) => {
 
+"use strict";
 
 var toIntegerOrInfinity = __webpack_require__(1291);
 
@@ -2262,6 +3512,7 @@ module.exports = function (argument) {
 /***/ 8183:
 /***/ ((module, __unused_webpack_exports, __webpack_require__) => {
 
+"use strict";
 
 var uncurryThis = __webpack_require__(9504);
 var toIntegerOrInfinity = __webpack_require__(1291);
@@ -2306,6 +3557,7 @@ module.exports = {
 /***/ 8227:
 /***/ ((module, __unused_webpack_exports, __webpack_require__) => {
 
+"use strict";
 
 var globalThis = __webpack_require__(4576);
 var shared = __webpack_require__(5745);
@@ -2332,6 +3584,7 @@ module.exports = function (name) {
 /***/ 8229:
 /***/ ((module, __unused_webpack_exports, __webpack_require__) => {
 
+"use strict";
 
 var toPositiveInteger = __webpack_require__(9590);
 
@@ -2349,6 +3602,7 @@ module.exports = function (it, BYTES) {
 /***/ 8429:
 /***/ ((module, __unused_webpack_exports, __webpack_require__) => {
 
+"use strict";
 
 var fails = __webpack_require__(9039);
 var globalThis = __webpack_require__(4576);
@@ -2387,6 +3641,7 @@ module.exports = {
 /***/ 8480:
 /***/ ((__unused_webpack_module, exports, __webpack_require__) => {
 
+"use strict";
 
 var internalObjectKeys = __webpack_require__(1828);
 var enumBugKeys = __webpack_require__(8727);
@@ -2406,6 +3661,7 @@ exports.f = Object.getOwnPropertyNames || function getOwnPropertyNames(O) {
 /***/ 8551:
 /***/ ((module, __unused_webpack_exports, __webpack_require__) => {
 
+"use strict";
 
 var isObject = __webpack_require__(34);
 
@@ -2424,6 +3680,7 @@ module.exports = function (argument) {
 /***/ 8622:
 /***/ ((module, __unused_webpack_exports, __webpack_require__) => {
 
+"use strict";
 
 var globalThis = __webpack_require__(4576);
 var isCallable = __webpack_require__(4901);
@@ -2438,6 +3695,7 @@ module.exports = isCallable(WeakMap) && /native code/.test(String(WeakMap));
 /***/ 8686:
 /***/ ((module, __unused_webpack_exports, __webpack_require__) => {
 
+"use strict";
 
 var DESCRIPTORS = __webpack_require__(3724);
 var fails = __webpack_require__(9039);
@@ -2458,6 +3716,7 @@ module.exports = DESCRIPTORS && fails(function () {
 /***/ 8727:
 /***/ ((module) => {
 
+"use strict";
 
 // IE8- don't enum bug keys
 module.exports = [
@@ -2476,6 +3735,7 @@ module.exports = [
 /***/ 8745:
 /***/ ((module, __unused_webpack_exports, __webpack_require__) => {
 
+"use strict";
 
 var NATIVE_BIND = __webpack_require__(616);
 
@@ -2494,6 +3754,7 @@ module.exports = typeof Reflect == 'object' && Reflect.apply || (NATIVE_BIND ? c
 /***/ 8773:
 /***/ ((__unused_webpack_module, exports) => {
 
+"use strict";
 
 var $propertyIsEnumerable = {}.propertyIsEnumerable;
 // eslint-disable-next-line es/no-object-getownpropertydescriptor -- safe
@@ -2515,6 +3776,7 @@ exports.f = NASHORN_BUG ? function propertyIsEnumerable(V) {
 /***/ 8814:
 /***/ ((module, __unused_webpack_exports, __webpack_require__) => {
 
+"use strict";
 
 var fails = __webpack_require__(9039);
 var globalThis = __webpack_require__(4576);
@@ -2534,6 +3796,7 @@ module.exports = fails(function () {
 /***/ 8845:
 /***/ ((__unused_webpack_module, __unused_webpack_exports, __webpack_require__) => {
 
+"use strict";
 
 var globalThis = __webpack_require__(4576);
 var call = __webpack_require__(9565);
@@ -2585,6 +3848,7 @@ exportTypedArrayMethod('set', function set(arrayLike /* , offset */) {
 /***/ 8981:
 /***/ ((module, __unused_webpack_exports, __webpack_require__) => {
 
+"use strict";
 
 var requireObjectCoercible = __webpack_require__(7750);
 
@@ -2602,6 +3866,7 @@ module.exports = function (argument) {
 /***/ 9039:
 /***/ ((module) => {
 
+"use strict";
 
 module.exports = function (exec) {
   try {
@@ -2617,6 +3882,7 @@ module.exports = function (exec) {
 /***/ 9228:
 /***/ ((module, __unused_webpack_exports, __webpack_require__) => {
 
+"use strict";
 
 // TODO: Remove from `core-js@4` since it's moved to entry points
 __webpack_require__(7495);
@@ -2702,6 +3968,7 @@ module.exports = function (KEY, exec, FORCED, SHAM) {
 /***/ 9297:
 /***/ ((module, __unused_webpack_exports, __webpack_require__) => {
 
+"use strict";
 
 var uncurryThis = __webpack_require__(9504);
 var toObject = __webpack_require__(8981);
@@ -2721,6 +3988,7 @@ module.exports = Object.hasOwn || function hasOwn(it, key) {
 /***/ 9306:
 /***/ ((module, __unused_webpack_exports, __webpack_require__) => {
 
+"use strict";
 
 var isCallable = __webpack_require__(4901);
 var tryToString = __webpack_require__(6823);
@@ -2739,6 +4007,7 @@ module.exports = function (argument) {
 /***/ 9433:
 /***/ ((module, __unused_webpack_exports, __webpack_require__) => {
 
+"use strict";
 
 var globalThis = __webpack_require__(4576);
 
@@ -2759,6 +4028,7 @@ module.exports = function (key, value) {
 /***/ 9504:
 /***/ ((module, __unused_webpack_exports, __webpack_require__) => {
 
+"use strict";
 
 var NATIVE_BIND = __webpack_require__(616);
 
@@ -2779,6 +4049,7 @@ module.exports = NATIVE_BIND ? uncurryThisWithBind : function (fn) {
 /***/ 9519:
 /***/ ((module, __unused_webpack_exports, __webpack_require__) => {
 
+"use strict";
 
 var globalThis = __webpack_require__(4576);
 var userAgent = __webpack_require__(2839);
@@ -2814,6 +4085,7 @@ module.exports = version;
 /***/ 9565:
 /***/ ((module, __unused_webpack_exports, __webpack_require__) => {
 
+"use strict";
 
 var NATIVE_BIND = __webpack_require__(616);
 
@@ -2829,6 +4101,7 @@ module.exports = NATIVE_BIND ? call.bind(call) : function () {
 /***/ 9590:
 /***/ ((module, __unused_webpack_exports, __webpack_require__) => {
 
+"use strict";
 
 var toIntegerOrInfinity = __webpack_require__(1291);
 
@@ -2846,6 +4119,7 @@ module.exports = function (it) {
 /***/ 9617:
 /***/ ((module, __unused_webpack_exports, __webpack_require__) => {
 
+"use strict";
 
 var toIndexedObject = __webpack_require__(5397);
 var toAbsoluteIndex = __webpack_require__(5610);
@@ -2888,7 +4162,7 @@ module.exports = {
 /************************************************************************/
 /******/ 	// The module cache
 /******/ 	var __webpack_module_cache__ = {};
-/******/ 	
+/******/
 /******/ 	// The require function
 /******/ 	function __webpack_require__(moduleId) {
 /******/ 		// Check if module is in cache
@@ -2902,25 +4176,50 @@ module.exports = {
 /******/ 			// no module.loaded needed
 /******/ 			exports: {}
 /******/ 		};
-/******/ 	
+/******/
 /******/ 		// Execute the module function
 /******/ 		__webpack_modules__[moduleId].call(module.exports, module, module.exports, __webpack_require__);
-/******/ 	
+/******/
 /******/ 		// Return the exports of the module
 /******/ 		return module.exports;
 /******/ 	}
-/******/ 	
+/******/
+/************************************************************************/
+/******/ 	/* webpack/runtime/compat get default export */
+/******/ 	(() => {
+/******/ 		// getDefaultExport function for compatibility with non-harmony modules
+/******/ 		__webpack_require__.n = (module) => {
+/******/ 			var getter = module && module.__esModule ?
+/******/ 				() => (module['default']) :
+/******/ 				() => (module);
+/******/ 			__webpack_require__.d(getter, { a: getter });
+/******/ 			return getter;
+/******/ 		};
+/******/ 	})();
+/******/
+/******/ 	/* webpack/runtime/define property getters */
+/******/ 	(() => {
+/******/ 		// define getter functions for harmony exports
+/******/ 		__webpack_require__.d = (exports, definition) => {
+/******/ 			for(var key in definition) {
+/******/ 				if(__webpack_require__.o(definition, key) && !__webpack_require__.o(exports, key)) {
+/******/ 					Object.defineProperty(exports, key, { enumerable: true, get: definition[key] });
+/******/ 				}
+/******/ 			}
+/******/ 		};
+/******/ 	})();
+/******/
+/******/ 	/* webpack/runtime/hasOwnProperty shorthand */
+/******/ 	(() => {
+/******/ 		__webpack_require__.o = (obj, prop) => (Object.prototype.hasOwnProperty.call(obj, prop))
+/******/ 	})();
+/******/
 /************************************************************************/
 var __webpack_exports__ = {};
+// This entry needs to be wrapped in an IIFE because it needs to be in strict mode.
+(() => {
+"use strict";
 
-// EXTERNAL MODULE: ./node_modules/core-js/modules/es.array.includes.js
-var es_array_includes = __webpack_require__(4423);
-// EXTERNAL MODULE: ./node_modules/core-js/modules/es.regexp.exec.js
-var es_regexp_exec = __webpack_require__(7495);
-// EXTERNAL MODULE: ./node_modules/core-js/modules/es.string.replace.js
-var es_string_replace = __webpack_require__(5440);
-// EXTERNAL MODULE: ./node_modules/core-js/modules/es.typed-array.set.js
-var es_typed_array_set = __webpack_require__(8845);
 ;// ./src/ui/base.ts
 // 各用户脚本独立构建。选择器只覆盖显式标记的控件，不改写宿主页面的通用样式。
 const base_motion = {
@@ -2946,7 +4245,7 @@ function base_sheet(id, css) {
 }
 ;// ./src/ui/controls.ts
 
-function controls(root, accent = '#326de3') {
+function controls_controls(root, accent = '#326de3') {
   root.dataset.tmUi = '';
   root.style.setProperty('--tm-accent', accent);
   base_sheet('tm-control-style-v1', `
@@ -3089,7 +4388,7 @@ function panelMotion(panel, trigger, exiting = false, done) {
     scale: style.scale,
     opacity: style.opacity
   };
-  const effect = animate(panel, exiting ? [current, small] : [small, large], exiting ? motion.exit : motion.enter);
+  const effect = animate(panel, exiting ? [current, small] : [small, large], exiting ? base_motion.exit : base_motion.enter);
   if (!effect) done === null || done === void 0 || done();else if (done) effect.onfinish = done;
 }
 ;// ./node_modules/esm-env/true.js
@@ -3600,33 +4899,11 @@ X("number-flow", dist_b);
 
 
 ;// ./src/ui/counter.ts
-/*! MIT License
-
-Number Flow, Copyright (c) 2024 Maxwell Barvian
-esm-env, Copyright 2022 Benjamin McCann
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-*/
+// Number Flow 和 esm-env 的 MIT 许可由 scripts/licenses.js 随生产文件生成。
 
 
 
-// 保留单位和标签，只更新数值。每个脚本的构建产物都带有上述许可。
+// 保留单位和标签，只更新数值。
 function counter(unit = '', digits = 1) {
   const el = document.createElement('number-flow');
   el.transformTiming = {
@@ -3657,6 +4934,865 @@ function counter(unit = '', digits = 1) {
     set
   };
 }
+;// ./src/ui/dialogs.ts
+
+
+
+
+/** 由调用者决定何时开始、结束动画。图库和表单共用模态层的键盘与焦点管理。 */
+function presentDialog(dialog, dismiss, transparent = false) {
+  var _focusable$;
+  if (typeof dialog.showModal === 'function') {
+    document.body.append(dialog);
+    dialog.showModal();
+    return () => {
+      if (dialog.open) dialog.close();
+      dialog.remove();
+    };
+  }
+  const previous = document.activeElement;
+  const backdrop = document.createElement('div');
+  backdrop.setAttribute('data-tm-backdrop', '');
+  backdrop.style.cssText = 'position:fixed;top:0;bottom:0;left:0;right:0;z-index:2147483646;display:flex;overflow:auto';
+  if (!transparent) backdrop.style.background = '#11132570';
+  dialog.setAttribute('role', 'dialog');
+  dialog.setAttribute('aria-modal', 'true');
+  dialog.open = true;
+  dialog.setAttribute('open', '');
+  dialog.style.display = 'block';
+  backdrop.append(dialog);
+  document.body.append(backdrop);
+  backdrop.onclick = event => {
+    if (event.target === backdrop) dismiss();
+  };
+  const focusable = () => Array.from(dialog.querySelectorAll('button:enabled,input:enabled,select:enabled,textarea:enabled,a[href],[tabindex="0"]')).filter(el => el.getClientRects().length);
+  function onKey(event) {
+    var _items$next;
+    if (event.key !== 'Escape' && event.key !== 'Tab') return;
+    const layers = document.querySelectorAll('[data-tm-backdrop]');
+    if (layers[layers.length - 1] !== backdrop) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    if (event.key === 'Escape') return dismiss();
+    const items = focusable();
+    const current = items.indexOf(document.activeElement);
+    const step = event.shiftKey ? -1 : 1;
+    const next = current < 0 ? event.shiftKey ? items.length - 1 : 0 : (current + step + items.length) % items.length;
+    (_items$next = items[next]) === null || _items$next === void 0 || _items$next.focus({
+      preventScroll: true
+    });
+  }
+  document.addEventListener('keydown', onKey, true);
+  (_focusable$ = focusable()[0]) === null || _focusable$ === void 0 || _focusable$.focus({
+    preventScroll: true
+  });
+  return () => {
+    document.removeEventListener('keydown', onKey, true);
+    dialog.open = false;
+    dialog.removeAttribute('open');
+    dialog.remove();
+    backdrop.remove();
+    if (previous instanceof HTMLElement && previous.isConnected) previous.focus({
+      preventScroll: true
+    });
+  };
+}
+function modal(dialog, trigger, onClosed) {
+  let closing = false;
+  const release = presentDialog(dialog, close);
+  panelMotion(dialog, trigger);
+  function close() {
+    if (closing) return;
+    closing = true;
+    dialog.inert = true;
+    panelMotion(dialog, trigger, true, () => {
+      release();
+      onClosed === null || onClosed === void 0 || onClosed();
+    });
+  }
+  dialog.oncancel = event => {
+    event.preventDefault();
+    close();
+  };
+  dialog.addEventListener('click', event => {
+    if (event.target !== dialog) return;
+    const r = dialog.getBoundingClientRect();
+    if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) close();
+  });
+  return close;
+}
+function confirmAction(title, message, action, trigger, accent, onConfirm) {
+  const dialog = document.createElement('dialog');
+  dialog.className = 'tm-confirm-action';
+  dialog.setAttribute('aria-label', title);
+  controls(dialog, accent);
+  sheet('tm-confirm-style', `
+    dialog.tm-confirm-action { box-sizing:border-box; padding:24px; width:min(380px,92vw); margin:auto;
+      color:var(--tm-fg);background:var(--tm-bg);border:1px solid var(--tm-line);border-radius:20px;
+      box-shadow:var(--tm-shadow);font: 15px/1.6 var(--tm-font); }
+    dialog.tm-confirm-action::backdrop { background:#11132570; }
+    dialog.tm-confirm-action strong { font-size:19px; }
+    dialog.tm-confirm-action p { color:var(--tm-muted);margin:12px 0 20px; }
+    dialog.tm-confirm-action footer { display:flex;gap:10px; }
+    dialog.tm-confirm-action button { border:0;border-radius:12px;height:42px;flex:1;background:var(--tm-soft);color:inherit; }
+    dialog.tm-confirm-action button:last-child { background:var(--tm-accent);color:white; }
+  `);
+  dialog.innerHTML = '<strong></strong><p></p><footer><button type="button">取消</button><button type="button"></button></footer>';
+  dialog.querySelector('strong').textContent = title;
+  dialog.querySelector('p').textContent = message;
+  const [cancel, confirm] = dialog.querySelectorAll('button');
+  confirm.textContent = action;
+  const close = modal(dialog, trigger);
+  cancel.onclick = close;
+  confirm.onclick = () => {
+    onConfirm();
+    close();
+  };
+}
+;// ./src/runtime/export.ts
+/** 浏览器没有通知下载完成的统一接口。这里只保证已请求下载。 */
+function saveBlob(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = filename;
+  link.hidden = true;
+  try {
+    document.body.append(link);
+    link.click();
+  } finally {
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 30000);
+  }
+}
+function saveText(text, filename, type = 'text/plain') {
+  saveBlob(new Blob([text], {
+    type: type + ';charset=utf-8'
+  }), filename);
+}
+async function copyText(text) {
+  var _navigator$clipboard;
+  if (!((_navigator$clipboard = navigator.clipboard) !== null && _navigator$clipboard !== void 0 && _navigator$clipboard.writeText)) throw new Error('当前页面不支持复制，请改用下载');
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch {
+    throw new Error('无法写入剪贴板，请允许复制或改用下载');
+  }
+}
+function errorText(error) {
+  return error instanceof Error ? error.message : '操作失败，请重试';
+}
+;// ./src/runtime/dom.ts
+function ready(start) {
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, {
+    once: true
+  });else start();
+}
+
+/** 在同一帧合并宿主页面的多次重绘。由站点自己保证挂载幂等、指定观察范围。 */
+function observeLayout(root, refresh, options = {
+  childList: true,
+  subtree: true
+}) {
+  let frame = 0;
+  const observer = new MutationObserver(() => {
+    if (frame) return;
+    frame = requestAnimationFrame(() => {
+      frame = 0;
+      refresh();
+    });
+  });
+  observer.observe(root, options);
+  refresh();
+  return () => {
+    observer.disconnect();
+    if (frame) cancelAnimationFrame(frame);
+  };
+}
+
+/** 包含新增节点自身。一次只在新增的子树中查找。 */
+function visitMatches(node, selector, visit) {
+  if (!(node instanceof Element)) return;
+  if (node.matches(selector)) visit(node);
+  for (const element of node.querySelectorAll(selector)) visit(element);
+}
+;// ./src/runtime/request.ts
+function abortError() {
+  return new DOMException('操作已取消', 'AbortError');
+}
+
+/** 计时覆盖响应头和正文读取。即使自定义传输忽略 signal，也会及时结束等待。 */
+async function withTimeout(timeout, parent, run) {
+  if (parent !== null && parent !== void 0 && parent.aborted) throw abortError();
+  const controller = new AbortController();
+  let rejectWait;
+  const stopped = new Promise((_, reject) => {
+    rejectWait = reject;
+  });
+  function stop(error) {
+    rejectWait(error);
+    controller.abort();
+  }
+  const cancel = () => stop(abortError());
+  parent === null || parent === void 0 || parent.addEventListener('abort', cancel, {
+    once: true
+  });
+  const timer = window.setTimeout(() => stop(new DOMException('请求超时', 'TimeoutError')), timeout);
+  try {
+    return await Promise.race([stopped, run(controller.signal)]);
+  } finally {
+    window.clearTimeout(timer);
+    parent === null || parent === void 0 || parent.removeEventListener('abort', cancel);
+  }
+}
+function request(url, timeout, signal, read) {
+  return withTimeout(timeout, signal, async child => {
+    const response = await fetch(url, {
+      signal: child
+    });
+    if (!response.ok) throw new Error('HTTP ' + response.status);
+    return read(response);
+  });
+}
+/** 有限并发，保持传入顺序。取消后不再分配任务，调用方可按原顺序列出未完成项。 */
+async function runBatch(items, limit, signal, task, progress) {
+  let cursor = 0,
+    done = 0,
+    failed = 0;
+  const results = items.map(item => ({
+    item,
+    error: '未开始'
+  }));
+  async function worker() {
+    while (!signal.aborted && cursor < items.length) {
+      const index = cursor++;
+      const item = items[index];
+      try {
+        results[index] = {
+          item,
+          value: await task(item, index)
+        };
+      } catch (error) {
+        failed++;
+        results[index] = {
+          item,
+          error: error instanceof Error ? error.message : '下载失败'
+        };
+      }
+      progress(++done, failed);
+    }
+  }
+  await Promise.all(Array.from({
+    length: Math.min(Math.max(1, limit), items.length)
+  }, worker));
+  return results;
+}
+// EXTERNAL MODULE: ./node_modules/core-js/modules/es.array.includes.js
+var es_array_includes = __webpack_require__(4423);
+// EXTERNAL MODULE: ./node_modules/core-js/modules/es.regexp.exec.js
+var es_regexp_exec = __webpack_require__(7495);
+// EXTERNAL MODULE: ./node_modules/core-js/modules/es.string.replace.js
+var es_string_replace = __webpack_require__(5440);
+// EXTERNAL MODULE: ./node_modules/json5/lib/parse.js
+var parse = __webpack_require__(4921);
+var parse_default = /*#__PURE__*/__webpack_require__.n(parse);
+;// ./src/scripts/qq-bot-docs-downloader/discovery.ts
+
+
+
+
+
+const ROOT_FOLDER = 'QQ机器人开发文档';
+function sanitizeName(name) {
+  const value = String(name || '').replace(/[\\/:*?"<>|\u0000-\u001f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 100).replace(/^[. ]+|[. ]+$/g, '');
+  if (!value) return '未命名';
+  return /^(?:con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/i.test(value) ? '_' + value : value;
+}
+function extractBalanced(text, openIndex, openChar, closeChar) {
+  if (openIndex < 0) return null;
+  let depth = 0;
+  let inString = false;
+  let quote = '';
+  let escaped = false;
+  for (let i = openIndex; i < text.length; i += 1) {
+    const char = text[i];
+    if (inString) {
+      if (escaped) {
+        escaped = false;
+      } else if (char === '\\') {
+        escaped = true;
+      } else if (char === quote) {
+        inString = false;
+      }
+      continue;
+    }
+    if (char === '"' || char === "'" || char === '`') {
+      inString = true;
+      quote = char;
+      continue;
+    }
+    if (char === openChar) {
+      depth += 1;
+    } else if (char === closeChar) {
+      depth -= 1;
+      if (depth === 0) return text.slice(openIndex, i + 1);
+    }
+  }
+  return null;
+}
+function literal(text, marker, start, end, accept) {
+  // 同名字段也可能属于路由或主题配置，只接受指向开发文档的静态数据。
+  while (marker.exec(text)) {
+    const data = extractBalanced(text, marker.lastIndex - 1, start, end);
+    if (!data || !data.includes('develop/api-v2/')) continue;
+    // 只转换字符串外的压缩布尔值。拒绝函数、引用和执行表达式。
+    const normalized = data.replace(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|![01]\b/g, word => word === '!0' ? 'true' : word === '!1' ? 'false' : word);
+    try {
+      const value = parse_default()(normalized);
+      if (accept(value)) return value;
+    } catch {/* 继续尝试下一个静态字段，全部失败时回退侧栏。 */}
+  }
+  throw new Error('未找到静态文档索引');
+}
+function isPlainObject(value) {
+  return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+}
+function walkSidebar(items, base, output, groups) {
+  const currentGroups = groups || [];
+  for (const item of items || []) {
+    if (typeof item === 'string') {
+      output.leaves.push({
+        rel: item,
+        base,
+        folders: currentGroups.slice()
+      });
+      continue;
+    }
+    if (Array.isArray(item)) {
+      if (item.length >= 2 && typeof item[0] === 'string') {
+        output.leaves.push({
+          rel: item[0],
+          titleOverride: typeof item[1] === 'string' ? item[1] : undefined,
+          base,
+          folders: currentGroups.slice()
+        });
+      } else if (Array.isArray(item[0])) {
+        walkSidebar(item, base, output, currentGroups);
+      } else {
+        output.unknown.push({
+          type: 'array',
+          item,
+          groups: currentGroups.slice()
+        });
+      }
+      continue;
+    }
+    if (isPlainObject(item)) {
+      const group = item;
+      if (Array.isArray(group.children)) {
+        const nextGroups = currentGroups.concat(String(group.title || group.path || ''));
+        walkSidebar(group.children, base, output, nextGroups);
+      } else if (typeof group.path === 'string') {
+        output.leaves.push({
+          rel: group.path,
+          titleOverride: group.title,
+          base,
+          folders: currentGroups.slice()
+        });
+      } else if (typeof group.title === 'string') {
+        output.unknown.push({
+          type: 'group-without-children',
+          item,
+          groups: currentGroups.slice()
+        });
+      } else {
+        output.unknown.push({
+          type: 'object',
+          item,
+          groups: currentGroups.slice()
+        });
+      }
+      continue;
+    }
+    output.unknown.push({
+      type: 'other',
+      item,
+      groups: currentGroups.slice()
+    });
+  }
+  return output;
+}
+function normalizeRel(rel, base) {
+  const value = String(rel);
+  if (value.startsWith('develop/api-v2/')) return value;
+  if (value.startsWith('/develop/api-v2/')) return value.slice(1);
+  if (value.startsWith('/wiki/')) return value.slice(6);
+  return base + value;
+}
+async function expandSidebar(signal) {
+  for (let i = 0; i < 80; i++) {
+    if (signal.aborted) throw abortError();
+    const arrow = document.querySelector('.sidebar-group.collapsable > .sidebar-heading:not(.open) .arrow');
+    if (!arrow) return;
+    arrow.click();
+    await new Promise(resolve => setTimeout(resolve, 30));
+  }
+}
+function collectSidebarLeaves(container, groups, output) {
+  for (const li of Array.from(container.children)) {
+    if (li.tagName !== 'LI') continue;
+    const section = Array.from(li.children).find(el => el.tagName === 'SECTION' && el.classList.contains('sidebar-group'));
+    const link = Array.from(li.children).find(el => el.tagName === 'A' && el.classList.contains('sidebar-link'));
+    if (section) {
+      const heading = Array.from(section.children).find(el => el.tagName === 'P' && el.classList.contains('sidebar-heading'));
+      const childList = Array.from(section.children).find(el => el.tagName === 'UL' && el.classList.contains('sidebar-group-items'));
+      const title = heading ? heading.textContent.trim().replace(/\s+/g, ' ') : '';
+      if (childList) {
+        collectSidebarLeaves(childList, title ? groups.concat(title) : groups, output);
+      }
+    } else if (link) {
+      const href = link.getAttribute('href');
+      if (!href) continue;
+      output.push({
+        href,
+        title: link.textContent.trim().replace(/\s+/g, ' '),
+        groups: groups.slice()
+      });
+    }
+  }
+}
+function plan(leaves) {
+  const paths = new Set();
+  const urls = new Set();
+  const records = [];
+  for (const leaf of leaves) {
+    var _url$pathname$split$p;
+    let url;
+    try {
+      url = new URL(leaf.href, location.href);
+    } catch {
+      continue;
+    }
+    if (url.origin !== location.origin || !url.pathname.startsWith('/wiki/develop/api-v2/') || urls.has(url.pathname)) continue;
+    urls.add(url.pathname);
+    url.hash = '';
+    const title = leaf.title || ((_url$pathname$split$p = url.pathname.split('/').pop()) === null || _url$pathname$split$p === void 0 ? void 0 : _url$pathname$split$p.replace(/\.html$/, '')) || '未命名';
+    const folders = leaf.groups.filter(Boolean).map(sanitizeName);
+    const base = [ROOT_FOLDER, ...folders, sanitizeName(title)].join('/');
+    let outputPath = base + '.md';
+    let n = 2;
+    while (paths.has(outputPath.toLowerCase())) outputPath = `${base} (${n++}).md`;
+    paths.add(outputPath.toLowerCase());
+    records.push({
+      title,
+      folders,
+      outputPath,
+      url: url.href
+    });
+  }
+  return records;
+}
+function readIndex(text) {
+  const sidebar = literal(text, /\bsidebar["']?\s*:\s*\{/g, '{', '}', data => Array.isArray(data['/develop/api-v2/']) && data['/develop/api-v2/'].length > 0);
+  const isDoc = page => typeof (page === null || page === void 0 ? void 0 : page.regularPath) === 'string' && typeof page.relativePath === 'string' && page.relativePath.startsWith('develop/api-v2/');
+  const pages = literal(text, /\bpages["']?\s*:\s*\[/g, '[', ']', data => data.some(isDoc));
+  const byPath = new Map(pages.filter(isDoc).map(page => [page.relativePath, page]));
+  const items = sidebar['/develop/api-v2/'];
+  const walked = walkSidebar(items, 'develop/api-v2/', {
+    leaves: [],
+    unknown: []
+  });
+  const leaves = [];
+  for (const leaf of walked.leaves) {
+    var _rel$split$pop;
+    const rel = normalizeRel(leaf.rel, leaf.base);
+    const page = byPath.get(rel);
+    if (!(page !== null && page !== void 0 && page.regularPath)) continue;
+    const href = page.regularPath.startsWith('/wiki/') ? page.regularPath : '/wiki' + page.regularPath;
+    leaves.push({
+      href,
+      title: page.title || leaf.titleOverride || ((_rel$split$pop = rel.split('/').pop()) === null || _rel$split$pop === void 0 ? void 0 : _rel$split$pop.replace(/\.md$/, '')) || '',
+      groups: leaf.folders
+    });
+  }
+  return plan(leaves);
+}
+async function discover(signal) {
+  const app = Array.from(document.scripts).find(s => /\/assets\/js\/app(?:\.[\w-]+)?\.js(?:\?|$)/.test(s.src));
+  if (app) {
+    try {
+      const text = await request(app.src, 60000, signal, response => response.text());
+      const records = readIndex(text);
+      if (records.length) return records;
+    } catch {
+      if (signal.aborted) throw abortError();
+    }
+  }
+  await expandSidebar(signal);
+  const root = document.querySelector('.sidebar-links');
+  if (!root) throw new Error('未找到左侧文档目录，请打开 QQ 机器人开发文档页面。');
+  const leaves = [];
+  collectSidebarLeaves(root, [], leaves);
+  const records = plan(leaves);
+  if (!records.length) throw new Error('该目录没有可识别的 API v2 开发文档。');
+  return records;
+}
+;// ./src/scripts/qq-bot-docs-downloader/markdown.ts
+
+
+
+function relativePath(fromFile, toFile) {
+  const fromParts = fromFile.split('/');
+  const toParts = toFile.split('/');
+  const fromDir = fromParts.slice(0, -1);
+  let commonLength = 0;
+  while (commonLength < fromDir.length && commonLength < toParts.length && fromDir[commonLength] === toParts[commonLength]) {
+    commonLength += 1;
+  }
+  const ups = fromDir.slice(commonLength).map(() => '..');
+  return ups.concat(toParts.slice(commonLength)).join('/');
+}
+function encodeLinkPath(path) {
+  return path.split('/').map(segment => encodeURIComponent(segment)).join('/');
+}
+function escapeMarkdownText(text) {
+  return String(text || '').replace(/([\\`*_[\]])/g, '\\$1');
+}
+function normalizeInlineText(text) {
+  return String(text || '').replace(/\s+/g, ' ');
+}
+function encodeTarget(target) {
+  return target.replace(/\(/g, '%28').replace(/\)/g, '%29');
+}
+function imageMarkdown(img) {
+  const src = img.getAttribute('src');
+  const alt = escapeMarkdownText(img.getAttribute('alt') || '');
+  return src ? `![${alt}](${encodeTarget(src)})` : '';
+}
+function fenceFor(code, minimum) {
+  let size = minimum;
+  for (const run of code.match(/`+/g) || []) size = Math.max(size, run.length + 1);
+  return '`'.repeat(size);
+}
+function inlineMarkdown(node, listItem = false) {
+  let result = '';
+  for (const child of node.childNodes) {
+    if (child.nodeType === Node.TEXT_NODE) {
+      result += escapeMarkdownText(normalizeInlineText(child.nodeValue || ''));
+      continue;
+    }
+    if (child.nodeType !== Node.ELEMENT_NODE) continue;
+    const element = child;
+    const tag = element.tagName;
+    if (listItem && (tag === 'UL' || tag === 'OL')) continue;
+    if (listItem && tag === 'P') result += inlineMarkdown(element).trim() + ' ';else if (tag === 'STRONG' || tag === 'B') {
+      result += `**${inlineMarkdown(element).trim()}**`;
+    } else if (tag === 'EM' || tag === 'I') {
+      result += `*${inlineMarkdown(element).trim()}*`;
+    } else if (tag === 'CODE') {
+      if (element.closest('pre')) continue;
+      const code = element.textContent || '';
+      const fence = fenceFor(code, 1);
+      const space = code.startsWith('`') || code.endsWith('`') ? ' ' : '';
+      result += fence + space + code + space + fence;
+    } else if (tag === 'A') {
+      if (element.classList.contains('header-anchor')) continue;
+      const text = inlineMarkdown(element).trim();
+      const href = element.getAttribute('href') || '';
+      result += href ? `[${text.replace(/\s*\(opens new window\)\s*$/, '')}](${href})` : text;
+    } else if (tag === 'IMG') {
+      result += imageMarkdown(element);
+    } else if (tag === 'BR') {
+      result += '\n';
+    } else if (tag === 'DEL' || tag === 'S') {
+      result += `~~${inlineMarkdown(element).trim()}~~`;
+    } else if (tag === 'SUP') {
+      result += `^${inlineMarkdown(element).trim()}^`;
+    } else if (tag === 'SUB') {
+      result += `~${inlineMarkdown(element).trim()}~`;
+    } else {
+      result += inlineMarkdown(element);
+    }
+  }
+  return result;
+}
+function listMarkdown(list, indentLevel) {
+  const level = indentLevel || 0;
+  const ordered = list.tagName === 'OL';
+  const lines = [];
+  let itemNumber = 1;
+  for (const li of Array.from(list.children)) {
+    if (li.tagName !== 'LI') continue;
+
+    // 处理列表项本身，保留直接嵌套的链接、行内代码、图片和强调。
+    const nestedLists = li.querySelectorAll(':scope > ul, :scope > ol');
+    const content = inlineMarkdown(li, true).trim();
+    const indent = '  '.repeat(level);
+    const marker = ordered ? `${itemNumber}.` : '-';
+    lines.push(`${indent}${marker} ${content}`);
+    for (const nestedList of nestedLists) {
+      lines.push(listMarkdown(nestedList, level + 1));
+    }
+    if (ordered) itemNumber += 1;
+  }
+  return lines.join('\n');
+}
+function tableMarkdown(table) {
+  const rows = Array.from(table.querySelectorAll('tr'));
+  if (!rows.length) return '';
+  const normalizedRows = rows.map(row => Array.from(row.children).filter(cell => cell.tagName === 'TH' || cell.tagName === 'TD').map(cell => inlineMarkdown(cell).trim().replace(/\|/g, '\\|')));
+  const columnCount = Math.max(...normalizedRows.map(row => row.length));
+  if (!columnCount) return '';
+  const fillRow = row => {
+    while (row.length < columnCount) row.push('');
+    return row.slice(0, columnCount);
+  };
+  const header = fillRow(normalizedRows[0]);
+  const bodyRows = normalizedRows.slice(1).map(fillRow);
+  const lines = [];
+  lines.push(`| ${header.join(' | ')} |`);
+  lines.push(`| ${header.map(() => '---').join(' | ')} |`);
+  for (const row of bodyRows) {
+    lines.push(`| ${row.join(' | ')} |`);
+  }
+  return lines.join('\n');
+}
+function codeBlockMarkdown(pre) {
+  const code = pre.querySelector('code');
+  const text = (code ? code.textContent : pre.textContent || '').replace(/\n$/, '');
+  let language = '';
+  if (code) {
+    const match = String(code.className || '').match(/language-([\w-]+)/);
+    language = match ? match[1] : '';
+  }
+  const fence = fenceFor(text, 3);
+  return fence + language + '\n' + text + '\n' + fence;
+}
+function customBlockMarkdown(div) {
+  const clone = div.cloneNode(true);
+  const titleElement = clone.querySelector('.custom-block-title');
+  const title = titleElement ? titleElement.textContent.trim() : '';
+  if (titleElement) titleElement.remove();
+  const body = blockMarkdown(clone).trim();
+  if (!title && !body) return '';
+  const lines = [];
+  if (title) lines.push(`> **${title}**`);
+  body.split('\n').forEach(line => lines.push(`> ${line}`));
+  return lines.join('\n');
+}
+function blockMarkdown(element) {
+  const lines = [];
+  for (const child of element.childNodes) {
+    if (child.nodeType === Node.TEXT_NODE) {
+      const text = (child.nodeValue || '').trim();
+      if (text) lines.push(text);
+      continue;
+    }
+    if (child.nodeType !== Node.ELEMENT_NODE) continue;
+    const childElement = child;
+    const tag = childElement.tagName;
+    if (/^H[1-6]$/.test(tag)) {
+      const text = inlineMarkdown(childElement).trim();
+      if (text) lines.push(`${'#'.repeat(Number(tag[1]))} ${text}`);
+    } else if (tag === 'P') {
+      const text = inlineMarkdown(childElement).trim();
+      if (text) lines.push(text);
+    } else if (tag === 'BLOCKQUOTE') {
+      const text = blockMarkdown(childElement).trim();
+      if (text) lines.push(text.split('\n').map(line => `> ${line}`).join('\n'));
+    } else if (tag === 'UL' || tag === 'OL') {
+      lines.push(listMarkdown(childElement, 0));
+    } else if (tag === 'TABLE') {
+      lines.push(tableMarkdown(childElement));
+    } else if (tag === 'PRE') {
+      lines.push(codeBlockMarkdown(childElement));
+    } else if (tag === 'A') {
+      const href = childElement.getAttribute('href');
+      const text = inlineMarkdown(childElement).trim();
+      lines.push(href ? '[' + text + '](' + href + ')' : text);
+    } else if (tag === 'IMG') {
+      const imageText = imageMarkdown(childElement);
+      if (imageText) lines.push(imageText);
+    } else if (tag === 'FIGURE') {
+      const image = childElement.querySelector('img');
+      if (image) {
+        const imageText = imageMarkdown(image);
+        const caption = childElement.querySelector('figcaption');
+        if (caption) {
+          lines.push(`${imageText}\n*${inlineMarkdown(caption).trim()}*`);
+        } else {
+          lines.push(imageText);
+        }
+      } else {
+        const text = blockMarkdown(childElement).trim();
+        if (text) lines.push(text);
+      }
+    } else if (tag === 'DIV' && /custom-block/.test(childElement.className || '')) {
+      lines.push(customBlockMarkdown(childElement));
+    } else if (tag === 'HR') {
+      lines.push('---');
+    } else {
+      const text = blockMarkdown(childElement).trim();
+      if (text) lines.push(text);
+    }
+  }
+  return lines.filter(Boolean).join('\n\n');
+}
+function resolve(raw, pageUrl) {
+  if (!raw) return;
+  try {
+    const url = new URL(raw, pageUrl);
+    if (['http:', 'https:', 'mailto:', 'tel:'].includes(url.protocol)) return url;
+  } catch {/* 单个坏链接不影响其余正文。 */}
+}
+function linkTarget(link, current, successful) {
+  const address = new URL(current.url);
+  const local = link.origin === address.origin && !link.search && successful.get(link.pathname);
+  if (!local) return link.href;
+  if (local === current.outputPath && link.hash) return link.hash;
+  return encodeLinkPath(relativePath(current.outputPath, local)) + link.hash;
+}
+function preparePage(html, pageUrl) {
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  const body = doc.querySelector('.theme-default-content') || doc.querySelector('main');
+  if (!body) throw new Error('页面没有正文');
+  body.querySelectorAll('script,style,noscript,.header-anchor,.sr-only').forEach(node => node.remove());
+  for (const img of body.querySelectorAll('img')) {
+    const raw = img.dataset.src || img.dataset.original || img.dataset.lazySrc || img.dataset.url || img.getAttribute('src');
+    const url = resolve(raw, pageUrl);
+    if (url && ['https:', 'http:'].includes(url.protocol)) img.setAttribute('src', url.href);else img.removeAttribute('src');
+  }
+
+  // 先转换正文。只标记真实链接，避免误改代码块中演示用的 Markdown。
+  let marker = '\uE000tm';
+  while (html.includes(marker) || body.textContent.includes(marker)) marker += 'x';
+  const links = [];
+  for (const anchor of body.querySelectorAll('a[href]')) {
+    const url = resolve(anchor.getAttribute('href'), pageUrl);
+    if (url) anchor.setAttribute('href', marker + links.push(url) + '\uE001');else anchor.removeAttribute('href');
+  }
+  let text = blockMarkdown(body).trim();
+  if (!text) throw new Error('页面正文为空');
+  const heading = body.querySelector('h1');
+  if (heading && !/^#\s/.test(text)) text = '# ' + heading.textContent.trim() + '\n\n' + text;
+  return {
+    text: text + '\n',
+    links,
+    marker
+  };
+}
+function renderPage(page, record, successful) {
+  return page.text.replace(/\uE000tmx*(\d+)\uE001/g, (original, index) => {
+    if (!original.startsWith(page.marker)) return original;
+    const url = page.links[Number(index) - 1];
+    return url ? encodeTarget(linkTarget(url, record, successful)) : original;
+  });
+}
+// EXTERNAL MODULE: ./node_modules/core-js/modules/es.typed-array.set.js
+var es_typed_array_set = __webpack_require__(8845);
+;// ./src/scripts/qq-bot-docs-downloader/zip.ts
+
+
+function makeCrcTable() {
+  const table = new Uint32Array(256);
+  for (let n = 0; n < 256; n += 1) {
+    let c = n;
+    for (let k = 0; k < 8; k += 1) {
+      c = c & 1 ? 0xEDB88320 ^ c >>> 1 : c >>> 1;
+    }
+    table[n] = c >>> 0;
+  }
+  return table;
+}
+const CRC_TABLE = makeCrcTable();
+function crc32(bytes) {
+  let crc = 0xFFFFFFFF;
+  for (const byte of bytes) {
+    crc = crc >>> 8 ^ CRC_TABLE[(crc ^ byte) & 0xFF];
+  }
+  return (crc ^ 0xFFFFFFFF) >>> 0;
+}
+function writeUint16(array, offset, value) {
+  array[offset] = value & 0xFF;
+  array[offset + 1] = value >>> 8 & 0xFF;
+}
+function writeUint32(array, offset, value) {
+  array[offset] = value & 0xFF;
+  array[offset + 1] = value >>> 8 & 0xFF;
+  array[offset + 2] = value >>> 16 & 0xFF;
+  array[offset + 3] = value >>> 24 & 0xFF;
+}
+async function createZip(files, signal) {
+  const encoder = new TextEncoder();
+  const chunks = [];
+  const centralRecords = [];
+  let localOffset = 0;
+  for (const file of files) {
+    if (centralRecords.length % 20 === 0) await new Promise(resolve => setTimeout(resolve, 0));
+    if (signal.aborted) throw abortError();
+    const nameBytes = encoder.encode(file.path);
+    const dataBytes = encoder.encode(file.content);
+    if (nameBytes.length > 65535 || files.length > 65535 || localOffset + nameBytes.length + dataBytes.length + 30 > 0xffffffff) throw new Error('超出 ZIP 容量限制，请按章节导出');
+    const crc = crc32(dataBytes);
+    const local = new Uint8Array(30);
+    writeUint32(local, 0, 0x04034B50);
+    writeUint16(local, 4, 20);
+    writeUint16(local, 6, 0x0800);
+    writeUint16(local, 8, 0);
+    writeUint16(local, 10, 0);
+    writeUint16(local, 12, 0);
+    writeUint32(local, 14, crc);
+    writeUint32(local, 18, dataBytes.length);
+    writeUint32(local, 22, dataBytes.length);
+    writeUint16(local, 26, nameBytes.length);
+    writeUint16(local, 28, 0);
+    chunks.push(local, nameBytes, dataBytes);
+    centralRecords.push({
+      nameBytes,
+      crc,
+      size: dataBytes.length,
+      localOffset
+    });
+    localOffset += local.length + nameBytes.length + dataBytes.length;
+  }
+  const centralStart = localOffset;
+  let centralSize = 0;
+  for (const record of centralRecords) {
+    const central = new Uint8Array(46);
+    writeUint32(central, 0, 0x02014B50);
+    writeUint16(central, 4, 20);
+    writeUint16(central, 6, 20);
+    writeUint16(central, 8, 0x0800);
+    writeUint16(central, 10, 0);
+    writeUint16(central, 12, 0);
+    writeUint16(central, 14, 0);
+    writeUint32(central, 16, record.crc);
+    writeUint32(central, 20, record.size);
+    writeUint32(central, 24, record.size);
+    writeUint16(central, 28, record.nameBytes.length);
+    writeUint16(central, 30, 0);
+    writeUint16(central, 32, 0);
+    writeUint16(central, 34, 0);
+    writeUint16(central, 36, 0);
+    writeUint32(central, 38, 0);
+    writeUint32(central, 42, record.localOffset);
+    chunks.push(central, record.nameBytes);
+    centralSize += central.length + record.nameBytes.length;
+  }
+  const end = new Uint8Array(22);
+  writeUint32(end, 0, 0x06054B50);
+  writeUint16(end, 4, 0);
+  writeUint16(end, 6, 0);
+  writeUint16(end, 8, centralRecords.length);
+  writeUint16(end, 10, centralRecords.length);
+  writeUint32(end, 12, centralSize);
+  writeUint32(end, 16, centralStart);
+  writeUint16(end, 20, 0);
+  chunks.push(end);
+  return new Blob(chunks, {
+    type: 'application/zip'
+  });
+}
 ;// ./src/scripts/qq-bot-docs-downloader/index.ts
 
 
@@ -3666,814 +5802,327 @@ function counter(unit = '', digits = 1) {
 
 
 
-// QQ 机器人开发文档一键下载
-// 读取当前开发文档的侧边栏目录，逐页抓取正文并转换为 Markdown，最后打包为 zip。
 
-(function () {
-  'use strict';
 
-  const ROOT_FOLDER = 'QQ机器人开发文档';
-  const CONCURRENCY = 4;
-  const FETCH_TIMEOUT_MS = 30000;
-  let running = false;
-  let button = null;
-  let statusBox = null;
-  const completedCount = counter();
-  const progress = document.createElement('progress');
-  progress.setAttribute('aria-label', '文档下载进度');
-  const summary = document.createElement('span');
-  GM_addStyle(`
-    #qq-bot-doc-downloader {
-      position: fixed;
-      top: 66px;
-      right: 14px;
-      z-index: 2147483647;
-      display: flex;
-      flex-direction: column;
-      align-items: flex-end;
-      gap: 6px;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
-    }
-
-    #qq-bot-doc-downloader .qq-bot-doc-btn {
-      display:flex;gap:8px;justify-content:center;align-items:center;width:128px;height:42px;
-      color:white;background:#1268d8;border:0;border-radius:24px;box-shadow:0 4px 14px #075cd033;font:600 14px var(--tm-font);
-    }
-    #qq-bot-doc-downloader .qq-bot-doc-btn:hover { background:#075cd0; }
-    #qq-bot-doc-downloader .qq-bot-doc-btn:disabled { cursor:wait; }
-    #qq-bot-doc-downloader .qq-bot-doc-status {
-      display:none;box-sizing:border-box;width:min(310px,calc(100vw - 28px));padding:15px 17px;
-      border:1px solid var(--tm-line);border-radius:16px;background:var(--tm-bg);color:var(--tm-fg);
-      box-shadow:var(--tm-shadow);font:14px/1.55 var(--tm-font);overflow-wrap:anywhere;
-    }
-    #qq-bot-doc-downloader progress { appearance:none; display:block; border:0; border-radius:8px; background:var(--tm-soft); margin-top:10px;width:100%;height:7px;accent-color:#1268d8; }
-    #qq-bot-doc-downloader progress::-webkit-progress-bar { background:var(--tm-soft);border-radius:8px; }
-    #qq-bot-doc-downloader progress::-webkit-progress-value { background:#1677ff;border-radius:8px;transition:width .2s; }
-    #qq-bot-doc-downloader progress::-moz-progress-bar { background:#1677ff;border-radius:8px; }
-    @media (prefers-reduced-motion:reduce) {
-      #qq-bot-doc-downloader progress::-webkit-progress-value { transition:none; }
-    }
-    #qq-bot-doc-downloader .is-error { border-color:#ea6565; }
-    #qq-bot-doc-downloader .is-error::before { content:'!';color:#df4444;font-weight:700;margin-right:8px; }
-  `);
-  function ensureUi() {
-    if (button && document.body.contains(button)) return;
-    const container = document.createElement('div');
-    container.id = 'qq-bot-doc-downloader';
-    controls(container, '#1268d8');
-    button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'qq-bot-doc-btn';
-    button.innerHTML = '<svg width="17" height="17" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linecap="round" aria-hidden="true"><path d="M10 2v11m-4-4 4 4 4-4M3 14v3h14v-3"/></svg><span>下载文档</span>';
-    button.title = '下载当前 QQ 机器人开发文档目录为 Markdown 压缩包';
-    button.addEventListener('click', () => {
-      void handleDownload();
-    });
-    statusBox = document.createElement('div');
-    statusBox.className = 'qq-bot-doc-status';
-    statusBox.setAttribute('role', 'status');
-    container.appendChild(button);
-    container.appendChild(statusBox);
-    document.body.appendChild(container);
+const completedCount = counter();
+const progress = document.createElement('progress');
+progress.setAttribute('aria-label', '文档下载进度');
+const summary = document.createElement('span');
+GM_addStyle(`
+  #qq-bot-doc-downloader {
+    position: fixed;
+    top: 66px;
+    right: 14px;
+    z-index: 2147483647;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 6px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
   }
-  function setStatus(message, isError) {
-    if (!statusBox) return;
-    if (!message) {
-      statusBox.style.display = 'none';
-      statusBox.textContent = '';
-      statusBox.classList.remove('is-error');
-      return;
+
+  #qq-bot-doc-downloader .qq-bot-doc-btn {
+    display:flex;gap:8px;justify-content:center;align-items:center;width:128px;height:42px;
+    color:white;background:#1268d8;border:0;border-radius:24px;box-shadow:0 4px 14px #075cd033;font:600 14px var(--tm-font);
+  }
+  #qq-bot-doc-downloader .qq-bot-doc-btn:hover { background:#075cd0; }
+  #qq-bot-doc-downloader .qq-bot-doc-btn:disabled { cursor:wait; }
+  #qq-bot-doc-downloader .qq-bot-doc-status {
+    display:none;box-sizing:border-box;width:min(310px,calc(100vw - 28px));padding:15px 17px;
+    border:1px solid var(--tm-line);border-radius:16px;background:var(--tm-bg);color:var(--tm-fg);
+    box-shadow:var(--tm-shadow);font:14px/1.55 var(--tm-font);overflow-wrap:anywhere;
+  }
+  #qq-bot-doc-downloader progress { appearance:none; display:block; border:0; border-radius:8px; background:var(--tm-soft); margin-top:10px;width:100%;height:7px;accent-color:#1268d8; }
+  #qq-bot-doc-downloader progress::-webkit-progress-bar { background:var(--tm-soft);border-radius:8px; }
+  #qq-bot-doc-downloader progress::-webkit-progress-value { background:#1677ff;border-radius:8px;transition:width .2s; }
+  #qq-bot-doc-downloader progress::-moz-progress-bar { background:#1677ff;border-radius:8px; }
+  @media (prefers-reduced-motion:reduce) {
+    #qq-bot-doc-downloader progress::-webkit-progress-value { transition:none; }
+  }
+  #qq-bot-doc-downloader .is-error { border-color:#ea6565; }
+  #qq-bot-doc-downloader .is-error::before { content:'!';color:#df4444;font-weight:700;margin-right:8px; }
+  #qq-bot-doc-downloader .doc-row {display:flex;gap:6px;max-width:calc(100vw - 28px);flex-wrap:wrap;justify-content:flex-end}
+  #qq-bot-doc-downloader button:not(.qq-bot-doc-btn), #tm-qq-chapters button {
+    padding:8px 12px;border:1px solid var(--tm-line);background:var(--tm-bg);color:var(--tm-fg);font:14px var(--tm-font);border-radius:20px}
+  #qq-bot-doc-downloader button:disabled {opacity:.65}
+  #tm-qq-chapters {width:min(480px,94vw);max-height:86vh;box-sizing:border-box;overflow:auto;
+    background:var(--tm-bg);color:var(--tm-fg);padding:22px;border-radius:20px;box-shadow:var(--tm-shadow);font:14px/1.55 var(--tm-font);border:1px solid var(--tm-line)}
+  #tm-qq-chapters::backdrop {background:#11132570}
+  #tm-qq-chapters h2 {margin:0;font-size:18px}
+  #tm-qq-chapters .items {margin:14px 0;max-height:50vh;overflow:auto}
+  #tm-qq-chapters label {display:flex;gap:10px;align-items:center;min-height:40px;overflow-wrap:anywhere}
+  #tm-qq-chapters input {width:18px;height:18px;accent-color:var(--tm-accent);flex-shrink:0}
+  #tm-qq-chapters footer {display:flex;gap:6px;flex-wrap:wrap}
+  #tm-qq-chapters footer button:last-child {margin-left:auto;color:white;background:#1268d8}
+`);
+function choose(records, trigger) {
+  const groups = new Map();
+  for (const record of records) {
+    const name = record.folders.join(' / ') || record.title;
+    if (!groups.has(name)) groups.set(name, []);
+    groups.get(name).push(record);
+  }
+  return new Promise(resolve => {
+    const dialog = document.createElement('dialog');
+    dialog.id = 'tm-qq-chapters';
+    controls_controls(dialog, '#1268d8');
+    dialog.setAttribute('aria-label', '选择下载章节');
+    dialog.innerHTML = '<h2>选择下载章节</h2><div class="items"></div><footer><button>全选</button><button>取消</button><button>下载所选</button></footer>';
+    const [all, cancel, confirm] = dialog.querySelectorAll('button');
+    const boxes = new Map();
+    const selected = new Set();
+    function update() {
+      selected.clear();
+      for (const [box, items] of boxes) if (box.checked) for (const item of items) selected.add(item);
+      confirm.textContent = '下载所选 ' + selected.size + ' 篇';
+      confirm.disabled = !selected.size;
+      all.textContent = selected.size === records.length ? '全不选' : '全选';
     }
-    if (statusBox.style.display !== 'block') animate(statusBox, [{
+    for (const [name, group] of groups) {
+      const label = document.createElement('label');
+      const box = document.createElement('input');
+      box.type = 'checkbox';
+      box.onchange = update;
+      boxes.set(box, group);
+      label.append(box, name + '（' + group.length + ' 篇）');
+      dialog.querySelector('.items').append(label);
+    }
+    let result = [];
+    const close = modal(dialog, trigger, () => resolve(result));
+    cancel.onclick = close;
+    all.onclick = () => {
+      for (const box of boxes.keys()) box.checked = selected.size !== records.length;
+      update();
+    };
+    confirm.onclick = () => {
+      result = records.filter(item => selected.has(item));
+      close();
+    };
+    update();
+  });
+}
+function failureList(job) {
+  return job.records.filter(item => job.failures.has(item)).map(item => [item.title, item.url, job.failures.get(item)].join('\n')).join('\n\n');
+}
+async function saveArchive(job, signal) {
+  const routes = new Map();
+  for (const item of job.pages.keys()) routes.set(new URL(item.url).pathname, item.outputPath);
+  const files = [];
+  for (const record of job.records) {
+    const page = job.pages.get(record);
+    if (page) files.push({
+      path: record.outputPath,
+      content: renderPage(page, record, routes)
+    });
+  }
+  if (job.failures.size) files.push({
+    path: ROOT_FOLDER + '/下载失败清单.txt',
+    content: failureList(job)
+  });
+  const blob = await createZip(files, signal);
+  if (signal.aborted) throw abortError();
+  const stamp = new Date();
+  const pad = n => String(n).padStart(2, '0');
+  const date = stamp.getFullYear() + pad(stamp.getMonth() + 1) + pad(stamp.getDate());
+  const time = pad(stamp.getHours()) + pad(stamp.getMinutes()) + pad(stamp.getSeconds());
+  saveBlob(blob, `${ROOT_FOLDER}_${date}_${time}.zip`);
+}
+ready(() => {
+  const container = document.createElement('div');
+  container.id = 'qq-bot-doc-downloader';
+  controls_controls(container, '#1268d8');
+  container.innerHTML = `<div class="doc-row">
+      <button type="button" class="chapters">自选章节</button>
+      <button type="button" class="qq-bot-doc-btn"><svg width="17" height="17" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linecap="round" aria-hidden="true"><path d="M10 2v11m-4-4 4 4 4-4M3 14v3h14v-3"/></svg><span>下载文档</span></button>
+    </div><div class="qq-bot-doc-status" role="status"></div>
+    <div class="doc-row"><button type="button" class="list" hidden>失败清单</button>
+    <button type="button" class="retry" hidden>仅重试失败项</button>
+    <button type="button" class="cancel" hidden>取消下载</button></div>`;
+  const [all, button, list, retry, cancel] = container.querySelectorAll('button');
+  const box = container.querySelector('.qq-bot-doc-status');
+  let active;
+  let previous;
+  function status(message, failed = false) {
+    if (box.style.display !== 'block') animate(box, [{
       opacity: 0,
       translate: '0 -6px'
     }, {
       opacity: 1,
       translate: '0 0'
     }]);
-    statusBox.style.display = 'block';
-    statusBox.textContent = message;
-    if (running && !isError) {
+    box.style.display = message ? 'block' : 'none';
+    box.textContent = message;
+    box.classList.toggle('is-error', failed);
+    if (active && !failed) {
       progress.removeAttribute('value');
-      statusBox.append(progress);
-    }
-    statusBox.classList.toggle('is-error', Boolean(isError));
-  }
-  function delay(ms) {
-    return new Promise(resolve => setTimeout(resolve, ms));
-  }
-  function sanitizeName(name) {
-    return String(name || '').replace(/[\\/:*?"<>|]/g, ' ').replace(/\s+/g, ' ').replace(/^\.+|\.+$/g, '').trim().slice(0, 100) || '未命名';
-  }
-  function extractBalanced(text, openIndex, openChar, closeChar) {
-    if (openIndex < 0) return null;
-    let depth = 0;
-    let inString = false;
-    let quote = '';
-    let escaped = false;
-    for (let i = openIndex; i < text.length; i += 1) {
-      const char = text[i];
-      if (inString) {
-        if (escaped) {
-          escaped = false;
-        } else if (char === '\\') {
-          escaped = true;
-        } else if (char === quote) {
-          inString = false;
-        }
-        continue;
-      }
-      if (char === '"' || char === "'" || char === '`') {
-        inString = true;
-        quote = char;
-        continue;
-      }
-      if (char === openChar) {
-        depth += 1;
-      } else if (char === closeChar) {
-        depth -= 1;
-        if (depth === 0) return text.slice(openIndex, i + 1);
-      }
-    }
-    return null;
-  }
-  function extractBalancedAt(text, marker, openChar, closeChar) {
-    const markerIndex = text.indexOf(marker);
-    if (markerIndex < 0) return null;
-    const openIndex = text.indexOf(openChar, markerIndex);
-    return extractBalanced(text, openIndex, openChar, closeChar);
-  }
-  function parseJsObject(text) {
-    if (!text) throw new Error('未找到页面数据');
-    const sanitized = text.replace(/!0/g, 'true').replace(/!1/g, 'false');
-    return new Function(`return (${sanitized});`)();
-  }
-  function parseSidebarConfig(appText) {
-    const sidebarObject = extractBalancedAt(appText, 'sidebar:{"/develop/api-v2/":', '{', '}');
-    return parseJsObject(sidebarObject);
-  }
-  function parsePages(appText) {
-    const pagesArray = extractBalancedAt(appText, 'pages:[', '[', ']');
-    return parseJsObject(pagesArray);
-  }
-  function isPlainObject(value) {
-    return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
-  }
-  function walkSidebar(items, base, output, groups) {
-    const currentGroups = groups || [];
-    for (const item of items || []) {
-      if (typeof item === 'string') {
-        output.leaves.push({
-          rel: item,
-          base,
-          folders: currentGroups.slice()
-        });
-        continue;
-      }
-      if (Array.isArray(item)) {
-        if (item.length >= 2 && typeof item[0] === 'string') {
-          output.leaves.push({
-            rel: item[0],
-            titleOverride: typeof item[1] === 'string' ? item[1] : undefined,
-            base,
-            folders: currentGroups.slice()
-          });
-        } else if (Array.isArray(item[0])) {
-          walkSidebar(item, base, output, currentGroups);
-        } else {
-          output.unknown.push({
-            type: 'array',
-            item,
-            groups: currentGroups.slice()
-          });
-        }
-        continue;
-      }
-      if (isPlainObject(item)) {
-        const group = item;
-        if (Array.isArray(group.children)) {
-          const nextGroups = currentGroups.concat(String(group.title || group.path || ''));
-          walkSidebar(group.children, base, output, nextGroups);
-        } else if (typeof group.path === 'string') {
-          output.leaves.push({
-            rel: group.path,
-            titleOverride: group.title,
-            base,
-            folders: currentGroups.slice()
-          });
-        } else if (typeof group.title === 'string') {
-          output.unknown.push({
-            type: 'group-without-children',
-            item,
-            groups: currentGroups.slice()
-          });
-        } else {
-          output.unknown.push({
-            type: 'object',
-            item,
-            groups: currentGroups.slice()
-          });
-        }
-        continue;
-      }
-      output.unknown.push({
-        type: 'other',
-        item,
-        groups: currentGroups.slice()
-      });
-    }
-    return output;
-  }
-  function normalizeRel(rel, base) {
-    const value = String(rel);
-    if (value.startsWith('develop/api-v2/')) return value;
-    if (value.startsWith('/develop/api-v2/')) return value.slice(1);
-    if (value.startsWith('/wiki/')) return value.slice(6);
-    return base + value;
-  }
-  async function expandSidebar() {
-    let guard = 0;
-    while (guard < 80) {
-      const arrow = document.querySelector('.sidebar-group.collapsable > .sidebar-heading:not(.open) .arrow');
-      if (!arrow) return;
-      arrow.click();
-      await delay(30);
-      guard += 1;
+      box.append(progress);
     }
   }
-  function collectSidebarLeaves(container, groups, output) {
-    for (const li of Array.from(container.children)) {
-      if (li.tagName !== 'LI') continue;
-      const section = Array.from(li.children).find(el => el.tagName === 'SECTION' && el.classList.contains('sidebar-group'));
-      const link = Array.from(li.children).find(el => el.tagName === 'A' && el.classList.contains('sidebar-link'));
-      if (section) {
-        const heading = Array.from(section.children).find(el => el.tagName === 'P' && el.classList.contains('sidebar-heading'));
-        const childList = Array.from(section.children).find(el => el.tagName === 'UL' && el.classList.contains('sidebar-group-items'));
-        const title = heading ? heading.textContent.trim().replace(/\s+/g, ' ') : '';
-        if (childList) {
-          collectSidebarLeaves(childList, title ? groups.concat(title) : groups, output);
-        }
-      } else if (link) {
-        const href = link.getAttribute('href');
-        if (!href) continue;
-        output.push({
-          href,
-          title: link.textContent.trim().replace(/\s+/g, ' '),
-          groups: groups.slice()
-        });
-      }
-    }
-  }
-  function buildDownloadPlanFromDom() {
-    const sidebarRoot = document.querySelector('.sidebar-links');
-    if (!sidebarRoot) {
-      throw new Error('未找到左侧文档目录，请确认当前页面是 QQ 机器人开发文档页面。');
-    }
-    const leaves = [];
-    collectSidebarLeaves(sidebarRoot, [], leaves);
-    const records = [];
-    const routeMap = new Map();
-    const usedHrefs = new Set();
-    const usedPaths = new Set();
-    for (const leaf of leaves) {
-      var _baseHref$split$filte;
-      let url;
-      try {
-        url = new URL(leaf.href, location.origin);
-      } catch (error) {
-        continue;
-      }
-      url.hash = '';
-      const baseHref = url.pathname;
-      if (!baseHref.startsWith('/wiki/develop/api-v2/')) continue;
-      if (usedHrefs.has(baseHref)) continue;
-      usedHrefs.add(baseHref);
-      const title = leaf.title || ((_baseHref$split$filte = baseHref.split('/').filter(Boolean).pop()) === null || _baseHref$split$filte === void 0 ? void 0 : _baseHref$split$filte.replace(/\.html$/, '')) || '未命名';
-      const folders = leaf.groups.filter(Boolean).map(sanitizeName);
-      let outputPath = [ROOT_FOLDER, ...folders, `${sanitizeName(title)}.md`].join('/');
-      if (usedPaths.has(outputPath)) {
-        let suffix = 2;
-        while (usedPaths.has(`${outputPath.replace(/\.md$/, ` (${suffix}).md`)}`)) {
-          suffix += 1;
-        }
-        outputPath = outputPath.replace(/\.md$/, ` (${suffix}).md`);
-      }
-      usedPaths.add(outputPath);
-      records.push({
-        title,
-        folders,
-        outputPath,
-        url: url.href
-      });
-      routeMap.set(baseHref, outputPath);
-    }
-    return {
-      records,
-      routeMap
-    };
-  }
-  function buildDownloadPlanFromApp(pages, sidebarConfig) {
-    const sidebarItems = sidebarConfig['/develop/api-v2/'] || [];
-    const developPages = pages.filter(page => page.relativePath && page.relativePath.startsWith('develop/api-v2/'));
-    const pageByRel = new Map(developPages.map(page => [page.relativePath, page]));
-    const walked = walkSidebar(sidebarItems, 'develop/api-v2/', {
-      leaves: [],
-      unknown: []
-    });
-    const records = [];
-    const routeMap = new Map();
-    const usedPaths = new Set();
-    for (const leaf of walked.leaves) {
-      var _rel$split$pop;
-      const rel = normalizeRel(leaf.rel, leaf.base);
-      const page = pageByRel.get(rel);
-      if (!page) continue;
-      const title = page.title || leaf.titleOverride || ((_rel$split$pop = rel.split('/').pop()) === null || _rel$split$pop === void 0 ? void 0 : _rel$split$pop.replace(/\.md$/, '')) || '未命名';
-      const folders = leaf.folders.filter(Boolean).map(sanitizeName);
-      let outputPath = [ROOT_FOLDER, ...folders, `${sanitizeName(title)}.md`].join('/');
-      if (usedPaths.has(outputPath)) {
-        let suffix = 2;
-        while (usedPaths.has(`${outputPath.replace(/\.md$/, ` (${suffix}).md`)}`)) {
-          suffix += 1;
-        }
-        outputPath = outputPath.replace(/\.md$/, ` (${suffix}).md`);
-      }
-      usedPaths.add(outputPath);
-      const url = new URL(`/wiki${page.regularPath}`, location.origin).href;
-      records.push({
-        title,
-        folders,
-        outputPath,
-        url
-      });
-      routeMap.set(`/wiki${page.regularPath}`, outputPath);
-    }
-    return {
-      records,
-      routeMap
-    };
-  }
-  function relativePath(fromFile, toFile) {
-    const fromParts = fromFile.split('/');
-    const toParts = toFile.split('/');
-    const fromDir = fromParts.slice(0, -1);
-    let commonLength = 0;
-    while (commonLength < fromDir.length && commonLength < toParts.length && fromDir[commonLength] === toParts[commonLength]) {
-      commonLength += 1;
-    }
-    const ups = fromDir.slice(commonLength).map(() => '..');
-    return ups.concat(toParts.slice(commonLength)).join('/');
-  }
-  function encodeLinkPath(path) {
-    return path.split('/').map(segment => encodeURIComponent(segment)).join('/');
-  }
-  function convertInternalLinks(markdown, currentOutputPath, routeMap) {
-    return markdown.replace(/\[([^\]]*)\]\((\/wiki\/[^)#?]+)((?:#[^)]*)?)\)/g, (all, text, url, hash) => {
-      const cleanText = String(text || '').replace(/\s*\(opens new window\)\s*$/, '');
-      const target = routeMap.get(url);
-      if (!target) return `[${cleanText}](${url}${hash || ''})`;
-      if (target === currentOutputPath) {
-        if (!hash) return cleanText;
-        return `[${cleanText}](${hash})`;
-      }
-      const linkPath = encodeLinkPath(relativePath(currentOutputPath, target));
-      return `[${cleanText}](${linkPath}${hash || ''})`;
-    });
-  }
-  function escapeMarkdownText(text) {
-    return String(text || '').replace(/([\\`*_[\]])/g, '\\$1');
-  }
-  function normalizeInlineText(text) {
-    return String(text || '').replace(/\s+/g, ' ');
-  }
-  function imageMarkdown(img) {
-    const alt = img.getAttribute('alt') || '';
-    let src = img.currentSrc || img.src || '';
-    if (!src) {
-      const dataSrc = img.getAttribute('data-src') || img.getAttribute('data-original') || img.getAttribute('data-lazy-src') || img.getAttribute('data-url');
-      if (dataSrc) {
-        try {
-          src = new URL(dataSrc, img.baseURI || location.href).href;
-        } catch (error) {
-          src = dataSrc;
-        }
-      }
-    }
-    if (!src) return '';
-    return `![${alt}](${src})`;
-  }
-  function inlineMarkdown(node) {
-    let result = '';
-    for (const child of node.childNodes) {
-      if (child.nodeType === Node.TEXT_NODE) {
-        result += escapeMarkdownText(normalizeInlineText(child.nodeValue || ''));
-        continue;
-      }
-      if (child.nodeType !== Node.ELEMENT_NODE) continue;
-      const element = child;
-      const tag = element.tagName;
-      if (tag === 'STRONG' || tag === 'B') {
-        result += `**${inlineMarkdown(element).trim()}**`;
-      } else if (tag === 'EM' || tag === 'I') {
-        result += `*${inlineMarkdown(element).trim()}*`;
-      } else if (tag === 'CODE') {
-        if (element.closest('pre')) continue;
-        const code = element.textContent || '';
-        const fence = code.includes('`') ? '``' : '`';
-        result += `${fence}${code}${fence}`;
-      } else if (tag === 'A') {
-        if (element.classList.contains('header-anchor')) continue;
-        const text = inlineMarkdown(element).trim();
-        const href = element.getAttribute('href') || '';
-        result += `[${text}](${href})`;
-      } else if (tag === 'IMG') {
-        result += imageMarkdown(element);
-      } else if (tag === 'BR') {
-        result += '\n';
-      } else if (tag === 'DEL' || tag === 'S') {
-        result += `~~${inlineMarkdown(element).trim()}~~`;
-      } else if (tag === 'SUP') {
-        result += `^${inlineMarkdown(element).trim()}^`;
-      } else if (tag === 'SUB') {
-        result += `~${inlineMarkdown(element).trim()}~`;
-      } else {
-        result += inlineMarkdown(element);
-      }
-    }
-    return result;
-  }
-  function listMarkdown(list, indentLevel) {
-    const level = indentLevel || 0;
-    const ordered = list.tagName === 'OL';
-    const lines = [];
-    let itemNumber = 1;
-    for (const li of Array.from(list.children)) {
-      if (li.tagName !== 'LI') continue;
-      const contentParts = [];
-      const nestedLists = [];
-      for (const child of li.childNodes) {
-        if (child.nodeType === Node.TEXT_NODE) {
-          const text = normalizeInlineText(child.nodeValue || '').trim();
-          if (text) contentParts.push(text);
-        } else if (child.nodeType === Node.ELEMENT_NODE) {
-          const element = child;
-          if (element.tagName === 'UL' || element.tagName === 'OL') {
-            nestedLists.push(element);
-          } else if (element.tagName === 'P') {
-            contentParts.push(inlineMarkdown(element).trim());
-          } else {
-            contentParts.push(inlineMarkdown(element).trim());
-          }
-        }
-      }
-      const indent = '  '.repeat(level);
-      const marker = ordered ? `${itemNumber}.` : '-';
-      lines.push(`${indent}${marker} ${contentParts.join(' ').trim()}`);
-      for (const nestedList of nestedLists) {
-        lines.push(listMarkdown(nestedList, level + 1));
-      }
-      if (ordered) itemNumber += 1;
-    }
-    return lines.join('\n');
-  }
-  function tableMarkdown(table) {
-    const rows = Array.from(table.querySelectorAll('tr'));
-    if (!rows.length) return '';
-    const normalizedRows = rows.map(row => Array.from(row.children).filter(cell => cell.tagName === 'TH' || cell.tagName === 'TD').map(cell => inlineMarkdown(cell).trim().replace(/\|/g, '\\|')));
-    const columnCount = Math.max(...normalizedRows.map(row => row.length));
-    if (!columnCount) return '';
-    const fillRow = row => {
-      while (row.length < columnCount) row.push('');
-      return row.slice(0, columnCount);
-    };
-    const header = fillRow(normalizedRows[0]);
-    const bodyRows = normalizedRows.slice(1).map(fillRow);
-    const lines = [];
-    lines.push(`| ${header.join(' | ')} |`);
-    lines.push(`| ${header.map(() => '---').join(' | ')} |`);
-    for (const row of bodyRows) {
-      lines.push(`| ${row.join(' | ')} |`);
-    }
-    return lines.join('\n');
-  }
-  function codeBlockMarkdown(pre) {
-    const code = pre.querySelector('code');
-    const text = (code ? code.textContent : pre.textContent || '').replace(/\n$/, '');
-    let language = '';
-    if (code) {
-      const match = String(code.className || '').match(/language-([\w-]+)/);
-      language = match ? match[1] : '';
-    }
-    return `\`\`\`${language}\n${text}\n\`\`\``;
-  }
-  function customBlockMarkdown(div) {
-    const clone = div.cloneNode(true);
-    const titleElement = clone.querySelector('.custom-block-title');
-    const title = titleElement ? titleElement.textContent.trim() : '';
-    if (titleElement) titleElement.remove();
-    const body = blockMarkdown(clone).trim();
-    if (!title && !body) return '';
-    const lines = [];
-    if (title) lines.push(`> **${title}**`);
-    body.split('\n').forEach(line => lines.push(`> ${line}`));
-    return lines.join('\n');
-  }
-  function blockMarkdown(element) {
-    const lines = [];
-    for (const child of element.childNodes) {
-      if (child.nodeType === Node.TEXT_NODE) {
-        const text = (child.nodeValue || '').trim();
-        if (text) lines.push(text);
-        continue;
-      }
-      if (child.nodeType !== Node.ELEMENT_NODE) continue;
-      const childElement = child;
-      const tag = childElement.tagName;
-      if (/^H[1-6]$/.test(tag)) {
-        const text = inlineMarkdown(childElement).trim();
-        if (text) lines.push(`${'#'.repeat(Number(tag[1]))} ${text}`);
-      } else if (tag === 'P') {
-        const text = inlineMarkdown(childElement).trim();
-        if (text) lines.push(text);
-      } else if (tag === 'BLOCKQUOTE') {
-        const text = blockMarkdown(childElement).trim();
-        if (text) lines.push(text.split('\n').map(line => `> ${line}`).join('\n'));
-      } else if (tag === 'UL' || tag === 'OL') {
-        lines.push(listMarkdown(childElement, 0));
-      } else if (tag === 'TABLE') {
-        lines.push(tableMarkdown(childElement));
-      } else if (tag === 'PRE') {
-        lines.push(codeBlockMarkdown(childElement));
-      } else if (tag === 'IMG') {
-        const imageText = imageMarkdown(childElement);
-        if (imageText) lines.push(imageText);
-      } else if (tag === 'FIGURE') {
-        const image = childElement.querySelector('img');
-        if (image) {
-          const imageText = imageMarkdown(image);
-          const caption = childElement.querySelector('figcaption');
-          if (caption) {
-            lines.push(`${imageText}\n*${inlineMarkdown(caption).trim()}*`);
-          } else {
-            lines.push(imageText);
-          }
-        } else {
-          const text = blockMarkdown(childElement).trim();
-          if (text) lines.push(text);
-        }
-      } else if (tag === 'DIV' && /custom-block/.test(childElement.className || '')) {
-        lines.push(customBlockMarkdown(childElement));
-      } else if (tag === 'HR') {
-        lines.push('---');
-      } else if (tag === 'DIV' || tag === 'SECTION' || tag === 'ARTICLE' || tag === 'MAIN' || tag === 'FIGURE') {
-        const text = blockMarkdown(childElement).trim();
-        if (text) lines.push(text);
-      } else {
-        const text = blockMarkdown(childElement).trim();
-        if (text) lines.push(text);
-      }
-    }
-    return lines.filter(Boolean).join('\n\n');
-  }
-  function htmlToMarkdown(html, pageUrl) {
-    const doc = new DOMParser().parseFromString(html, 'text/html');
-    const content = doc.querySelector('.theme-default-content') || doc.querySelector('main .theme-default-content') || doc.querySelector('.page .theme-default-content') || doc.querySelector('main');
-    if (!content) throw new Error(`页面没有正文：${pageUrl}`);
-    const clone = content.cloneNode(true);
-    clone.querySelectorAll('script, style, noscript, .header-anchor, .sr-only').forEach(node => node.remove());
-    let markdown = blockMarkdown(clone).trim();
-    if (!/^#\s/.test(markdown)) {
-      const heading = clone.querySelector('h1');
-      if (heading) markdown = `# ${heading.textContent.trim()}\n\n${markdown}`;
-    }
-    return `${markdown.replace(/\s+$/, '')}\n`;
-  }
-  function makeCrcTable() {
-    const table = new Uint32Array(256);
-    for (let n = 0; n < 256; n += 1) {
-      let c = n;
-      for (let k = 0; k < 8; k += 1) {
-        c = c & 1 ? 0xEDB88320 ^ c >>> 1 : c >>> 1;
-      }
-      table[n] = c >>> 0;
-    }
-    return table;
-  }
-  const CRC_TABLE = makeCrcTable();
-  function crc32(bytes) {
-    let crc = 0xFFFFFFFF;
-    for (const byte of bytes) {
-      crc = crc >>> 8 ^ CRC_TABLE[(crc ^ byte) & 0xFF];
-    }
-    return (crc ^ 0xFFFFFFFF) >>> 0;
-  }
-  function writeUint16(array, offset, value) {
-    array[offset] = value & 0xFF;
-    array[offset + 1] = value >>> 8 & 0xFF;
-  }
-  function writeUint32(array, offset, value) {
-    array[offset] = value & 0xFF;
-    array[offset + 1] = value >>> 8 & 0xFF;
-    array[offset + 2] = value >>> 16 & 0xFF;
-    array[offset + 3] = value >>> 24 & 0xFF;
-  }
-  function createZip(files) {
-    const encoder = new TextEncoder();
-    const chunks = [];
-    const centralRecords = [];
-    let localOffset = 0;
-    for (const file of files) {
-      const nameBytes = encoder.encode(file.path);
-      const dataBytes = encoder.encode(file.content);
-      const crc = crc32(dataBytes);
-      const local = new Uint8Array(30);
-      writeUint32(local, 0, 0x04034B50);
-      writeUint16(local, 4, 20);
-      writeUint16(local, 6, 0x0800);
-      writeUint16(local, 8, 0);
-      writeUint16(local, 10, 0);
-      writeUint16(local, 12, 0);
-      writeUint32(local, 14, crc);
-      writeUint32(local, 18, dataBytes.length);
-      writeUint32(local, 22, dataBytes.length);
-      writeUint16(local, 26, nameBytes.length);
-      writeUint16(local, 28, 0);
-      chunks.push(local, nameBytes, dataBytes);
-      centralRecords.push({
-        nameBytes,
-        crc,
-        size: dataBytes.length,
-        localOffset
-      });
-      localOffset += local.length + nameBytes.length + dataBytes.length;
-    }
-    const centralStart = localOffset;
-    let centralSize = 0;
-    for (const record of centralRecords) {
-      const central = new Uint8Array(46);
-      writeUint32(central, 0, 0x02014B50);
-      writeUint16(central, 4, 20);
-      writeUint16(central, 6, 20);
-      writeUint16(central, 8, 0x0800);
-      writeUint16(central, 10, 0);
-      writeUint16(central, 12, 0);
-      writeUint16(central, 14, 0);
-      writeUint32(central, 16, record.crc);
-      writeUint32(central, 20, record.size);
-      writeUint32(central, 24, record.size);
-      writeUint16(central, 28, record.nameBytes.length);
-      writeUint16(central, 30, 0);
-      writeUint16(central, 32, 0);
-      writeUint16(central, 34, 0);
-      writeUint16(central, 36, 0);
-      writeUint32(central, 38, 0);
-      writeUint32(central, 42, record.localOffset);
-      chunks.push(central, record.nameBytes);
-      centralSize += central.length + record.nameBytes.length;
-    }
-    const end = new Uint8Array(22);
-    writeUint32(end, 0, 0x06054B50);
-    writeUint16(end, 4, 0);
-    writeUint16(end, 6, 0);
-    writeUint16(end, 8, centralRecords.length);
-    writeUint16(end, 10, centralRecords.length);
-    writeUint32(end, 12, centralSize);
-    writeUint32(end, 16, centralStart);
-    writeUint16(end, 20, 0);
-    chunks.push(end);
-    return new Blob(chunks, {
-      type: 'application/zip'
-    });
-  }
-  async function getAppText() {
-    const appSrc = Array.from(document.scripts).map(script => script.src).find(src => /\/assets\/js\/app\.[a-f0-9]+\.js/.test(src));
-    if (!appSrc) {
-      throw new Error('未找到文档站点的 app.js，请确认当前页面是 QQ 机器人开发文档页面。');
-    }
-    return fetchText(new URL(appSrc, location.href).href, 60000);
-  }
-  async function fetchText(url, timeoutMs) {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), timeoutMs || FETCH_TIMEOUT_MS);
-    try {
-      const response = await fetch(url, {
-        credentials: 'same-origin',
-        signal: controller.signal
-      });
-      if (!response.ok) throw new Error(`HTTP ${response.status}: ${url}`);
-      return await response.text();
-    } finally {
-      clearTimeout(timer);
-    }
-  }
-  async function mapWithConcurrency(items, limit, worker, onProgress, failures) {
-    let nextIndex = 0;
-    let completed = 0;
-    async function run() {
-      while (true) {
-        const index = nextIndex;
-        nextIndex += 1;
-        if (index >= items.length) return;
-        try {
-          await worker(items[index], index);
-        } catch (error) {
-          failures.push({
-            title: items[index].title,
-            url: items[index].url,
-            error: error && error.message ? error.message : String(error)
-          });
-        }
-        completed += 1;
-        onProgress(completed, items.length, failures.length);
-      }
-    }
-    const workerCount = Math.min(limit, items.length);
-    await Promise.all(Array.from({
-      length: workerCount
-    }, () => run()));
-  }
-  function saveBlob(blob, filename) {
-    const objectUrl = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = objectUrl;
-    link.download = filename;
-    link.style.display = 'none';
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-    setTimeout(() => URL.revokeObjectURL(objectUrl), 30000);
-  }
-  async function handleDownload() {
-    if (running) return;
-    if (!button || !statusBox) return;
-    running = true;
-    button.disabled = true;
+  async function start(mode) {
+    if (active) return;
+    const controller = active = new AbortController();
+    const {
+      signal
+    } = controller;
+    all.disabled = button.disabled = true;
     button.querySelector('span').textContent = '下载中…';
-    setStatus('正在读取文档索引...');
+    list.hidden = retry.hidden = true;
+    cancel.hidden = false;
     try {
-      let plan = null;
-      try {
-        const appText = await getAppText();
-        plan = buildDownloadPlanFromApp(parsePages(appText), parseSidebarConfig(appText));
-      } catch (appError) {
-        plan = null;
+      let job = mode === 'retry' ? previous : undefined;
+      if (!job) {
+        status('正在读取文档目录…');
+        let records = await discover(signal);
+        if (signal.aborted) throw abortError();
+        if (mode === 'chapters') records = await choose(records, all);
+        if (!records.length) {
+          status('');
+          return;
+        }
+        job = {
+          records,
+          pages: new Map(),
+          failures: new Map()
+        };
       }
-      if (!plan || !plan.records.length) {
-        setStatus('正在展开并读取左侧文档目录...');
-        await expandSidebar();
-        plan = buildDownloadPlanFromDom();
-      }
-      if (!plan.records.length) {
-        throw new Error('没有从左侧目录中解析到开发文档。');
-      }
-      const failures = [];
-      const files = [];
-      let completed = 0;
-      setStatus(`已找到 ${plan.records.length} 篇文档，开始下载...`);
-      await mapWithConcurrency(plan.records, CONCURRENCY, async record => {
-        const html = await fetchText(record.url, FETCH_TIMEOUT_MS);
-        let markdown = htmlToMarkdown(html, record.url);
-        markdown = convertInternalLinks(markdown, record.outputPath, plan.routeMap);
-        files.push({
-          path: record.outputPath,
-          content: markdown
-        });
-      }, (done, total, failCount) => {
-        completed = done;
-        if (!statusBox) return;
-        if (!statusBox.contains(summary)) statusBox.replaceChildren('下载中　', completedCount.el, summary, progress);
+      previous = job;
+      const pending = job.records.filter(item => !job.pages.has(item));
+      status(`待下载 ${pending.length} 篇文档`);
+      const result = await runBatch(pending, 4, signal, async record => {
+        const html = await request(record.url, 30000, signal, response => response.text());
+        if (signal.aborted) throw abortError();
+        return preparePage(html, record.url);
+      }, (done, failed) => {
+        if (!box.contains(summary)) box.replaceChildren('下载中　', completedCount.el, summary, progress);
         completedCount.set(done);
-        summary.textContent = ` / ${total}${failCount ? '　失败 ' + failCount : ''}`;
-        progress.max = total;
+        summary.textContent = ` / ${pending.length}${failed ? '　失败 ' + failed : ''}`;
+        progress.max = pending.length;
         progress.value = done;
-        statusBox.classList.toggle('is-error', failCount > 0);
-      }, failures);
-      if (!files.length) throw new Error('所有文档均下载失败。');
-      setStatus('正在生成压缩包...');
-      const blob = createZip(files);
-      const now = new Date();
-      const pad = value => String(value).padStart(2, '0');
-      const timestamp = [now.getFullYear(), pad(now.getMonth() + 1), pad(now.getDate()), '_', pad(now.getHours()), pad(now.getMinutes()), pad(now.getSeconds())].join('');
-      saveBlob(blob, `${ROOT_FOLDER}_${timestamp}.zip`);
-      setStatus(failures.length ? `完成：成功 ${completed - failures.length} 篇，失败 ${failures.length} 篇。` : `完成：已下载 ${completed} 篇文档。`);
-    } catch (error) {
-      setStatus(`下载失败：${error && error.message ? error.message : error}`, true);
-    } finally {
-      running = false;
-      if (button) {
-        button.disabled = false;
-        progress.remove();
-        button.querySelector('span').textContent = '下载文档';
+      });
+      job.failures.clear();
+      for (const {
+        item,
+        value,
+        error
+      } of result) {
+        if (value) job.pages.set(item, value);else job.failures.set(item, error || '下载失败');
       }
+      if (signal.aborted) throw abortError();
+      if (!job.pages.size) throw new Error('所有文档下载失败，可以重试或查看清单');
+      status('正在生成压缩包…');
+      await saveArchive(job, signal);
+      status(`下载完成，成功 ${job.pages.size} 篇，失败 ${job.failures.size} 篇。`, !!job.failures.size);
+      if (!job.failures.size) previous = undefined;
+    } catch (error) {
+      status(signal.aborted ? '已取消，未生成新的压缩包。' : errorText(error), !signal.aborted);
+    } finally {
+      var _previous;
+      active = undefined;
+      button.disabled = all.disabled = false;
+      button.querySelector('span').textContent = '下载文档';
+      progress.remove();
+      cancel.hidden = true;
+      retry.hidden = !previous;
+      retry.textContent = previous && !previous.failures.size ? '重新打包' : signal.aborted ? '继续未完成项' : '仅重试失败项';
+      list.hidden = !((_previous = previous) !== null && _previous !== void 0 && _previous.failures.size);
     }
   }
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', ensureUi, {
-      once: true
-    });
-  } else {
-    ensureUi();
-  }
+  button.onclick = () => void start('all');
+  all.onclick = () => void start('chapters');
+  retry.onclick = () => void start('retry');
+  list.onclick = () => {
+    if (previous) saveText(failureList(previous), ROOT_FOLDER + '_下载失败清单.txt');
+  };
+  cancel.onclick = () => {
+    var _active;
+    return (_active = active) === null || _active === void 0 ? void 0 : _active.abort();
+  };
+  window.addEventListener('pagehide', () => {
+    var _active2;
+    return (_active2 = active) === null || _active2 === void 0 ? void 0 : _active2.abort();
+  });
+  document.body.append(container);
+});
 })();
+
 /******/ })()
 ;
+/*!
+core-js
+Copyright (c) 2014-2025 Denis Pushkarev, 2025 CoreJS Company
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+esm-env
+Copyright 2022 Benjamin McCann
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the “Software”), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+json5
+MIT License
+
+Copyright (c) 2012-2018 Aseem Kishore, and [others].
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+[others]: https://github.com/json5/json5/contributors
+
+number-flow
+MIT License
+
+Copyright (c) 2024 Maxwell Barvian
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+*/

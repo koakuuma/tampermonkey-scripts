@@ -1,14 +1,10 @@
 {
   "name": "tampermonkey-scripts",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "description": "个人Tampermonkey用户脚本集合",
   "author": "shangxueink",
   "license": "MIT",
-  "workspaces": [
-    "src/scripts/*",
-    "src/scripts-header/*"
-  ],
   "keywords": [
     "tampermonkey",
     "userscript",
@@ -28,14 +24,16 @@
     "serve": "webpack serve --mode=development",
     "dev": "webpack --mode=development --watch --progress",
     "build": "node scripts/build.js",
-    "npx": "tsc --noEmit"
+    "npx": "tsc --noEmit",
+    "typecheck": "tsc --noEmit",
+    "test": "node --experimental-strip-types --test tests/*.test.cjs",
+    "test:browser": "node tests/browser.cjs",
+    "docs": "node scripts/catalog.js",
+    "check": "node scripts/verify.js && node --experimental-strip-types --test tests/*.test.cjs && node tests/browser.cjs"
   },
   "dependencies": {
-    "clean-webpack-plugin": "^4.0.0",
-    "number-flow": "0.6.2",
-    "semver": "^7.7.3",
-    "webpack": "^5.103.0",
-    "webpack-cli": "^6.0.1"
+    "json5": "^2.2.3",
+    "number-flow": "0.6.2"
   },
   "devDependencies": {
     "@babel/core": "^7.26.0",
@@ -43,15 +41,15 @@
     "@babel/preset-typescript": "^7.26.0",
     "babel-loader": "^9.2.1",
     "core-js": "^3.39.0",
-    "cross-env": "^10.1.0",
-    "css-loader": "^7.1.2",
-    "postcss": "^8.4.49",
-    "postcss-loader": "^8.1.1",
-    "sass": "^1.83.0",
-    "sass-loader": "^16.0.3",
-    "style-loader": "^4.0.0",
-    "terser-webpack-plugin": "^5.3.11",
+    "playwright-core": "1.63.0",
+    "semver": "^7.7.3",
     "typescript": "^5.7.2",
+    "webpack": "^5.103.0",
+    "webpack-cli": "^6.0.1",
     "webpack-dev-server": "^5.2.0"
+  },
+  "packageManager": "yarn@1.22.22",
+  "engines": {
+    "node": ">=22.13"
   }
 }

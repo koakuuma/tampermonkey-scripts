@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         米游社帖子图片链接提取
 // @namespace    https://github.com/shangxueink
-// @version      1.5.0
-// @description  提取米游社帖子中的图片链接
+// @version      1.6.0
+// @description  按正文顺序去重提取米游社原图，支持懒加载、复制链接、Markdown 和 TXT 下载。
 // @author       shangxueink
 // @match        https://www.miyoushe.com/*
 // @license      MIT
@@ -41,7 +41,7 @@ function base_sheet(id, css) {
 }
 ;// ./src/ui/controls.ts
 
-function controls(root, accent = '#326de3') {
+function controls_controls(root, accent = '#326de3') {
   root.dataset.tmUi = '';
   root.style.setProperty('--tm-accent', accent);
   base_sheet('tm-control-style-v1', `
@@ -136,6 +136,92 @@ function spotlight(card) {
     });
   });
 }
+;// ./src/runtime/dom.ts
+function ready(start) {
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, {
+    once: true
+  });else start();
+}
+
+/** 在同一帧合并宿主页面的多次重绘。由站点自己保证挂载幂等、指定观察范围。 */
+function observeLayout(root, refresh, options = {
+  childList: true,
+  subtree: true
+}) {
+  let frame = 0;
+  const observer = new MutationObserver(() => {
+    if (frame) return;
+    frame = requestAnimationFrame(() => {
+      frame = 0;
+      refresh();
+    });
+  });
+  observer.observe(root, options);
+  refresh();
+  return () => {
+    observer.disconnect();
+    if (frame) cancelAnimationFrame(frame);
+  };
+}
+
+/** 包含新增节点自身。一次只在新增的子树中查找。 */
+function visitMatches(node, selector, visit) {
+  if (!(node instanceof Element)) return;
+  if (node.matches(selector)) visit(node);
+  for (const element of node.querySelectorAll(selector)) visit(element);
+}
+;// ./src/runtime/images.ts
+const placeholders = ['placeholder', 'loading', 'transparent', 'blank'];
+const transforms = ['x-oss-process=image', 'imagemogr2/', 'imageview2/', 'x-image-process='];
+function placeholder(part) {
+  return placeholders.some(name => part === name || part.startsWith(name) && '._-'.indexOf(part.charAt(name.length)) !== -1);
+}
+
+// 分隔片段后原样保留签名、空格编码及重复参数，避免重新序列化使签名失效。
+function restoreOriginal(url) {
+  const hashAt = url.href.indexOf('#');
+  const base = hashAt < 0 ? url.href : url.href.slice(0, hashAt);
+  const start = base.indexOf('?');
+  if (start < 0) return url.href;
+  const parts = base.slice(start + 1).split('&');
+  const keep = parts.filter(part => !transforms.some(prefix => part.toLowerCase().startsWith(prefix)));
+  if (keep.length === parts.length) return url.href;
+  return base.slice(0, start) + (keep.length ? '?' + keep.join('&') : '') + url.hash;
+}
+function originalImage(image, site) {
+  const sources = [image.dataset.original, image.dataset.src, image.dataset.lazySrc, image.dataset.url, image.getAttribute('src'), image.currentSrc];
+  for (const source of sources) {
+    if (!(source !== null && source !== void 0 && source.trim()) || source.startsWith('#')) continue;
+    let url;
+    try {
+      url = new URL(source, image.baseURI);
+    } catch {
+      continue;
+    }
+    if (url.protocol !== 'http:' && url.protocol !== 'https:') continue;
+    const parts = url.pathname.toLowerCase().split('/');
+    if (parts.some(placeholder)) continue;
+    if (site === 'mhy') return restoreOriginal(url);
+    if (parts.some(part => ['face', 'garb', 'emote', 'emoji'].indexOf(part) !== -1)) continue;
+    const suffix = url.pathname.lastIndexOf('@');
+    if (suffix > url.pathname.lastIndexOf('/')) url.pathname = url.pathname.slice(0, suffix);
+    return url.href;
+  }
+  return '';
+}
+function uniqueImages(images) {
+  const seen = new Set();
+  return images.filter(({
+    url
+  }) => {
+    if (!url || seen.has(url)) return false;
+    seen.add(url);
+    return true;
+  });
+}
+function imageList(urls, markdown = false) {
+  return markdown ? urls.map((url, i) => `![图片 ${i + 1}](<${url}>)`).join('\n\n') : urls.join('\n');
+}
 ;// ./src/ui/motion.ts
 
 const playing = new WeakMap();
@@ -192,17 +278,75 @@ function panelMotion(panel, trigger, exiting = false, done) {
 
 
 
-/** 原生模态层负责焦点、Esc 与背景隔离，关闭动画结束后再释放焦点。 */
-function modal(dialog, trigger) {
-  document.body.append(dialog);
-  dialog.showModal();
+/** 由调用者决定何时开始、结束动画。图库和表单共用模态层的键盘与焦点管理。 */
+function presentDialog(dialog, dismiss, transparent = false) {
+  var _focusable$;
+  if (typeof dialog.showModal === 'function') {
+    document.body.append(dialog);
+    dialog.showModal();
+    return () => {
+      if (dialog.open) dialog.close();
+      dialog.remove();
+    };
+  }
+  const previous = document.activeElement;
+  const backdrop = document.createElement('div');
+  backdrop.setAttribute('data-tm-backdrop', '');
+  backdrop.style.cssText = 'position:fixed;top:0;bottom:0;left:0;right:0;z-index:2147483646;display:flex;overflow:auto';
+  if (!transparent) backdrop.style.background = '#11132570';
+  dialog.setAttribute('role', 'dialog');
+  dialog.setAttribute('aria-modal', 'true');
+  dialog.open = true;
+  dialog.setAttribute('open', '');
+  dialog.style.display = 'block';
+  backdrop.append(dialog);
+  document.body.append(backdrop);
+  backdrop.onclick = event => {
+    if (event.target === backdrop) dismiss();
+  };
+  const focusable = () => Array.from(dialog.querySelectorAll('button:enabled,input:enabled,select:enabled,textarea:enabled,a[href],[tabindex="0"]')).filter(el => el.getClientRects().length);
+  function onKey(event) {
+    var _items$next;
+    if (event.key !== 'Escape' && event.key !== 'Tab') return;
+    const layers = document.querySelectorAll('[data-tm-backdrop]');
+    if (layers[layers.length - 1] !== backdrop) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    if (event.key === 'Escape') return dismiss();
+    const items = focusable();
+    const current = items.indexOf(document.activeElement);
+    const step = event.shiftKey ? -1 : 1;
+    const next = current < 0 ? event.shiftKey ? items.length - 1 : 0 : (current + step + items.length) % items.length;
+    (_items$next = items[next]) === null || _items$next === void 0 || _items$next.focus({
+      preventScroll: true
+    });
+  }
+  document.addEventListener('keydown', onKey, true);
+  (_focusable$ = focusable()[0]) === null || _focusable$ === void 0 || _focusable$.focus({
+    preventScroll: true
+  });
+  return () => {
+    document.removeEventListener('keydown', onKey, true);
+    dialog.open = false;
+    dialog.removeAttribute('open');
+    dialog.remove();
+    backdrop.remove();
+    if (previous instanceof HTMLElement && previous.isConnected) previous.focus({
+      preventScroll: true
+    });
+  };
+}
+function modal(dialog, trigger, onClosed) {
+  let closing = false;
+  const release = presentDialog(dialog, close);
   panelMotion(dialog, trigger);
   function close() {
-    if (dialog.inert || !dialog.open) return;
+    if (closing) return;
+    closing = true;
     dialog.inert = true;
     panelMotion(dialog, trigger, true, () => {
-      dialog.close();
-      dialog.remove();
+      release();
+      onClosed === null || onClosed === void 0 || onClosed();
     });
   }
   dialog.oncancel = event => {
@@ -221,7 +365,7 @@ function confirmAction(title, message, action, trigger, accent, onConfirm) {
   dialog.className = 'tm-confirm-action';
   dialog.setAttribute('aria-label', title);
   controls(dialog, accent);
-  base_sheet('tm-confirm-style', `
+  sheet('tm-confirm-style', `
     dialog.tm-confirm-action { box-sizing:border-box; padding:24px; width:min(380px,92vw); margin:auto;
       color:var(--tm-fg);background:var(--tm-bg);border:1px solid var(--tm-line);border-radius:20px;
       box-shadow:var(--tm-shadow);font: 15px/1.6 var(--tm-font); }
@@ -263,7 +407,8 @@ function notice(message, tone = 'info') {
   box.style.cssText = `position:fixed;inset:18px auto auto 50%;transform:translateX(-50%);z-index:2147483647;
     width:max-content;max-width:calc(100vw - 40px);padding:11px 18px;border-radius:16px;color:#fff;
     background:${color};box-shadow:0 6px 24px #0002;font:500 14px/1.5 system-ui;overflow-wrap:anywhere;pointer-events:none`;
-  document.body.append(box);
+  const hosts = document.querySelectorAll('dialog[open][data-tm-ui]:not([inert])');
+  (hosts[hosts.length - 1] || document.body).append(box);
   animate(box, [{
     translate: '0 -12px',
     opacity: 0
@@ -285,61 +430,170 @@ function notice(message, tone = 'info') {
   }
   return dismiss;
 }
+;// ./src/runtime/export.ts
+/** 浏览器没有通知下载完成的统一接口。这里只保证已请求下载。 */
+function saveBlob(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = filename;
+  link.hidden = true;
+  try {
+    document.body.append(link);
+    link.click();
+  } finally {
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 30000);
+  }
+}
+function saveText(text, filename, type = 'text/plain') {
+  saveBlob(new Blob([text], {
+    type: type + ';charset=utf-8'
+  }), filename);
+}
+async function copyText(text) {
+  var _navigator$clipboard;
+  if (!((_navigator$clipboard = navigator.clipboard) !== null && _navigator$clipboard !== void 0 && _navigator$clipboard.writeText)) throw new Error('当前页面不支持复制，请改用下载');
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch {
+    throw new Error('无法写入剪贴板，请允许复制或改用下载');
+  }
+}
+function errorText(error) {
+  return error instanceof Error ? error.message : '操作失败，请重试';
+}
+;// ./src/ui/image-actions.ts
+
+
+
+
+
+
+function imageActions(trigger, entries, filename, excluded = new Set(), onChange) {
+  const items = uniqueImages(entries);
+  if (!items.length) return notice('没有找到可提取的图片', 'error');
+  base_sheet('tm-pictures-css', `
+    .tm-pictures {box-sizing:border-box;padding:22px;border:1px solid var(--tm-line);border-radius:20px;
+      max-height:90vh;overflow:auto;overscroll-behavior:contain;margin:auto;width:min(470px,94vw);
+      font:14px/1.5 var(--tm-font);color:var(--tm-fg);background:var(--tm-bg);box-shadow:var(--tm-shadow)}
+    .tm-pictures::backdrop {background:#11132570}
+    .tm-pictures header,.tm-pictures footer {display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+    .tm-pictures strong {margin-right:auto;font-size:16px}
+    .tm-pictures button {background:var(--tm-soft);color:inherit;min-height:38px;min-width:38px;
+      padding:6px 12px;border:none;border-radius:12px;font:inherit}
+    .tm-pictures .photos {display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));
+      gap:9px;margin:15px 0;max-height:42vh;overflow:auto;padding:4px}
+    .tm-pictures .photos button {position:relative;overflow:hidden;height:78px;padding:0}
+    .tm-pictures .photos img {object-fit:cover;display:block;width:100%;height:100%}
+    .tm-pictures .photos span {position:absolute;bottom:4px;right:4px;padding:1px 7px;border-radius:16px;color:white;background:#171c29bc}
+    .tm-pictures .photos [aria-pressed=true] {outline:2px solid var(--tm-accent);outline-offset:-2px}
+    .tm-pictures .photos [aria-pressed=true] span,.tm-pictures footer button:last-child {background:var(--tm-accent);color:white}
+    .tm-pictures footer button {flex:1 0 auto}
+  `);
+  const dialog = document.createElement('dialog');
+  dialog.className = 'tm-pictures';
+  dialog.setAttribute('aria-label', '提取图片链接');
+  controls_controls(dialog, onChange ? '#12744f' : '#53489c');
+  dialog.innerHTML = `<header><strong aria-live="polite"></strong><button type="button">全选</button>
+    <button type="button">反选</button><button type="button" aria-label="关闭">×</button></header>
+    <div class="photos"></div>
+    <footer><button type="button">复制链接</button><button type="button">复制 Markdown</button>
+    <button type="button">下载链接</button></footer>`;
+  const photos = dialog.querySelector('.photos');
+  const [all, invert, cancel] = dialog.querySelectorAll('header button');
+  const thumbs = items.map(({
+    image,
+    url
+  }, index) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.setAttribute('aria-label', '选择第 ' + (index + 1) + ' 张图片');
+    const preview = document.createElement('img');
+    preview.alt = '';
+    preview.loading = 'lazy';
+    preview.referrerPolicy = 'no-referrer';
+    preview.src = image.currentSrc || image.src || url;
+    button.append(preview, document.createElement('span'));
+    button.onclick = () => {
+      toggle(url);
+      sync();
+    };
+    photos.append(button);
+    return button;
+  });
+  const selection = () => items.map(item => item.url).filter(url => !excluded.has(url));
+  function toggle(url) {
+    if (!excluded.delete(url)) excluded.add(url);
+  }
+  function sync() {
+    thumbs.forEach((button, i) => {
+      const selected = !excluded.has(items[i].url);
+      button.setAttribute('aria-pressed', String(selected));
+      button.querySelector('span').textContent = (selected ? '✓ ' : '') + (i + 1);
+    });
+    dialog.querySelector('strong').textContent = `已选 ${selection().length} / ${items.length}`;
+    onChange === null || onChange === void 0 || onChange();
+  }
+  all.onclick = () => {
+    items.forEach(item => excluded.delete(item.url));
+    sync();
+  };
+  invert.onclick = () => {
+    items.forEach(item => toggle(item.url));
+    sync();
+  };
+  sync();
+  const close = modal(dialog, trigger);
+  cancel.onclick = close;
+  dialog.querySelectorAll('footer button').forEach((button, i) => {
+    button.onclick = async () => {
+      const urls = selection();
+      if (!urls.length) return notice('请先选择图片');
+      button.disabled = true;
+      try {
+        if (i === 2) saveText(imageList(urls), filename);else await copyText(imageList(urls, i === 1));
+        close();
+        notice(i === 2 ? '已请求下载链接' : `已复制 ${urls.length} 张图片的链接`, 'success');
+      } catch (error) {
+        notice(errorText(error), 'error');
+      } finally {
+        button.disabled = false;
+      }
+    };
+  });
+}
 ;// ./src/scripts/miyoushe-img-extract/index.ts
 
 
 
 
 
-// 米游社帖子图片链接提取
-// 提取米游社帖子中的图片链接
-
-(function () {
-  'use strict';
-
-  function extractAndDownloadUrls() {
-    // 更新选择器以匹配包含图片的元素
-    const imgElements = document.querySelectorAll('div.mhy-img-article img');
-    // 提取图片URL并移除查询字符串
-    const urls = Array.from(imgElements).map(img => {
-      const url = img.getAttribute('src');
-      return url ? url.split('?')[0] : '';
-    }).filter(url => url !== '');
-    if (urls.length === 0) {
-      notice('没有找到任何图片链接。', 'error');
-      return;
-    }
-    confirmAction('下载图片链接', `找到 ${urls.length} 张图片。将原图链接保存为 TXT 文件。`, '下载链接', document.getElementById('mhy-extract-links'), '#53489c', () => downloadUrls(urls));
-  }
-  function downloadUrls(urls) {
-    const urlText = urls.join('\n');
-    const blob = new Blob([urlText], {
-      type: 'text/plain'
-    });
-    const href = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = href;
-    a.download = 'miyoushe_img_urls.txt';
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(href);
-  }
-  function createExtractButton() {
-    const button = document.createElement('button');
-    button.textContent = '提取图片链接';
-    button.id = 'mhy-extract-links';
-    button.type = 'button';
-    controls(button, '#6756bb');
-    base_sheet('tm-mhy', `
-      #mhy-extract-links { position:fixed;top:70px;left:clamp(12px,calc(15% - 62px),200px);z-index:1000;
-        border-radius:24px;padding:12px 20px;box-shadow:0 5px 18px #53489c40;background:#53489c;
-        color:#fff;border:0;font:600 14px/1.4 var(--tm-font); }
-    `);
-    button.onclick = extractAndDownloadUrls;
-    document.body.appendChild(button);
-  }
-  window.addEventListener('load', createExtractButton);
-})();
+ready(() => {
+  const button = document.createElement('button');
+  button.textContent = '提取图片链接';
+  button.id = 'mhy-extract-links';
+  button.type = 'button';
+  controls_controls(button, '#6756bb');
+  base_sheet('tm-mhy', `
+    #mhy-extract-links { position:fixed;top:70px;left:clamp(12px,calc(15% - 62px),200px);z-index:1000;
+      border-radius:24px;padding:12px 20px;box-shadow:0 5px 18px #53489c40;background:#53489c;
+      color:#fff;border:0;font:600 14px/1.5 var(--tm-font); }
+    @media(max-width:600px){ #mhy-extract-links {top:auto;bottom:calc(18px + env(safe-area-inset-bottom))} }
+  `);
+  button.onclick = () => {
+    const images = Array.from(document.querySelectorAll('.mhy-img-article img'));
+    imageActions(button, images.map(image => ({
+      image,
+      url: originalImage(image, 'mhy')
+    })), 'miyoushe_img_urls.txt');
+  };
+  const disconnect = observeLayout(document.body, () => {
+    if (!document.querySelector('.mhy-img-article')) button.remove();else if (!button.isConnected) document.body.append(button);
+  });
+  window.addEventListener('pagehide', event => {
+    if (!event.persisted) disconnect();
+  });
+});
 /******/ })()
 ;

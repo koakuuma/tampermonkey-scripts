@@ -1,3 +1,5 @@
+import { hideSidebar, onPreferenceChange } from './playback-settings';
+
 // 首页侧栏的卡片和顺序会随账号、语言变化。保留搜索和页脚所在分支，不删除 React 节点。
 export function installHomeSidebar()
 {
@@ -48,12 +50,13 @@ export function installHomeSidebar()
   function sync()
   {
     if (!window.document) return;
-    const home = location.pathname === '/home' || location.pathname === '/';
+    const home = hideSidebar() && (location.pathname === '/home' || location.pathname === '/');
     if (home && sidebar?.isConnected) return;
     const next = home ? document.querySelector(column) : null;
     if (next === sidebar) return;
     observer.disconnect();
     style.remove();
+    sidebar?.querySelectorAll('[data-x-hide-card]').forEach(node => node.removeAttribute('data-x-hide-card'));
     sidebar = next;
     if (!sidebar) return;
     document.head.append(style);
@@ -61,7 +64,14 @@ export function installHomeSidebar()
     filter();
   }
 
-  new MutationObserver(sync).observe(document, { childList: true, subtree: true });
+  const navigation = new MutationObserver(sync);
+  function apply()
+  {
+    navigation.disconnect();
+    if (hideSidebar()) navigation.observe(document, { childList: true, subtree: true });
+    sync();
+  }
+  onPreferenceChange('sidebar', apply);
   window.addEventListener('popstate', sync);
-  sync();
+  apply();
 }

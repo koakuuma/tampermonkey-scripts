@@ -1,31 +1,9 @@
-/*! MIT License
-
-Number Flow, Copyright (c) 2024 Maxwell Barvian
-esm-env, Copyright 2022 Benjamin McCann
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-*/
+// Number Flow 和 esm-env 的 MIT 许可由 scripts/licenses.js 随生产文件生成。
 import 'number-flow';
 
 import { canAnimate, motion } from './base';
 
-// 保留单位和标签，只更新数值。每个脚本的构建产物都带有上述许可。
+// 保留单位和标签，只更新数值。
 export function counter(unit = '', digits = 1)
 {
   const el = document.createElement('number-flow');

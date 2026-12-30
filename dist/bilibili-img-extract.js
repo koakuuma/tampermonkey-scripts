@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         Bilibili专栏原图链接提取2024改版
 // @namespace    https://github.com/shangxueink
-// @version      5.5.0
-// @description  PC端B站专栏图片默认是经压缩过的webp。此脚本帮助用户点击按钮后获取哔哩哔哩专栏中所有原图的直链，方便使用其他工具批量下载原图。
+// @version      5.6.0
+// @description  提取 B 站专栏、Opus 和动态原图。支持选择、复制链接或 Markdown、批量下载、重试与文章导出。
 // @author       shangxueink
 // @license      MIT
 // @match        https://www.bilibili.com/read/cv*
@@ -2453,7 +2453,7 @@ module.exports = {
 /************************************************************************/
 /******/ 	// The module cache
 /******/ 	var __webpack_module_cache__ = {};
-/******/ 	
+/******/
 /******/ 	// The require function
 /******/ 	function __webpack_require__(moduleId) {
 /******/ 		// Check if module is in cache
@@ -2467,23 +2467,19 @@ module.exports = {
 /******/ 			// no module.loaded needed
 /******/ 			exports: {}
 /******/ 		};
-/******/ 	
+/******/
 /******/ 		// Execute the module function
 /******/ 		__webpack_modules__[moduleId].call(module.exports, module, module.exports, __webpack_require__);
-/******/ 	
+/******/
 /******/ 		// Return the exports of the module
 /******/ 		return module.exports;
 /******/ 	}
-/******/ 	
+/******/
 /************************************************************************/
 var __webpack_exports__ = {};
 
 // EXTERNAL MODULE: ./node_modules/core-js/modules/es.array.includes.js
 var es_array_includes = __webpack_require__(4423);
-// EXTERNAL MODULE: ./node_modules/core-js/modules/es.regexp.exec.js
-var es_regexp_exec = __webpack_require__(7495);
-// EXTERNAL MODULE: ./node_modules/core-js/modules/es.string.replace.js
-var es_string_replace = __webpack_require__(5440);
 ;// ./src/ui/base.ts
 // 各用户脚本独立构建。选择器只覆盖显式标记的控件，不改写宿主页面的通用样式。
 const base_motion = {
@@ -2509,7 +2505,7 @@ function base_sheet(id, css) {
 }
 ;// ./src/ui/controls.ts
 
-function controls(root, accent = '#326de3') {
+function controls_controls(root, accent = '#326de3') {
   root.dataset.tmUi = '';
   root.style.setProperty('--tm-accent', accent);
   base_sheet('tm-control-style-v1', `
@@ -2652,9 +2648,99 @@ function panelMotion(panel, trigger, exiting = false, done) {
     scale: style.scale,
     opacity: style.opacity
   };
-  const effect = animate(panel, exiting ? [current, small] : [small, large], exiting ? motion.exit : motion.enter);
+  const effect = animate(panel, exiting ? [current, small] : [small, large], exiting ? base_motion.exit : base_motion.enter);
   if (!effect) done === null || done === void 0 || done();else if (done) effect.onfinish = done;
 }
+;// ./src/runtime/dom.ts
+function ready(start) {
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, {
+    once: true
+  });else start();
+}
+
+/** 在同一帧合并宿主页面的多次重绘。由站点自己保证挂载幂等、指定观察范围。 */
+function observeLayout(root, refresh, options = {
+  childList: true,
+  subtree: true
+}) {
+  let frame = 0;
+  const observer = new MutationObserver(() => {
+    if (frame) return;
+    frame = requestAnimationFrame(() => {
+      frame = 0;
+      refresh();
+    });
+  });
+  observer.observe(root, options);
+  refresh();
+  return () => {
+    observer.disconnect();
+    if (frame) cancelAnimationFrame(frame);
+  };
+}
+
+/** 包含新增节点自身。一次只在新增的子树中查找。 */
+function visitMatches(node, selector, visit) {
+  if (!(node instanceof Element)) return;
+  if (node.matches(selector)) visit(node);
+  for (const element of node.querySelectorAll(selector)) visit(element);
+}
+;// ./src/runtime/images.ts
+const placeholders = ['placeholder', 'loading', 'transparent', 'blank'];
+const transforms = ['x-oss-process=image', 'imagemogr2/', 'imageview2/', 'x-image-process='];
+function placeholder(part) {
+  return placeholders.some(name => part === name || part.startsWith(name) && '._-'.indexOf(part.charAt(name.length)) !== -1);
+}
+
+// 分隔片段后原样保留签名、空格编码及重复参数，避免重新序列化使签名失效。
+function restoreOriginal(url) {
+  const hashAt = url.href.indexOf('#');
+  const base = hashAt < 0 ? url.href : url.href.slice(0, hashAt);
+  const start = base.indexOf('?');
+  if (start < 0) return url.href;
+  const parts = base.slice(start + 1).split('&');
+  const keep = parts.filter(part => !transforms.some(prefix => part.toLowerCase().startsWith(prefix)));
+  if (keep.length === parts.length) return url.href;
+  return base.slice(0, start) + (keep.length ? '?' + keep.join('&') : '') + url.hash;
+}
+function originalImage(image, site) {
+  const sources = [image.dataset.original, image.dataset.src, image.dataset.lazySrc, image.dataset.url, image.getAttribute('src'), image.currentSrc];
+  for (const source of sources) {
+    if (!(source !== null && source !== void 0 && source.trim()) || source.startsWith('#')) continue;
+    let url;
+    try {
+      url = new URL(source, image.baseURI);
+    } catch {
+      continue;
+    }
+    if (url.protocol !== 'http:' && url.protocol !== 'https:') continue;
+    const parts = url.pathname.toLowerCase().split('/');
+    if (parts.some(placeholder)) continue;
+    if (site === 'mhy') return restoreOriginal(url);
+    if (parts.some(part => ['face', 'garb', 'emote', 'emoji'].indexOf(part) !== -1)) continue;
+    const suffix = url.pathname.lastIndexOf('@');
+    if (suffix > url.pathname.lastIndexOf('/')) url.pathname = url.pathname.slice(0, suffix);
+    return url.href;
+  }
+  return '';
+}
+function uniqueImages(images) {
+  const seen = new Set();
+  return images.filter(({
+    url
+  }) => {
+    if (!url || seen.has(url)) return false;
+    seen.add(url);
+    return true;
+  });
+}
+function imageList(urls, markdown = false) {
+  return markdown ? urls.map((url, i) => `![图片 ${i + 1}](<${url}>)`).join('\n\n') : urls.join('\n');
+}
+// EXTERNAL MODULE: ./node_modules/core-js/modules/es.regexp.exec.js
+var es_regexp_exec = __webpack_require__(7495);
+// EXTERNAL MODULE: ./node_modules/core-js/modules/es.string.replace.js
+var es_string_replace = __webpack_require__(5440);
 ;// ./src/ui/notice.ts
 
 
@@ -2674,7 +2760,8 @@ function notice(message, tone = 'info') {
   box.style.cssText = `position:fixed;inset:18px auto auto 50%;transform:translateX(-50%);z-index:2147483647;
     width:max-content;max-width:calc(100vw - 40px);padding:11px 18px;border-radius:16px;color:#fff;
     background:${color};box-shadow:0 6px 24px #0002;font:500 14px/1.5 system-ui;overflow-wrap:anywhere;pointer-events:none`;
-  document.body.append(box);
+  const hosts = document.querySelectorAll('dialog[open][data-tm-ui]:not([inert])');
+  (hosts[hosts.length - 1] || document.body).append(box);
   animate(box, [{
     translate: '0 -12px',
     opacity: 0
@@ -2696,6 +2783,627 @@ function notice(message, tone = 'info') {
   }
   return dismiss;
 }
+;// ./src/ui/dialogs.ts
+
+
+
+
+/** 由调用者决定何时开始、结束动画。图库和表单共用模态层的键盘与焦点管理。 */
+function presentDialog(dialog, dismiss, transparent = false) {
+  var _focusable$;
+  if (typeof dialog.showModal === 'function') {
+    document.body.append(dialog);
+    dialog.showModal();
+    return () => {
+      if (dialog.open) dialog.close();
+      dialog.remove();
+    };
+  }
+  const previous = document.activeElement;
+  const backdrop = document.createElement('div');
+  backdrop.setAttribute('data-tm-backdrop', '');
+  backdrop.style.cssText = 'position:fixed;top:0;bottom:0;left:0;right:0;z-index:2147483646;display:flex;overflow:auto';
+  if (!transparent) backdrop.style.background = '#11132570';
+  dialog.setAttribute('role', 'dialog');
+  dialog.setAttribute('aria-modal', 'true');
+  dialog.open = true;
+  dialog.setAttribute('open', '');
+  dialog.style.display = 'block';
+  backdrop.append(dialog);
+  document.body.append(backdrop);
+  backdrop.onclick = event => {
+    if (event.target === backdrop) dismiss();
+  };
+  const focusable = () => Array.from(dialog.querySelectorAll('button:enabled,input:enabled,select:enabled,textarea:enabled,a[href],[tabindex="0"]')).filter(el => el.getClientRects().length);
+  function onKey(event) {
+    var _items$next;
+    if (event.key !== 'Escape' && event.key !== 'Tab') return;
+    const layers = document.querySelectorAll('[data-tm-backdrop]');
+    if (layers[layers.length - 1] !== backdrop) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    if (event.key === 'Escape') return dismiss();
+    const items = focusable();
+    const current = items.indexOf(document.activeElement);
+    const step = event.shiftKey ? -1 : 1;
+    const next = current < 0 ? event.shiftKey ? items.length - 1 : 0 : (current + step + items.length) % items.length;
+    (_items$next = items[next]) === null || _items$next === void 0 || _items$next.focus({
+      preventScroll: true
+    });
+  }
+  document.addEventListener('keydown', onKey, true);
+  (_focusable$ = focusable()[0]) === null || _focusable$ === void 0 || _focusable$.focus({
+    preventScroll: true
+  });
+  return () => {
+    document.removeEventListener('keydown', onKey, true);
+    dialog.open = false;
+    dialog.removeAttribute('open');
+    dialog.remove();
+    backdrop.remove();
+    if (previous instanceof HTMLElement && previous.isConnected) previous.focus({
+      preventScroll: true
+    });
+  };
+}
+function modal(dialog, trigger, onClosed) {
+  let closing = false;
+  const release = presentDialog(dialog, close);
+  panelMotion(dialog, trigger);
+  function close() {
+    if (closing) return;
+    closing = true;
+    dialog.inert = true;
+    panelMotion(dialog, trigger, true, () => {
+      release();
+      onClosed === null || onClosed === void 0 || onClosed();
+    });
+  }
+  dialog.oncancel = event => {
+    event.preventDefault();
+    close();
+  };
+  dialog.addEventListener('click', event => {
+    if (event.target !== dialog) return;
+    const r = dialog.getBoundingClientRect();
+    if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) close();
+  });
+  return close;
+}
+function confirmAction(title, message, action, trigger, accent, onConfirm) {
+  const dialog = document.createElement('dialog');
+  dialog.className = 'tm-confirm-action';
+  dialog.setAttribute('aria-label', title);
+  controls(dialog, accent);
+  sheet('tm-confirm-style', `
+    dialog.tm-confirm-action { box-sizing:border-box; padding:24px; width:min(380px,92vw); margin:auto;
+      color:var(--tm-fg);background:var(--tm-bg);border:1px solid var(--tm-line);border-radius:20px;
+      box-shadow:var(--tm-shadow);font: 15px/1.6 var(--tm-font); }
+    dialog.tm-confirm-action::backdrop { background:#11132570; }
+    dialog.tm-confirm-action strong { font-size:19px; }
+    dialog.tm-confirm-action p { color:var(--tm-muted);margin:12px 0 20px; }
+    dialog.tm-confirm-action footer { display:flex;gap:10px; }
+    dialog.tm-confirm-action button { border:0;border-radius:12px;height:42px;flex:1;background:var(--tm-soft);color:inherit; }
+    dialog.tm-confirm-action button:last-child { background:var(--tm-accent);color:white; }
+  `);
+  dialog.innerHTML = '<strong></strong><p></p><footer><button type="button">取消</button><button type="button"></button></footer>';
+  dialog.querySelector('strong').textContent = title;
+  dialog.querySelector('p').textContent = message;
+  const [cancel, confirm] = dialog.querySelectorAll('button');
+  confirm.textContent = action;
+  const close = modal(dialog, trigger);
+  cancel.onclick = close;
+  confirm.onclick = () => {
+    onConfirm();
+    close();
+  };
+}
+;// ./src/runtime/export.ts
+/** 浏览器没有通知下载完成的统一接口。这里只保证已请求下载。 */
+function saveBlob(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = filename;
+  link.hidden = true;
+  try {
+    document.body.append(link);
+    link.click();
+  } finally {
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 30000);
+  }
+}
+function saveText(text, filename, type = 'text/plain') {
+  saveBlob(new Blob([text], {
+    type: type + ';charset=utf-8'
+  }), filename);
+}
+async function copyText(text) {
+  var _navigator$clipboard;
+  if (!((_navigator$clipboard = navigator.clipboard) !== null && _navigator$clipboard !== void 0 && _navigator$clipboard.writeText)) throw new Error('当前页面不支持复制，请改用下载');
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch {
+    throw new Error('无法写入剪贴板，请允许复制或改用下载');
+  }
+}
+function errorText(error) {
+  return error instanceof Error ? error.message : '操作失败，请重试';
+}
+;// ./src/ui/image-actions.ts
+
+
+
+
+
+
+function imageActions(trigger, entries, filename, excluded = new Set(), onChange) {
+  const items = uniqueImages(entries);
+  if (!items.length) return notice('没有找到可提取的图片', 'error');
+  base_sheet('tm-pictures-css', `
+    .tm-pictures {box-sizing:border-box;padding:22px;border:1px solid var(--tm-line);border-radius:20px;
+      max-height:90vh;overflow:auto;overscroll-behavior:contain;margin:auto;width:min(470px,94vw);
+      font:14px/1.5 var(--tm-font);color:var(--tm-fg);background:var(--tm-bg);box-shadow:var(--tm-shadow)}
+    .tm-pictures::backdrop {background:#11132570}
+    .tm-pictures header,.tm-pictures footer {display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+    .tm-pictures strong {margin-right:auto;font-size:16px}
+    .tm-pictures button {background:var(--tm-soft);color:inherit;min-height:38px;min-width:38px;
+      padding:6px 12px;border:none;border-radius:12px;font:inherit}
+    .tm-pictures .photos {display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));
+      gap:9px;margin:15px 0;max-height:42vh;overflow:auto;padding:4px}
+    .tm-pictures .photos button {position:relative;overflow:hidden;height:78px;padding:0}
+    .tm-pictures .photos img {object-fit:cover;display:block;width:100%;height:100%}
+    .tm-pictures .photos span {position:absolute;bottom:4px;right:4px;padding:1px 7px;border-radius:16px;color:white;background:#171c29bc}
+    .tm-pictures .photos [aria-pressed=true] {outline:2px solid var(--tm-accent);outline-offset:-2px}
+    .tm-pictures .photos [aria-pressed=true] span,.tm-pictures footer button:last-child {background:var(--tm-accent);color:white}
+    .tm-pictures footer button {flex:1 0 auto}
+  `);
+  const dialog = document.createElement('dialog');
+  dialog.className = 'tm-pictures';
+  dialog.setAttribute('aria-label', '提取图片链接');
+  controls_controls(dialog, onChange ? '#12744f' : '#53489c');
+  dialog.innerHTML = `<header><strong aria-live="polite"></strong><button type="button">全选</button>
+    <button type="button">反选</button><button type="button" aria-label="关闭">×</button></header>
+    <div class="photos"></div>
+    <footer><button type="button">复制链接</button><button type="button">复制 Markdown</button>
+    <button type="button">下载链接</button></footer>`;
+  const photos = dialog.querySelector('.photos');
+  const [all, invert, cancel] = dialog.querySelectorAll('header button');
+  const thumbs = items.map(({
+    image,
+    url
+  }, index) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.setAttribute('aria-label', '选择第 ' + (index + 1) + ' 张图片');
+    const preview = document.createElement('img');
+    preview.alt = '';
+    preview.loading = 'lazy';
+    preview.referrerPolicy = 'no-referrer';
+    preview.src = image.currentSrc || image.src || url;
+    button.append(preview, document.createElement('span'));
+    button.onclick = () => {
+      toggle(url);
+      sync();
+    };
+    photos.append(button);
+    return button;
+  });
+  const selection = () => items.map(item => item.url).filter(url => !excluded.has(url));
+  function toggle(url) {
+    if (!excluded.delete(url)) excluded.add(url);
+  }
+  function sync() {
+    thumbs.forEach((button, i) => {
+      const selected = !excluded.has(items[i].url);
+      button.setAttribute('aria-pressed', String(selected));
+      button.querySelector('span').textContent = (selected ? '✓ ' : '') + (i + 1);
+    });
+    dialog.querySelector('strong').textContent = `已选 ${selection().length} / ${items.length}`;
+    onChange === null || onChange === void 0 || onChange();
+  }
+  all.onclick = () => {
+    items.forEach(item => excluded.delete(item.url));
+    sync();
+  };
+  invert.onclick = () => {
+    items.forEach(item => toggle(item.url));
+    sync();
+  };
+  sync();
+  const close = modal(dialog, trigger);
+  cancel.onclick = close;
+  dialog.querySelectorAll('footer button').forEach((button, i) => {
+    button.onclick = async () => {
+      const urls = selection();
+      if (!urls.length) return notice('请先选择图片');
+      button.disabled = true;
+      try {
+        if (i === 2) saveText(imageList(urls), filename);else await copyText(imageList(urls, i === 1));
+        close();
+        notice(i === 2 ? '已请求下载链接' : `已复制 ${urls.length} 张图片的链接`, 'success');
+      } catch (error) {
+        notice(errorText(error), 'error');
+      } finally {
+        button.disabled = false;
+      }
+    };
+  });
+}
+;// ./src/runtime/request.ts
+function abortError() {
+  return new DOMException('操作已取消', 'AbortError');
+}
+
+/** 计时覆盖响应头和正文读取。即使自定义传输忽略 signal，也会及时结束等待。 */
+async function withTimeout(timeout, parent, run) {
+  if (parent !== null && parent !== void 0 && parent.aborted) throw abortError();
+  const controller = new AbortController();
+  let rejectWait;
+  const stopped = new Promise((_, reject) => {
+    rejectWait = reject;
+  });
+  function stop(error) {
+    rejectWait(error);
+    controller.abort();
+  }
+  const cancel = () => stop(abortError());
+  parent === null || parent === void 0 || parent.addEventListener('abort', cancel, {
+    once: true
+  });
+  const timer = window.setTimeout(() => stop(new DOMException('请求超时', 'TimeoutError')), timeout);
+  try {
+    return await Promise.race([stopped, run(controller.signal)]);
+  } finally {
+    window.clearTimeout(timer);
+    parent === null || parent === void 0 || parent.removeEventListener('abort', cancel);
+  }
+}
+function request(url, timeout, signal, read) {
+  return withTimeout(timeout, signal, async child => {
+    const response = await fetch(url, {
+      signal: child
+    });
+    if (!response.ok) throw new Error('HTTP ' + response.status);
+    return read(response);
+  });
+}
+/** 有限并发，保持传入顺序。取消后不再分配任务，调用方可按原顺序列出未完成项。 */
+async function runBatch(items, limit, signal, task, progress) {
+  let cursor = 0,
+    done = 0,
+    failed = 0;
+  const results = items.map(item => ({
+    item,
+    error: '未开始'
+  }));
+  async function worker() {
+    while (!signal.aborted && cursor < items.length) {
+      const index = cursor++;
+      const item = items[index];
+      try {
+        results[index] = {
+          item,
+          value: await task(item, index)
+        };
+      } catch (error) {
+        failed++;
+        results[index] = {
+          item,
+          error: error instanceof Error ? error.message : '下载失败'
+        };
+      }
+      progress(++done, failed);
+    }
+  }
+  await Promise.all(Array.from({
+    length: Math.min(Math.max(1, limit), items.length)
+  }, worker));
+  return results;
+}
+;// ./src/scripts/bilibili-img-extract/markdown.ts
+
+
+
+
+function convertArticleToMarkdown() {
+  var _document$querySelect, _document$querySelect2;
+  const title = ((_document$querySelect = document.querySelector('.opus-module-title__text')) === null || _document$querySelect === void 0 ? void 0 : _document$querySelect.innerText) || ((_document$querySelect2 = document.querySelector('.title')) === null || _document$querySelect2 === void 0 ? void 0 : _document$querySelect2.innerText) || 'Untitled';
+  let markdown = `# ${title}\n\n`;
+  const authorEl = document.querySelector('.opus-module-author__name');
+  const pubDateEl = document.querySelector('.opus-module-author__pub__text');
+  if (authorEl) {
+    markdown += `> 作者：${authorEl.textContent}\n`;
+  }
+  if (pubDateEl) {
+    markdown += `> ${pubDateEl.textContent}\n`;
+  }
+  if (authorEl || pubDateEl) {
+    markdown += '\n';
+  }
+  const articleContainer = document.querySelector('.opus-module-content') || document.querySelector('#article-content');
+  if (!articleContainer) throw new Error('没有找到文章正文');
+  const processInlines = element => {
+    let content = '';
+    for (const child of element.childNodes) {
+      if (child.nodeType === Node.TEXT_NODE) {
+        content += child.textContent;
+      } else if (child.nodeType === Node.ELEMENT_NODE) {
+        const childEl = child;
+        if (childEl.matches('[data-tm-ui], .image-overlay')) continue;
+        const tagName = childEl.tagName.toLowerCase();
+        const innerContent = processInlines(childEl);
+        if (innerContent.trim() === '' && !['br', 'img'].includes(tagName)) {
+          continue;
+        }
+        switch (tagName) {
+          case 'strong':
+          case 's':
+          case 'em':
+          case 'i':
+            {
+              var _innerContent$match, _innerContent$match2;
+              const marker = {
+                strong: '**',
+                s: '~~',
+                em: '*',
+                i: '*'
+              }[tagName] || '';
+              const leadSpace = ((_innerContent$match = innerContent.match(/^\s*/)) === null || _innerContent$match === void 0 ? void 0 : _innerContent$match[0]) || '';
+              const trailSpace = ((_innerContent$match2 = innerContent.match(/\s*$/)) === null || _innerContent$match2 === void 0 ? void 0 : _innerContent$match2[0]) || '';
+              const trimmed = innerContent.trim();
+              if (trimmed) {
+                const finalLeadSpace = leadSpace.length > 0 ? leadSpace : ' ';
+                const finalTrailSpace = trailSpace.length > 0 ? trailSpace : ' ';
+                content += `${finalLeadSpace}${marker}${trimmed}${marker}${finalTrailSpace}`;
+              } else {
+                content += innerContent;
+              }
+              break;
+            }
+          case 'a':
+            if (childEl.querySelector('img')) {
+              content += innerContent;
+            } else {
+              content += `[${innerContent}](${childEl.href})`;
+            }
+            break;
+          case 'br':
+            content += '  \n';
+            break;
+          case 'img':
+            {
+              const src = originalImage(childEl, 'bili');
+              if (src) {
+                content += `<center><img src="${src}" alt="${(childEl.alt || 'image').replace(/"/g, '&quot;')}" referrerpolicy="no-referrer"></center>`;
+              }
+              break;
+            }
+          case 'p':
+          case 'span':
+          case 'div':
+          default:
+            content += innerContent;
+            break;
+        }
+      }
+    }
+    return content;
+  };
+  for (const node of articleContainer.children) {
+    const tagName = node.tagName.toLowerCase();
+    if (node.matches('[data-tm-ui], .image-overlay')) continue;
+    const nodeContent = processInlines(node).replace(/\*\*\s*\*\*/g, '');
+    switch (tagName) {
+      case 'h1':
+        markdown += `## ${nodeContent}\n\n`;
+        break;
+      case 'h2':
+        markdown += `### ${nodeContent}\n\n`;
+        break;
+      case 'h3':
+        markdown += `#### ${nodeContent}\n\n`;
+        break;
+      case 'h4':
+        markdown += `##### ${nodeContent}\n\n`;
+        break;
+      case 'h5':
+      case 'h6':
+        markdown += `###### ${nodeContent}\n\n`;
+        break;
+      case 'p':
+        if (nodeContent.trim() === '') {
+          if (!markdown.endsWith('\n\n') && !markdown.endsWith('\n')) {
+            markdown += '\n';
+          }
+        } else {
+          if (node.style.textAlign === 'center') {
+            markdown += `<center>${nodeContent}</center>\n\n`;
+          } else {
+            markdown += `${nodeContent}\n\n`;
+          }
+        }
+        break;
+      case 'figure':
+        if (node.classList.contains('opus-para-line')) {
+          markdown += '---\n\n';
+        } else {
+          if (nodeContent.trim()) {
+            markdown += `${nodeContent}\n\n`;
+          }
+        }
+        break;
+      case 'div':
+        if (nodeContent.trim()) {
+          markdown += `${nodeContent}\n\n`;
+        }
+        break;
+      case 'ul':
+        {
+          let listContent = '';
+          for (const li of node.querySelectorAll('li')) {
+            listContent += `- ${processInlines(li).replace(/\*\*\s*\*\*/g, '')}\n`;
+          }
+          markdown += `${listContent}\n`;
+          break;
+        }
+      default:
+        if (nodeContent.trim()) {
+          markdown += `${nodeContent}\n\n`;
+        }
+        break;
+    }
+  }
+  return markdown.replace(/(\n{3,})/g, '\n\n').trim();
+}
+;// ./src/scripts/bilibili-img-extract/toolbar.ts
+
+
+
+
+
+
+
+
+
+
+function icon(d) {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" stroke="#233447" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="${d}"/></svg>`;
+  return 'data:image/svg+xml,' + encodeURIComponent(svg);
+}
+const iconExtractLink = icon('M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4');
+const iconCopyLink = icon('M8 8h12v13H8ZM15 5V3H4v13h1');
+const iconDownloadEach = icon('M13 4H3v15h9M3 15l5-6 4 4m6-7v13m-4-4 4 4 4-4');
+const iconDownloadMarkdown = icon('M2 5h20v14H2ZM5 15V9l3 4 3-4v6m6-6v6m-2-2 2 2 2-2');
+const icons = [iconExtractLink, iconCopyLink, iconDownloadEach, iconDownloadMarkdown];
+const labels = ['导出原图链接', '复制原图链接', '逐张下载图片', '下载 Markdown', '管理图片和复制 Markdown'];
+const colors = ['#C7EDCC', '#E3EDCD', '#FFD700', '#ADD8E6', '#e3e8ff'];
+function suffix() {
+  const part = location.pathname.split('/');
+  if (part[1] === 'opus') return '.opus.' + part[2];
+  if (part[1] === 'read') return '.read.' + part[2];
+  if (location.hostname === 't.bilibili.com') return '.t.' + part[1];
+  return '';
+}
+function downloadArticle() {
+  var _document$querySelect;
+  const markdown = convertArticleToMarkdown();
+  const title = (_document$querySelect = document.querySelector('.opus-module-title__text,.title')) === null || _document$querySelect === void 0 ? void 0 : _document$querySelect.innerText.trim().replace(/[\\/:"*?<>|]/g, '_').slice(0, 140);
+  saveText(markdown, (title || 'bili_article' + suffix()) + '.md', 'text/markdown');
+}
+async function download(urls, signal, progress) {
+  const results = await runBatch(urls, 3, signal, async (url, index) => {
+    const blob = await request(url, 30000, signal, res => res.blob());
+    if (signal.aborted || !blob.size || blob.type && !blob.type.startsWith('image/') && blob.type !== 'application/octet-stream') throw new Error('未返回图片');
+    const name = new URL(url).pathname.split('/').pop() || 'image-' + (index + 1);
+    saveBlob(blob, name);
+  }, progress);
+  return results.filter(item => item.error).map(item => item.item);
+}
+function toolbar(target, feed, getImages, excluded, sync) {
+  var _target$querySelector;
+  if (target.querySelector('.tm-bili-tools')) return;
+  const bar = document.createElement('div');
+  bar.className = 'tm-bili-tools';
+  controls_controls(bar, '#168ac4');
+  base_sheet('tm-bili-tools', `
+    .tm-bili-tools {display:flex;gap:5px;align-items:center;flex-wrap:wrap}
+    .tm-bili-tools [data-action] {display:grid;place-items:center;box-sizing:border-box;
+      border:1px solid #17213212;box-shadow:0 2px 6px #101b2c0d;color:#233447;
+      font:600 14px/1.2 system-ui;padding:0;margin:0;border-radius:12px;
+      background-repeat:no-repeat;background-position:center;background-size:22px;width:var(--size);height:var(--size)}
+    .tm-bili-tools [data-busy] {background-image:none!important;font-size:11px}
+  `);
+  bar.style.flexDirection = feed ? 'row' : 'column';
+  const size = ((_target$querySelector = target.querySelector('.toolbar-item, .side-toolbar__action, .bili-dyn-item__action')) === null || _target$querySelector === void 0 ? void 0 : _target$querySelector.clientHeight) || 40;
+  bar.style.setProperty('--size', Math.min(46, Math.max(36, size)) + 'px');
+  const filename = feed ? 'bili_dyn_img_urls.txt' : 'bili_img_urls' + suffix() + '.txt';
+  let outstanding = [];
+  let job;
+  const retry = document.createElement('button');
+  retry.type = 'button';
+  retry.hidden = true;
+  retry.className = 'tm-bili-retry';
+  retry.style.cssText = 'border:0;border-radius:10px;color:#a53229;background:#fee5e1;padding:7px;font-size:12px';
+  const actions = feed ? [0, 1, 4] : location.hostname === 't.bilibili.com' ? [0, 1, 2, 4] : [0, 1, 2, 3, 4];
+  for (const action of actions) {
+    const button = document.createElement('button');
+    if (!feed) button.id = 'btn00' + (action + 1);
+    button.type = 'button';
+    button.dataset.action = String(action);
+    button.setAttribute('aria-label', labels[action]);
+    button.title = labels[action];
+    button.style.backgroundColor = colors[action];
+    if (icons[action]) button.style.backgroundImage = 'url(' + icons[action] + ')';
+    const reset = () => {
+      button.disabled = false;
+      button.title = labels[action];
+      button.textContent = action === 4 ? '•••' : '';
+      button.removeAttribute('data-busy');
+      button.setAttribute('aria-label', labels[action]);
+    };
+    reset();
+    const run = async (failedOnly = false) => {
+      if (job && action === 2) {
+        job.abort();
+        return;
+      }
+      if (button.disabled) return;
+      const entries = getImages();
+      if (action === 4) {
+        imageActions(button, entries, filename, excluded, sync);
+        return;
+      }
+      const urls = failedOnly ? outstanding : uniqueImages(entries).filter(item => !excluded.has(item.url)).map(item => item.url);
+      if (action !== 3 && !urls.length) {
+        notice('请先选择要提取的图片');
+        return;
+      }
+      button.disabled = action !== 2;
+      button.dataset.busy = '';
+      button.textContent = '…';
+      try {
+        if (action === 0) saveText(imageList(urls), filename);
+        if (action === 1) await copyText(imageList(urls));
+        if (action === 3) downloadArticle();
+        if (action === 2) {
+          retry.hidden = true;
+          job = new AbortController();
+          button.title = '取消下载';
+          button.setAttribute('aria-label', button.title);
+          button.textContent = '停止';
+          outstanding = await download(urls, job.signal, n => {
+            button.textContent = n + '/' + urls.length;
+          });
+          if (outstanding.length) {
+            retry.hidden = false;
+            retry.textContent = '重试 ' + outstanding.length;
+            retry.title = '仅重试未下载的图片';
+            notice(`${outstanding.length} 张图片未下载，可单独重试`, 'error');
+            return;
+          }
+        }
+        notice(action === 1 ? `已复制 ${urls.length} 张图片的链接` : '已请求下载', 'success');
+      } catch (error) {
+        notice(errorText(error), 'error');
+      } finally {
+        if (action === 2) job = undefined;
+        reset();
+      }
+    };
+    button.onclick = () => void run();
+    if (action === 2) retry.onclick = () => void run(true);
+    bar.append(button);
+  }
+  bar.append(retry);
+  target.append(bar);
+  return () => {
+    var _job;
+    (_job = job) === null || _job === void 0 || _job.abort();
+    bar.remove();
+  };
+}
 ;// ./src/scripts/bilibili-img-extract/index.ts
 
 
@@ -2704,658 +3412,231 @@ function notice(message, tone = 'info') {
 
 
 
-
-// Bilibili专栏原图链接提取2024改版
-// PC端B站专栏图片默认是经压缩过的webp。此脚本帮助用户点击按钮后获取哔哩哔哩专栏中所有原图的直链，方便使用其他工具批量下载原图。
-
-(function () {
-  'use strict';
-
-  function icon(d) {
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" stroke="#233447" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="${d}"/></svg>`;
-    return 'data:image/svg+xml,' + encodeURIComponent(svg);
-  }
-  const iconExtractLink = icon('M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4');
-  const iconCopyLink = icon('M8 8h12v13H8ZM15 5V3H4v13h1');
-  const iconDownloadEach = icon('M13 4H3v15h9M3 15l5-6 4 4m6-7v13m-4-4 4 4 4-4');
-  const iconDownloadMarkdown = icon('M2 5h20v14H2ZM5 15V9l3 4 3-4v6m6-6v6m-2-2 2 2 2-2');
-  const labels = ['导出原图链接', '复制原图链接', '逐张下载图片', '下载 Markdown'];
-  function feedback(button, text) {
-    notice(text, 'success');
-    button.textContent = '✓';
-    button.title = text;
-    animate(button, [{
-      scale: '.88'
-    }, {
-      scale: '1'
-    }]);
-  }
-  function createButton(targetContainer, showDownloadEach, isHorizontal, showMarkdownButton) {
-    const buttonsContainer = document.createElement('div');
-    buttonsContainer.style.display = 'flex';
-    buttonsContainer.style.flexDirection = isHorizontal ? 'row' : 'column';
-    buttonsContainer.style.alignItems = 'center';
-    const existingItem = targetContainer.querySelector('.toolbar-item, .side-toolbar__action, .bili-dyn-item__action');
-    const height = existingItem ? existingItem.clientHeight : 40;
-    const width = existingItem ? existingItem.clientWidth : 40;
-    const buttonDownload = document.createElement('button');
-    buttonDownload.id = 'btn001';
-    buttonDownload.className = 'toolbar-item';
-    buttonDownload.style.cssText = setButtonStyle('#C7EDCC', width, height, iconExtractLink);
-    buttonDownload.onclick = function () {
-      handleButtonClick(buttonDownload, true);
-    };
-    buttonsContainer.appendChild(buttonDownload);
-    const buttonCopy = document.createElement('button');
-    buttonCopy.id = 'btn002';
-    buttonCopy.className = 'toolbar-item';
-    buttonCopy.style.cssText = setButtonStyle('#E3EDCD', width, height, iconCopyLink);
-    buttonCopy.onclick = function () {
-      handleButtonClick(buttonCopy, false);
-    };
-    buttonsContainer.appendChild(buttonCopy);
-    if (showDownloadEach) {
-      const buttonDownloadEach = document.createElement('button');
-      buttonDownloadEach.id = 'btn003';
-      buttonDownloadEach.className = 'toolbar-item';
-      buttonDownloadEach.style.cssText = setButtonStyle('#FFD700', width, height, iconDownloadEach);
-      buttonDownloadEach.onclick = function () {
-        handleButtonClick(buttonDownloadEach, 'each');
-      };
-      buttonsContainer.appendChild(buttonDownloadEach);
-    }
-    if (showMarkdownButton) {
-      const buttonDownloadMD = document.createElement('button');
-      buttonDownloadMD.id = 'btn004';
-      buttonDownloadMD.className = 'toolbar-item';
-      buttonDownloadMD.style.cssText = setButtonStyle('#ADD8E6', width, height, iconDownloadMarkdown);
-      buttonDownloadMD.onclick = function () {
-        handleMarkdownDownload(buttonDownloadMD);
-      };
-      buttonsContainer.appendChild(buttonDownloadMD);
-    }
-    controls(buttonsContainer, '#168ac4');
-    buttonsContainer.style.gap = '5px';
-    for (const button of buttonsContainer.querySelectorAll('button')) {
-      button.type = 'button';
-      button.title = labels[Number(button.id.slice(-1)) - 1];
-      button.setAttribute('aria-label', button.title);
-    }
-    targetContainer.appendChild(buttonsContainer);
-    animate(buttonsContainer, [{
-      opacity: 0,
-      translate: '0 6px'
-    }, {
-      opacity: 1,
-      translate: '0 0'
-    }]);
-  }
-  function setButtonStyle(backgroundColor, width, height, icon) {
-    return `
-            border-radius: 12px;
-            margin: 0;
-            height: ${Math.min(46, Math.max(36, height))}px;
-            width: ${Math.min(46, Math.max(36, width))}px;
-            padding: 0;
-            background-color: ${backgroundColor};
-            color: #233447;
-            font: 600 13px/1.2 system-ui;
-            overflow: hidden;
-            border: 1px solid #17213212;
-            text-align: center;
-            box-shadow: 0 2px 6px #101b2c0d;
-            background-image: url(${icon});
-            background-size: 22px 22px;
-            background-repeat: no-repeat;
-            background-position: center;
-        `;
-  }
-  function urlGetAllModes(button, mode) {
-    const modes = [1, 2, 3, 4, 5];
-    let urlList = [];
-    let modeFound = false;
-    for (const m of modes) {
-      const {
-        selector,
-        attribute
-      } = getSelectorAndAttributeByMode(m);
-      const imgList = document.querySelectorAll(selector);
-      if (imgList.length > 0) {
-        modeFound = true;
-        imgList.forEach(item => {
-          let text = item.getAttribute(attribute);
-          if (!text) {
-            const imgElement = item.querySelector('img');
-            if (imgElement) {
-              text = imgElement.getAttribute('src');
-            }
-          }
-          if (text && (text.includes('.jpg') || text.includes('.png') || text.includes('.webp') || text.includes('.jpeg') || text.includes('.gif') || text.includes('.bmp'))) {
-            if (text.startsWith('//')) {
-              text = 'https:' + text;
-            }
-            text = text.split('@')[0];
-            if (!text.includes('/face') && !text.includes('/garb')) {
-              urlList.push(text);
-            }
-          }
-        });
-      }
-    }
-    urlList = Array.from(new Set(urlList));
-    const selectedUrls = getSelectedUrls();
-    if (!modeFound) {
-      alert('在正文中似乎并没有获取到图片……');
-      button.textContent = '—';
-    } else {
-      const urlStr = (mode === 'each' ? urlList : selectedUrls).join('\n');
-      const urlCount = (mode === 'each' ? urlList : selectedUrls).length;
-      if (mode === true) {
-        downloadTxt('bili_img_urls', urlStr);
-        feedback(button, `已提取${urlCount}张`);
-      } else if (mode === false) {
-        copyToClipboard(urlStr);
-        feedback(button, `已复制${urlCount}张`);
-      } else if (mode === 'each') {
-        downloadEachImage(selectedUrls);
-        feedback(button, '正在下载');
-      }
-    }
-  }
-  function getSelectorAndAttributeByMode(mode) {
-    switch (mode) {
-      case 1:
-        return {
-          selector: '#article-content img[data-src].normal-img',
-          attribute: 'data-src'
-        };
-      case 2:
-        return {
-          selector: '#article-content p.normal-img img',
-          attribute: 'src'
-        };
-      case 3:
-        return {
-          selector: 'div.opus-module-content img',
-          attribute: 'src'
-        };
-      case 4:
-        return {
-          selector: '.dyn-card-opus__pics img',
-          attribute: 'src'
-        };
-      case 5:
-        return {
-          selector: 'div.opus-para-pic',
-          attribute: ''
-        };
-      default:
-        alert('传入模式参数错误！');
-        return {
-          selector: '',
-          attribute: ''
-        };
-    }
-  }
-  function downloadTxt(filename, text) {
-    const currentUrl = window.location.href;
-    let customFilename = filename;
-    if (currentUrl.includes('/opus/')) {
-      const opusId = currentUrl.match(/\/opus\/(\d+)/);
-      if (opusId && opusId[1]) {
-        customFilename = `bili_img_urls.opus.${opusId[1]}.txt`;
-      }
-    } else if (currentUrl.includes('/read/cv')) {
-      const cvId = currentUrl.match(/\/read\/cv(\d+)/);
-      if (cvId && cvId[1]) {
-        customFilename = `bili_img_urls.read.cv${cvId[1]}.txt`;
-      }
-    } else if (currentUrl.includes('t.bilibili.com/')) {
-      const tId = currentUrl.match(/t\.bilibili\.com\/(\d+)/);
-      if (tId && tId[1]) {
-        customFilename = `bili_img_urls.t.${tId[1]}.txt`;
-      }
-    } else {
-      customFilename = `${filename}.txt`;
-    }
-    const pom = document.createElement('a');
-    pom.setAttribute('href', 'data:text/plain;charset=utf-8,' + encodeURIComponent(text));
-    pom.setAttribute('download', customFilename);
-    pom.click();
-  }
-  function downloadEachImage(urls) {
-    urls.forEach((url, index) => {
-      setTimeout(() => {
-        const link = document.createElement('a');
-        fetch(url).then(response => response.blob()).then(blob => {
-          const blobUrl = URL.createObjectURL(blob);
-          link.href = blobUrl;
-          link.download = url.split('/').pop() || 'image';
-          document.body.appendChild(link);
-          link.click();
-          document.body.removeChild(link);
-          URL.revokeObjectURL(blobUrl);
-        }).catch(e => console.error('Download failed:', e));
-      }, index * 100);
-    });
-  }
-  function copyToClipboard(text) {
-    navigator.clipboard.writeText(text).then(() => {
-      console.log('Text copied to clipboard');
-    }).catch(err => {
-      console.error('Failed to copy text: ', err);
-    });
-  }
-  function handleDynamicItem(item) {
-    const footer = item.querySelector('.bili-dyn-item__footer');
-    const action = footer ? footer.querySelector('.bili-dyn-item__action') : null;
-    if (footer && action && !footer.querySelector('button')) {
-      createButton(footer, false, true, false);
-      const buttonDownload = footer.querySelector('#btn001');
-      const buttonCopy = footer.querySelector('#btn002');
-      buttonDownload.onclick = () => {
-        buttonDownload.disabled = true;
-        buttonDownload.style.backgroundColor = '#FDE6E0';
-        buttonDownload.style.backgroundImage = 'none';
-        extractDynamicImages(item, true, buttonDownload);
-      };
-      buttonCopy.onclick = () => {
-        buttonCopy.disabled = true;
-        buttonCopy.style.backgroundColor = '#FDE6E0';
-        buttonCopy.style.backgroundImage = 'none';
-        extractDynamicImages(item, false, buttonCopy);
-      };
-    }
-  }
-  function extractDynamicImages(item, download, button) {
-    const imgList = item.querySelectorAll('.bili-album__preview__picture__img img, img');
-    const urlSet = new Set();
-    imgList.forEach(img => {
-      let src = img.getAttribute('src');
-      if (src) {
-        if (src.startsWith('//')) {
-          src = 'https:' + src;
-        }
-        const baseUrl = src.split('@')[0];
-        if (!baseUrl.includes('/face') && !baseUrl.includes('/garb')) {
-          urlSet.add(baseUrl);
-        }
-      }
-    });
-    const urlStr = Array.from(urlSet).join('\n');
-    if (download) {
-      downloadTxt('bili_dyn_img_urls', urlStr);
-      feedback(button, '已整理');
-    } else {
-      copyToClipboard(urlStr);
-      feedback(button, '已复制');
-    }
-  }
-  function observeDocument() {
-    const observer = new MutationObserver(mutations => {
-      mutations.forEach(mutation => {
-        mutation.addedNodes.forEach(node => {
-          if (node.nodeType === 1 && node.matches('.bili-dyn-list__item')) {
-            handleDynamicItem(node);
-          }
-        });
+const post = '.bili-dyn-list__item';
+const articleImages = ['#article-content img.normal-img', '#article-content p.normal-img img', '#article-content figure img', '.opus-para-pic img', '.opus-module-content img', '.dyn-card-opus__pics img', '.bili-album__preview__picture__img img'].join(',');
+const pictures = '.bili-album__preview__picture__img img,.dyn-card-opus__pics img,.opus-para-pic img,.bili-album img';
+const space = location.hostname === 'space.bilibili.com';
+const bars = '.side-toolbar__box,.side-toolbar';
+const interested = [post, bars, '.bili-dyn-item__footer', 'img'].join(',');
+function gallery(scope, feed) {
+  const excluded = new Set();
+  const decorations = new Map();
+  let target = null;
+  let removeBar;
+  function images() {
+    const content = feed ? scope : scope.querySelector('#article-content,.opus-module-content') || scope;
+    let nodes = content.querySelectorAll(feed ? pictures : articleImages);
+    if (feed && !nodes.length) nodes = scope.querySelectorAll('img');
+    const result = [];
+    for (const image of nodes) {
+      if (image.closest('.tm-bili-tools,.tm-pictures,.bili-avatar,.bili-dyn-avatar,.emoji,.opus-text-rich-emoji,.reply-wrap,.reply-list,.comment-container,.bili-dyn-item__footer')) continue;
+      if (feed && image.closest(post) !== scope) continue;
+      const url = originalImage(image, 'bili');
+      if (url) result.push({
+        image,
+        url
       });
-    });
-    observer.observe(document.body, {
-      childList: true,
-      subtree: true
-    });
+    }
+    return result;
   }
-  function addSelectionFeatures() {
-    const imageElements = document.querySelectorAll('#article-content img[data-src].normal-img, #article-content p.normal-img img, div.opus-para-pic');
-    imageElements.forEach(imgElement => {
-      const overlay = document.createElement('div');
-      overlay.classList.add('image-overlay');
-      overlay.style.cssText = `
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            z-index: 9;
-            cursor: pointer;
-        `;
-      const checkbox = document.createElement('button');
-      checkbox.type = 'button';
-      checkbox.className = 'image-checkbox';
-      checkbox.setAttribute('aria-label', '选择原图');
-      checkbox.setAttribute('aria-pressed', 'true');
-      checkbox.textContent = '✓';
-      controls(checkbox, '#148459');
-      base_sheet('tm-bili-check', `
-        button.image-checkbox[data-tm-ui] { position:absolute;right:9px;bottom:9px;display:grid;place-items:center;
-          border:2px solid white;border-radius:50%;width:28px;height:28px;z-index:10;padding:0;
-          font:600 17px/1 system-ui;color:white;background:#148459;box-shadow:0 2px 8px #0002; }
-        button.image-checkbox[data-tm-ui][aria-pressed=false] { background:#20242b8c; }
-      `);
-      checkbox.onclick = e => {
-        e.preventDefault();
-        e.stopPropagation();
-        overlay.click();
-      };
-      imgElement.dataset.selected = 'true';
-      let parentElement = imgElement.parentNode;
-      if (imgElement.classList.contains('opus-para-pic')) {
-        parentElement = imgElement;
+  function sync() {
+    for (const {
+      mark,
+      url
+    } of decorations.values()) {
+      const selected = !excluded.has(url);
+      if (mark.getAttribute('aria-pressed') === String(selected)) continue;
+      mark.setAttribute('aria-pressed', String(selected));
+      mark.textContent = selected ? '✓' : '';
+    }
+  }
+  function remove(image) {
+    var _item$overlay;
+    const item = decorations.get(image);
+    item.mark.remove();
+    (_item$overlay = item.overlay) === null || _item$overlay === void 0 || _item$overlay.remove();
+    if (item.positioned && item.host.style.position === 'relative') item.host.style.removeProperty('position');
+    decorations.delete(image);
+  }
+  function refresh() {
+    var _target;
+    const next = feed ? scope.querySelector('.bili-dyn-item__footer') : scope.querySelector(location.pathname.includes('/read/cv') ? '.side-toolbar' : '.side-toolbar__box');
+    if (target !== next || !((_target = target) !== null && _target !== void 0 && _target.querySelector('.tm-bili-tools'))) {
+      var _removeBar;
+      (_removeBar = removeBar) === null || _removeBar === void 0 || _removeBar();
+      target = next;
+      removeBar = target ? toolbar(target, feed, images, excluded, sync) : undefined;
+    }
+    const list = target ? images() : [];
+    const current = new Set(list.map(item => item.image));
+    for (const image of decorations.keys()) if (!current.has(image)) remove(image);
+    for (const {
+      image,
+      url
+    } of list) {
+      const host = image.closest('.opus-para-pic') || image.parentElement;
+      if (!host) continue;
+      const previous = decorations.get(image);
+      const single = host.querySelectorAll('img').length === 1;
+      if ((previous === null || previous === void 0 ? void 0 : previous.host) === host && previous.single === single && previous.mark.isConnected && (!previous.overlay || previous.overlay.isConnected)) {
+        previous.url = url;
+        continue;
       }
-      parentElement.style.position = 'relative';
-      parentElement.appendChild(overlay);
-      parentElement.appendChild(checkbox);
-      overlay.addEventListener('click', function (event) {
+      if (previous) remove(image);
+      const mark = document.createElement('button');
+      mark.type = 'button';
+      mark.className = 'image-checkbox';
+      mark.setAttribute('aria-label', '选择原图');
+      controls_controls(mark, '#148459');
+      const positioned = single && getComputedStyle(host).position === 'static' && !host.style.position;
+      if (positioned) host.style.position = 'relative';
+      const toggle = event => {
+        var _decorations$get;
         event.preventDefault();
         event.stopPropagation();
-        const isSelected = imgElement.dataset.selected === 'true';
-        imgElement.dataset.selected = isSelected ? 'false' : 'true';
-        checkbox.setAttribute('aria-pressed', String(!isSelected));
-        checkbox.textContent = isSelected ? '' : '✓';
-        animate(checkbox, [{
-          scale: '.75'
+        const key = (_decorations$get = decorations.get(image)) === null || _decorations$get === void 0 ? void 0 : _decorations$get.url;
+        if (!key) return;
+        if (!excluded.delete(key)) excluded.add(key);
+        sync();
+        animate(mark, [{
+          scale: '.8'
         }, {
-          scale: '1.12'
+          scale: '1.1'
         }, {
           scale: '1'
-        }], 230);
+        }], 220);
+      };
+      mark.onclick = toggle;
+      let overlay;
+      // 保留专栏整张点选，动态卡片只接管勾选按钮，避免遮挡原站操作。
+      if (!feed && single && !host.matches('#article-content,.opus-module-content,.dyn-card-opus__pics')) {
+        overlay = document.createElement('div');
+        overlay.className = 'image-overlay';
+        overlay.style.cssText = 'position:absolute;inset:0;z-index:9;cursor:pointer';
+        overlay.onclick = toggle;
+        host.append(overlay);
+      }
+      if (single) host.append(mark);else {
+        mark.classList.add('tm-inline-check');
+        image.after(mark);
+      }
+      decorations.set(image, {
+        host,
+        mark,
+        overlay,
+        url,
+        positioned,
+        single
       });
-    });
+    }
+    sync();
   }
-  function getSelectedUrls() {
-    const selectedUrls = [];
-    const imageElements = document.querySelectorAll('#article-content img[data-src].normal-img, #article-content p.normal-img img, div.opus-para-pic');
-    imageElements.forEach(imgElement => {
-      if (imgElement.dataset.selected === 'true') {
-        let src = null;
-        if (imgElement.classList.contains('opus-para-pic')) {
-          const img = imgElement.querySelector('img');
-          if (img) {
-            src = img.getAttribute('src');
-          }
-        } else {
-          src = imgElement.getAttribute('src') || imgElement.dataset.src || null;
-        }
-        if (src) {
-          if (src.startsWith('//')) {
-            src = 'https:' + src;
-          }
-          src = src.split('@')[0];
-          if (!src.includes('/face') && !src.includes('/garb')) {
-            selectedUrls.push(src);
-          }
-        }
+  return {
+    refresh,
+    dispose() {
+      var _removeBar2;
+      (_removeBar2 = removeBar) === null || _removeBar2 === void 0 || _removeBar2();
+      for (const image of decorations.keys()) remove(image);
+    }
+  };
+}
+ready(() => {
+  base_sheet('tm-bili-check', `
+    button.image-checkbox[data-tm-ui] {position:absolute;right:9px;bottom:9px;display:grid;place-items:center;
+      border:2px solid white;border-radius:50%;width:28px;height:28px;z-index:10;padding:0;
+      font:600 17px/1 system-ui;color:white;background:#148459;box-shadow:0 2px 8px #0002}
+    button.image-checkbox[data-tm-ui][aria-pressed=false] {background:#20242b8c}
+    button.image-checkbox.tm-inline-check[data-tm-ui] {position:relative;display:inline-grid;vertical-align:bottom;margin-left:-28px}
+  `);
+  const groups = new Map();
+  const dirty = new Set();
+  let route = location.pathname;
+  let cards = space || !document.querySelector(bars);
+  let frame = 0;
+  function scan() {
+    frame = 0;
+    const nextCards = space || !document.querySelector(bars);
+    const reset = route !== location.pathname || nextCards !== cards;
+    cards = nextCards;
+    for (const [root, group] of groups) {
+      if (!root.isConnected || reset) {
+        group.dispose();
+        groups.delete(root);
       }
-    });
-    return selectedUrls;
-  }
-  function handleButtonClick(button, mode) {
-    const selectedUrls = getSelectedUrls();
-    if (selectedUrls.length === 0) {
-      button.disabled = true;
-      button.style.backgroundColor = '#FDE6E0';
-      button.style.backgroundImage = 'none';
-      button.textContent = '—';
-      notice('请先选择要提取的图片');
-      setTimeout(() => {
-        button.disabled = false;
-        button.style.backgroundColor = '';
-        button.style.backgroundImage = `url(${mode === true ? iconExtractLink : mode === false ? iconCopyLink : iconDownloadEach})`;
-        button.style.cssText = setButtonStyle(mode === true ? '#C7EDCC' : mode === false ? '#E3EDCD' : '#FFD700', button.clientWidth, button.clientHeight, mode === true ? iconExtractLink : mode === false ? iconCopyLink : iconDownloadEach);
-        button.innerHTML = '';
-      }, 3000);
-    } else {
-      button.disabled = true;
-      button.style.backgroundColor = '#FDE6E0';
-      button.style.backgroundImage = 'none';
-      button.textContent = '…';
-      urlGetAllModes(button, mode);
     }
+    if (reset) {
+      route = location.pathname;
+      dirty.add(document);
+      document.querySelectorAll(post).forEach(node => dirty.add(node));
+    }
+    for (const root of dirty) {
+      if (!root.isConnected || (root === document ? space : !cards)) continue;
+      let group = groups.get(root);
+      if (!group) groups.set(root, group = gallery(root, root !== document));
+      group.refresh();
+    }
+    dirty.clear();
   }
-  function downloadMd(filename, text) {
-    var _document$querySelect, _document$querySelect2;
-    const currentUrl = window.location.href;
-    let customFilename = filename;
-    let articleTitle = ((_document$querySelect = document.querySelector('.opus-module-title__text')) === null || _document$querySelect === void 0 ? void 0 : _document$querySelect.innerText) || ((_document$querySelect2 = document.querySelector('.title')) === null || _document$querySelect2 === void 0 ? void 0 : _document$querySelect2.innerText) || '';
-    articleTitle = articleTitle.replace(/[\\/:"*?<>|]/g, '_');
-    if (currentUrl.includes('/opus/')) {
-      const opusId = currentUrl.match(/\/opus\/(\d+)/);
-      if (opusId && opusId[1]) {
-        customFilename = `${articleTitle || `bili_article.opus.${opusId[1]}`}.md`;
+  function mark(element) {
+    const item = element.closest(post);
+    if (item && cards) dirty.add(item);else dirty.add(document);
+  }
+  const observer = new MutationObserver(records => {
+    let clean = false;
+    for (const record of records) {
+      const parent = record.target;
+      if (!(parent instanceof Element) || parent.closest('.tm-pictures,.tm-bili-tools,.image-checkbox')) continue;
+      if (record.type === 'attributes') {
+        if (parent.matches('img')) mark(parent);
+        continue;
       }
-    } else if (currentUrl.includes('/read/cv')) {
-      const cvId = currentUrl.match(/\/read\/cv(\d+)/);
-      if (cvId && cvId[1]) {
-        customFilename = `${articleTitle || `bili_article.read.cv${cvId[1]}`}.md`;
-      }
-    } else {
-      customFilename = `${articleTitle || filename}.md`;
-    }
-    const pom = document.createElement('a');
-    pom.setAttribute('href', 'data:text/markdown;charset=utf-8,' + encodeURIComponent(text));
-    pom.setAttribute('download', customFilename);
-    pom.click();
-  }
-  function convertArticleToMarkdown() {
-    var _document$querySelect3, _document$querySelect4;
-    const title = ((_document$querySelect3 = document.querySelector('.opus-module-title__text')) === null || _document$querySelect3 === void 0 ? void 0 : _document$querySelect3.innerText) || ((_document$querySelect4 = document.querySelector('.title')) === null || _document$querySelect4 === void 0 ? void 0 : _document$querySelect4.innerText) || 'Untitled';
-    let markdown = `# ${title}\n\n`;
-    const authorEl = document.querySelector('.opus-module-author__name');
-    const pubDateEl = document.querySelector('.opus-module-author__pub__text');
-    if (authorEl) {
-      markdown += `> 作者：${authorEl.textContent}\n`;
-    }
-    if (pubDateEl) {
-      markdown += `> ${pubDateEl.textContent}\n`;
-    }
-    if (authorEl || pubDateEl) {
-      markdown += '\n';
-    }
-    const articleContainer = document.querySelector('.opus-module-content.opus-paragraph-children') || document.querySelector('#article-content');
-    if (!articleContainer) return markdown;
-    const processInlines = element => {
-      let content = '';
-      for (const child of element.childNodes) {
-        if (child.nodeType === Node.TEXT_NODE) {
-          content += child.textContent;
-        } else if (child.nodeType === Node.ELEMENT_NODE) {
-          const childEl = child;
-          const tagName = childEl.tagName.toLowerCase();
-          const innerContent = processInlines(childEl);
-          if (innerContent.trim() === '' && !['br', 'img'].includes(tagName)) {
-            continue;
-          }
-          switch (tagName) {
-            case 'strong':
-            case 's':
-            case 'em':
-            case 'i':
-              {
-                var _innerContent$match, _innerContent$match2;
-                const marker = {
-                  strong: '**',
-                  s: '~~',
-                  em: '*',
-                  i: '*'
-                }[tagName] || '';
-                const leadSpace = ((_innerContent$match = innerContent.match(/^\s*/)) === null || _innerContent$match === void 0 ? void 0 : _innerContent$match[0]) || '';
-                const trailSpace = ((_innerContent$match2 = innerContent.match(/\s*$/)) === null || _innerContent$match2 === void 0 ? void 0 : _innerContent$match2[0]) || '';
-                const trimmed = innerContent.trim();
-                if (trimmed) {
-                  const finalLeadSpace = leadSpace.length > 0 ? leadSpace : ' ';
-                  const finalTrailSpace = trailSpace.length > 0 ? trailSpace : ' ';
-                  content += `${finalLeadSpace}${marker}${trimmed}${marker}${finalTrailSpace}`;
-                } else {
-                  content += innerContent;
-                }
-                break;
-              }
-            case 'a':
-              if (childEl.querySelector('img')) {
-                content += innerContent;
-              } else {
-                content += `[${innerContent}](${childEl.href})`;
-              }
-              break;
-            case 'br':
-              content += '  \n';
-              break;
-            case 'img':
-              {
-                let src = (childEl.src || childEl.dataset.src || '').split('@')[0];
-                if (src.startsWith('//')) {
-                  src = 'https:' + src;
-                }
-                if (src) {
-                  content += `<center><img src="${src}" alt="${childEl.alt || 'image'}" referrerpolicy="no-referrer"></center>`;
-                }
-                break;
-              }
-            case 'p':
-            case 'span':
-            case 'div':
-            default:
-              content += innerContent;
-              break;
-          }
+      for (const added of record.addedNodes) visitMatches(added, interested, mark);
+      for (const node of record.removedNodes) {
+        if (node instanceof Element && (node.matches(interested + ',.tm-bili-tools,.image-checkbox') || node.querySelector(interested))) {
+          clean = true;
+          mark(parent);
         }
       }
-      return content;
-    };
-    for (const node of articleContainer.children) {
-      const tagName = node.tagName.toLowerCase();
-      const nodeContent = processInlines(node).replace(/\*\*\s*\*\*/g, '');
-      switch (tagName) {
-        case 'h1':
-          markdown += `## ${nodeContent}\n\n`;
-          break;
-        case 'h2':
-          markdown += `### ${nodeContent}\n\n`;
-          break;
-        case 'h3':
-          markdown += `#### ${nodeContent}\n\n`;
-          break;
-        case 'h4':
-          markdown += `##### ${nodeContent}\n\n`;
-          break;
-        case 'h5':
-        case 'h6':
-          markdown += `###### ${nodeContent}\n\n`;
-          break;
-        case 'p':
-          if (nodeContent.trim() === '') {
-            if (!markdown.endsWith('\n\n') && !markdown.endsWith('\n')) {
-              markdown += '\n';
-            }
-          } else {
-            if (node.style.textAlign === 'center') {
-              markdown += `<center>${nodeContent}</center>\n\n`;
-            } else {
-              markdown += `${nodeContent}\n\n`;
-            }
-          }
-          break;
-        case 'figure':
-          if (node.classList.contains('opus-para-line')) {
-            markdown += '---\n\n';
-          } else {
-            if (nodeContent.trim()) {
-              markdown += `${nodeContent}\n\n`;
-            }
-          }
-          break;
-        case 'div':
-          if (nodeContent.trim()) {
-            markdown += `${nodeContent}\n\n`;
-          }
-          break;
-        case 'ul':
-          {
-            let listContent = '';
-            for (const li of node.querySelectorAll('li')) {
-              listContent += `- ${processInlines(li).replace(/\*\*\s*\*\*/g, '')}\n`;
-            }
-            markdown += `${listContent}\n`;
-            break;
-          }
-        default:
-          if (nodeContent.trim()) {
-            markdown += `${nodeContent}\n\n`;
-          }
-          break;
-      }
     }
-    return markdown.replace(/(\n{3,})/g, '\n\n').trim();
-  }
-  function handleMarkdownDownload(button) {
-    button.disabled = true;
-    button.style.backgroundColor = '#FDE6E0';
-    button.style.backgroundImage = 'none';
-    button.textContent = '…';
-    try {
-      const markdownContent = convertArticleToMarkdown();
-      if (markdownContent && markdownContent.trim() !== '') {
-        downloadMd('bili_article', markdownContent);
-        button.textContent = '✓';
-        notice('已请求下载 Markdown', 'success');
-      } else {
-        button.textContent = '—';
-        notice('内容为空，请前往新版页面');
-      }
-    } catch (e) {
-      console.error('Markdown conversion failed:', e);
-      button.textContent = '!';
-      notice('生成失败', 'error');
-    }
-    setTimeout(() => {
-      button.disabled = false;
-      button.style.cssText = setButtonStyle('#ADD8E6', button.clientWidth, button.clientHeight, iconDownloadMarkdown);
-      button.innerHTML = '';
-    }, 3000);
-  }
-  if (window.location.href.includes('space.bilibili.com') && window.location.href.includes('dynamic')) {
-    observeDocument();
-  } else if (window.location.href.includes('read/cv')) {
-    const observer = new MutationObserver(function (mutations, me) {
-      const toolbar = document.querySelector('.side-toolbar');
-      if (toolbar) {
-        createButton(toolbar, false, false, true);
-        addSelectionFeatures();
-        me.disconnect();
-      }
-    });
-    observer.observe(document.body, {
-      childList: true,
-      subtree: true
-    });
-  } else if (window.location.href.includes('opus/')) {
-    const observerOpus = new MutationObserver(function (mutations, me) {
-      const toolbarOpus = document.querySelector('.side-toolbar__box');
-      if (toolbarOpus) {
-        const showDownloadEach = window.location.href.includes('opus/');
-        createButton(toolbarOpus, showDownloadEach, false, true);
-        addSelectionFeatures();
-        me.disconnect();
-      }
-    });
-    observerOpus.observe(document.body, {
-      childList: true,
-      subtree: true
-    });
-  } else if (window.location.href.includes('t.bilibili.com')) {
-    const observerT = new MutationObserver(function (mutations, me) {
-      const toolbarT = document.querySelector('.side-toolbar__box');
-      if (toolbarT) {
-        createButton(toolbarT, true, false, false);
-        me.disconnect();
-      }
-    });
-    observerT.observe(document.body, {
-      childList: true,
-      subtree: true
-    });
-  }
-})();
+    if (!frame && (clean || dirty.size || route !== location.pathname)) frame = requestAnimationFrame(scan);
+  });
+  observer.observe(document.body, {
+    childList: true,
+    subtree: true,
+    attributes: true,
+    attributeFilter: ['src', 'data-src', 'data-original', 'data-lazy-src', 'data-url', 'srcset']
+  });
+  dirty.add(document);
+  if (cards) document.querySelectorAll(post).forEach(node => dirty.add(node));
+  scan();
+  window.addEventListener('pagehide', event => {
+    if (event.persisted) return;
+    observer.disconnect();
+    cancelAnimationFrame(frame);
+    for (const group of groups.values()) group.dispose();
+  });
+});
 /******/ })()
 ;
+/*!
+core-js
+Copyright (c) 2014-2025 Denis Pushkarev, 2025 CoreJS Company
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+*/

@@ -2,17 +2,78 @@ import { sheet } from './base';
 import { controls } from './controls';
 import { panelMotion } from './motion';
 
-/** 原生模态层负责焦点、Esc 与背景隔离，关闭动画结束后再释放焦点。 */
-export function modal(dialog: HTMLDialogElement, trigger: Element | null)
+/** 由调用者决定何时开始、结束动画。图库和表单共用模态层的键盘与焦点管理。 */
+export function presentDialog(dialog: HTMLDialogElement, dismiss: () => void, transparent = false)
 {
-  document.body.append(dialog);
-  dialog.showModal();
+  if (typeof dialog.showModal === 'function')
+  {
+    document.body.append(dialog);
+    dialog.showModal();
+    return () =>
+    {
+      if (dialog.open) dialog.close();
+      dialog.remove();
+    };
+  }
+
+  const previous = document.activeElement;
+  const backdrop = document.createElement('div');
+  backdrop.setAttribute('data-tm-backdrop','');
+  backdrop.style.cssText = 'position:fixed;top:0;bottom:0;left:0;right:0;z-index:2147483646;display:flex;overflow:auto';
+  if (!transparent) backdrop.style.background = '#11132570';
+  dialog.setAttribute('role', 'dialog');
+  dialog.setAttribute('aria-modal', 'true');
+  dialog.open = true;
+  dialog.setAttribute('open', '');
+  dialog.style.display = 'block';
+  backdrop.append(dialog);
+  document.body.append(backdrop);
+  backdrop.onclick = event => { if (event.target === backdrop) dismiss(); };
+  const focusable = () => Array.from(dialog.querySelectorAll<HTMLElement>(
+    'button:enabled,input:enabled,select:enabled,textarea:enabled,a[href],[tabindex="0"]',
+  )).filter(el => el.getClientRects().length);
+  function onKey(event: KeyboardEvent)
+  {
+    if (event.key !== 'Escape' && event.key !== 'Tab') return;
+    const layers = document.querySelectorAll('[data-tm-backdrop]');
+    if (layers[layers.length - 1] !== backdrop) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    if (event.key === 'Escape') return dismiss();
+    const items = focusable();
+    const current = items.indexOf(document.activeElement as HTMLElement);
+    const step = event.shiftKey ? -1 : 1;
+    const next = current < 0 ? (event.shiftKey ? items.length - 1 : 0) : (current + step + items.length) % items.length;
+    items[next]?.focus({preventScroll:true});
+  }
+  document.addEventListener('keydown', onKey, true);
+  focusable()[0]?.focus({ preventScroll:true });
+  return () =>
+  {
+    document.removeEventListener('keydown', onKey, true);
+    dialog.open = false;
+    dialog.removeAttribute('open');
+    dialog.remove();
+    backdrop.remove();
+    if (previous instanceof HTMLElement && previous.isConnected) previous.focus({ preventScroll:true });
+  };
+}
+
+export function modal(dialog: HTMLDialogElement, trigger: Element | null, onClosed?: () => void)
+{
+  let closing = false;
+  const release = presentDialog(dialog, close);
   panelMotion(dialog, trigger);
   function close()
   {
-    if (dialog.inert || !dialog.open) return;
+    if (closing) return;
+    closing = true;
     dialog.inert = true;
-    panelMotion(dialog, trigger, true, () => { dialog.close(); dialog.remove(); });
+    panelMotion(dialog, trigger, true, () =>
+    {
+      release();
+      onClosed?.();
+    });
   }
   dialog.oncancel = event => { event.preventDefault(); close(); };
   dialog.addEventListener('click', event =>

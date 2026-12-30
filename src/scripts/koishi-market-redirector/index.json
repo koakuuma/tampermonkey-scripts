@@ -1,8 +1,8 @@
 {
   "name": "Koishi Market Registry Redirector",
   "namespace": "https://github.com/shangxueink",
-  "version": "4.9.0",
-  "description": "将 Koishi 市场注册表请求重定向到多个备用镜像源，支持自动重试、单独配置每个镜像源的代理请求解决CORS问题，并修复时间显示问题，镜像地址可点击复制，增加返回顶部按钮。",
+  "version": "4.10.0",
+  "description": "校验 Koishi 市场镜像，支持竞速或按序请求、代理总开关、来源状态、搜索增强和时间显示优化。",
   "author": "shangxueink",
   "license": "MIT",
   "match": [

@@ -1,6 +1,8 @@
 import { sheet } from '../../ui/base';
-import { controls, spotlight } from '../../ui/controls';
+import { controls, spotlight, switches } from '../../ui/controls';
 import { animate, panelMotion } from '../../ui/motion';
+import { observeLayout, ready } from '../../runtime/dom';
+import { notice } from '../../ui/notice';
 import { counter } from '../../ui/counter';
 
 // ASMR音频声道控制脚本
@@ -17,7 +19,10 @@ import { counter } from '../../ui/counter';
   let merger: ChannelMergerNode | null = null;
   let gainNodeLeft: GainNode | null = null;
   let gainNodeRight: GainNode | null = null;
-  let currentAudioElement: HTMLAudioElement | null = null;
+  const sources = new WeakMap<HTMLAudioElement, MediaElementAudioSourceNode>();
+  let original = false;
+  let noBoost = false;
+  let reversed: boolean | undefined;
 
   // 声道控制参数
   let leftVolume = 1.0;    // 左声道音量 (0-1)
@@ -74,6 +79,7 @@ import { counter } from '../../ui/counter';
     panel.id = 'channel-control-panel-wrapper';
     panel.hidden = true;
     controls(panel, '#00a58e');
+    switches(panel);
     panel.setAttribute('role', 'dialog');
     panel.setAttribute('aria-label', '声道控制');
     sheet('channel-control-styles', `
@@ -98,6 +104,9 @@ import { counter } from '../../ui/counter';
       #channel-control-panel input:active::-webkit-slider-thumb { scale:1.16; }
       #channel-control-panel #swap-channel-btn { flex:1.6; background:#087e71; color:white; }
       #channel-control-panel #swap-channel-btn[aria-pressed=true] { background:#c84050; }
+      #channel-control-panel #compare-original[aria-pressed=true] { background:#1969ab;color:white; }
+      #channel-control-panel .options { display:flex; align-items:center; gap:14px; }
+      #channel-control-panel .options label { justify-content:flex-start; gap:0; }
       #channel-control-panel small { color:var(--tm-muted); font-size:12px; }
     `);
     panel.innerHTML = `
@@ -105,7 +114,9 @@ import { counter } from '../../ui/counter';
         <header>声道控制<button type="button" aria-label="关闭"><svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M3 3l10 10M13 3L3 13"/></svg></button></header>
         <div class="routes" aria-live="polite"><span><b style="color:#2196f3">L</b><span></span></span><span><b style="color:#ed941b">R</b><span></span></span></div>
         <footer><button id="swap-channel-btn" type="button">交换左右声道</button><button type="button">重置</button></footer>
-        <small>平衡与音量按输出耳侧生效。重置后左右等增益。</small>
+        <div class="options"><button type="button" id="compare-original">原声对比</button>
+          <label><input id="no-boost" type="checkbox">平衡不放大</label></div>
+        <small class="gain-info"></small>
       </div>`;
     const footer = panel.querySelector('footer')!;
     const routing = panel.querySelector<HTMLElement>('.routes')!;
@@ -119,12 +130,16 @@ import { counter } from '../../ui/counter';
     });
     spotlight(routing);
     panel.querySelector('header button')!.addEventListener('click', () => setPanel(false));
-    footer.firstElementChild!.addEventListener('click', () => { isSwapped = !isSwapped; sync(); });
+    const compare = panel.querySelector<HTMLButtonElement>('#compare-original')!;
+    const limit = panel.querySelector<HTMLInputElement>('#no-boost')!;
+    compare.onclick = () => { original = !original; sync(); };
+    limit.onchange = () => { noBoost = limit.checked; original = false; sync(); };
+    footer.firstElementChild!.addEventListener('click', () => { original = false; isSwapped = !isSwapped; sync(); });
     footer.lastElementChild!.addEventListener('click', () =>
     {
       balance = 0;
       leftVolume = rightVolume = 1;
-      isSwapped = false;
+      isSwapped = original = noBoost = false;
       sync();
     });
     const sliders = [
@@ -141,7 +156,7 @@ import { counter } from '../../ui/counter';
       const output = block.querySelector('output')!;
       const label = output.querySelector('span')!;
       output.append(item.count.el);
-      input.oninput = () => { item.update(input.valueAsNumber / 100); sync(); };
+      input.oninput = () => { original = false; item.update(input.valueAsNumber / 100); sync(); };
       footer.before(block);
       return (n: number) =>
       {
@@ -158,17 +173,24 @@ import { counter } from '../../ui/counter';
     function sync()
     {
       const labels = routing.querySelectorAll('span > span');
-      const left = isSwapped ? '→ 右耳' : '→ 左耳';
+      const swapped = !original && isSwapped;
+      const left = swapped ? '→ 右耳' : '→ 左耳';
       if (labels[0].textContent !== left)
       {
         labels[0].textContent = left;
-        labels[1].textContent = isSwapped ? '→ 左耳' : '→ 右耳';
+        labels[1].textContent = swapped ? '→ 左耳' : '→ 右耳';
         animate(routing, [{ scale: '.96', opacity: .6 }, { scale: '1', opacity: 1 }]);
       }
       const { finalLeftGain, finalRightGain } = outputGains();
-      gains[0].set(Math.round((isSwapped ? finalRightGain : finalLeftGain) * 1000) / 10);
-      gains[1].set(Math.round((isSwapped ? finalLeftGain : finalRightGain) * 1000) / 10);
-      footer.firstElementChild!.setAttribute('aria-pressed', String(isSwapped));
+      gains[0].set(Math.round((swapped ? finalRightGain : finalLeftGain) * 1000) / 10);
+      gains[1].set(Math.round((swapped ? finalLeftGain : finalRightGain) * 1000) / 10);
+      footer.firstElementChild!.setAttribute('aria-pressed', String(swapped));
+      compare.setAttribute('aria-pressed', String(original));
+      compare.textContent = original ? '恢复调节' : '原声对比';
+      limit.checked = noBoost;
+      panel.querySelector('.gain-info')!.textContent = original ? '正在对比原声，调节值已保留。'
+        : Math.max(finalLeftGain, finalRightGain) > 1 ? '当前增益超过 100%，可开启“平衡不放大”减少峰值失真。'
+        : '平衡与音量按输出耳侧生效。重置后左右等增益。';
       sliders[0](balance);
       sliders[1](leftVolume);
       sliders[2](rightVolume);
@@ -188,131 +210,81 @@ import { counter } from '../../ui/counter';
     return panel;
   }
 
-  // 初始化音频处理
-  function initAudioProcessing(audioElement: HTMLAudioElement)
+
+  function initAudioProcessing(element: HTMLAudioElement)
   {
     try
     {
-      // 如果已经初始化过，先清理
-      if (audioContext && sourceNode)
+      if (!audioContext)
       {
-        cleanupAudioProcessing();
+        const context = new (window.AudioContext || (window as any).webkitAudioContext)() as AudioContext;
+        splitter = context.createChannelSplitter(2);
+        merger = context.createChannelMerger(2);
+        gainNodeLeft = context.createGain();
+        gainNodeRight = context.createGain();
+        gainNodeLeft.connect(merger, 0, 0);
+        gainNodeRight.connect(merger, 0, 1);
+        merger.connect(context.destination);
+        audioContext = context;
+        applyAudioSettings();
       }
-
-      // 创建音频上下文
-      audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
-
-      // 创建源节点
-      sourceNode = audioContext.createMediaElementSource(audioElement);
-
-      // 创建声道分离器（将立体声分离为左右声道）
-      splitter = audioContext.createChannelSplitter(2);
-
-      // 创建声道合并器（将左右声道合并回立体声）
-      merger = audioContext.createChannelMerger(2);
-
-      // 创建增益节点用于控制音量
-      gainNodeLeft = audioContext.createGain();
-      gainNodeRight = audioContext.createGain();
-
-      // 连接节点：音频源 -> 分离器
-      sourceNode.connect(splitter);
-
-      // 应用当前设置
-      applyAudioSettings();
-
-      // 连接到输出
-      merger.connect(audioContext.destination);
-
-      currentAudioElement = audioElement;
-
-      console.log('音频处理初始化成功');
-    } catch (error)
+      // 断开节点并不会解除媒体元素和来源的绑定。切回旧元素必须复用首次创建的节点。
+      let next = sources.get(element);
+      if (!next)
+      {
+        next = audioContext.createMediaElementSource(element);
+        sources.set(element, next);
+      }
+      if (next !== sourceNode)
+      {
+        sourceNode?.disconnect();
+        next.connect(splitter!);
+        sourceNode = next;
+      }
+      if (audioContext.state === 'suspended' && 'createMediaStreamSource' in audioContext)
+        void audioContext.resume().catch(() => notice('请点击播放器恢复音频', 'info'));
+    }
+    catch (error)
     {
-      console.error('音频处理初始化失败:', error);
+      console.error('音频处理初始化失败', error);
+      notice('音频处理不可用，请检查播放器状态', 'error');
     }
   }
 
-  // 应用音频设置
-  function applyAudioSettings()
-  {
-    if (!splitter || !merger || !gainNodeLeft || !gainNodeRight) return;
-
-    // 断开所有连接
-    splitter.disconnect();
-    gainNodeLeft.disconnect();
-    gainNodeRight.disconnect();
-
-    const { finalLeftGain, finalRightGain } = outputGains();
-    // 设置增益值
-    gainNodeLeft.gain.value = finalLeftGain;
-    gainNodeRight.gain.value = finalRightGain;
-
-    // 根据是否反转来连接声道
-    if (isSwapped)
-    {
-      // 反转模式：左->右，右->左
-      splitter.connect(gainNodeLeft, 1);  // 右声道数据 -> 左增益节点
-      splitter.connect(gainNodeRight, 0); // 左声道数据 -> 右增益节点
-      gainNodeLeft.connect(merger, 0, 0);  // 左增益 -> 左输出
-      gainNodeRight.connect(merger, 0, 1); // 右增益 -> 右输出
-    } else
-    {
-      // 正常模式：左->左，右->右
-      splitter.connect(gainNodeLeft, 0);   // 左声道数据 -> 左增益节点
-      splitter.connect(gainNodeRight, 1);  // 右声道数据 -> 右增益节点
-      gainNodeLeft.connect(merger, 0, 0);  // 左增益 -> 左输出
-      gainNodeRight.connect(merger, 0, 1); // 右增益 -> 右输出
-    }
-
-  }
-
-  // 保持原来的平衡曲线。音量按输出端生效，不把两路信号互相混合。
   function outputGains()
   {
+    if (original) return { finalLeftGain: 1, finalRightGain: 1 };
+    const maximum = noBoost ? 1 : 1.5;
     return {
-      finalLeftGain: leftVolume * (balance < 0 ? 1 - balance * 0.5 : 1 - balance),
-      finalRightGain: rightVolume * (balance > 0 ? 1 + balance * 0.5 : 1 + balance),
+      finalLeftGain: leftVolume * Math.min(maximum, balance < 0 ? 1 - balance * 0.5 : 1 - balance),
+      finalRightGain: rightVolume * Math.min(maximum, balance > 0 ? 1 + balance * 0.5 : 1 + balance),
     };
   }
 
-  // 清理音频处理
-  function cleanupAudioProcessing()
+  function applyAudioSettings()
   {
-    if (sourceNode)
+    if (!splitter || !gainNodeLeft || !gainNodeRight || !audioContext) return;
+    const { finalLeftGain, finalRightGain } = outputGains();
+    const swapped = !original && isSwapped;
+    const context = audioContext;
+    function setGain(param: AudioParam, gain: number)
     {
-      sourceNode.disconnect();
-      sourceNode = null;
+      if (!sourceNode || context.state !== 'running') { param.value = gain; return; }
+      const now = context.currentTime;
+      const start = param.value;
+      param.cancelScheduledValues(now);
+      param.setValueAtTime(start, now);
+      param.linearRampToValueAtTime(gain, now + .014);
     }
-    if (splitter)
-    {
-      splitter.disconnect();
-      splitter = null;
-    }
-    if (gainNodeLeft)
-    {
-      gainNodeLeft.disconnect();
-      gainNodeLeft = null;
-    }
-    if (gainNodeRight)
-    {
-      gainNodeRight.disconnect();
-      gainNodeRight = null;
-    }
-    if (merger)
-    {
-      merger.disconnect();
-      merger = null;
-    }
-    if (audioContext)
-    {
-      audioContext.close();
-      audioContext = null;
-    }
-    currentAudioElement = null;
+    setGain(gainNodeLeft.gain, finalLeftGain);
+    setGain(gainNodeRight.gain, finalRightGain);
+    if (swapped === reversed) return;
+    splitter.disconnect();
+    splitter.connect(gainNodeLeft, swapped ? 1 : 0);
+    splitter.connect(gainNodeRight, swapped ? 0 : 1);
+    reversed = swapped;
   }
 
-  // 监听音频元素并插入按钮和面板
   function observeAudioElements()
   {
     const triggerButton = createTriggerButton();
@@ -336,13 +308,13 @@ import { counter } from '../../ui/counter';
       {
         const icons = row.querySelectorAll('.material-icons');
         const hasPlayControls = Array.from(icons).some(icon =>
-          ['skip_previous', 'skip_next', 'pause', 'play_arrow', 'replay_5', 'forward_30'].includes(icon.textContent?.trim() || '')
+          ['skip_previous', 'skip_next', 'pause', 'play_arrow', 'replay_5', 'forward_30'].indexOf(icon.textContent?.trim() || '') !== -1
         );
 
         if (hasPlayControls)
         {
           controlRow = row;
-          console.log('找到播放控制栏（通过图标匹配）');
+
           break;
         }
       }
@@ -382,13 +354,12 @@ import { counter } from '../../ui/counter';
             controlRow.parentNode.appendChild(centerRow);
           }
 
-          console.log('声道控制按钮已成功插入到播放器（移动端居中）');
         }
         else
         {
           // PC端：直接追加到播放控制按钮组的最后
           controlRow.appendChild(triggerButton);
-          console.log('声道控制按钮已成功插入到播放器（PC端）');
+
         }
 
         buttonInserted = true;
@@ -402,90 +373,32 @@ import { counter } from '../../ui/counter';
 
       document.body.appendChild(panel);
       panelInserted = true;
-      console.log('声道控制面板已成功插入到页面');
+
     };
 
-    // 检查音频元素的函数
-    const checkAudioElements = () =>
+    function played(event: Event)
     {
-      const audioElements = document.querySelectorAll('audio');
-
-      if (audioElements.length > 0)
-      {
-        // 尝试插入按钮和面板
-        insertButtonToPlayer();
-        insertPanelToPage();
-
-        audioElements.forEach((audio) =>
-        {
-          // 监听播放事件
-          if (!audio.dataset.channelControlListenerAdded)
-          {
-            audio.addEventListener('play', () =>
-            {
-              console.log('检测到音频播放');
-
-              // 初始化音频处理
-              if (!sourceNode || currentAudioElement !== audio)
-              {
-                initAudioProcessing(audio);
-              }
-            });
-
-            audio.addEventListener('pause', () =>
-            {
-              console.log('音频暂停');
-            });
-
-            audio.addEventListener('ended', () =>
-            {
-              console.log('音频播放结束');
-            });
-
-            audio.dataset.channelControlListenerAdded = 'true';
-          }
-        });
-      }
-    };
-
-    // 立即检查一次
-    checkAudioElements();
-
-    // 使用 MutationObserver 监听 DOM 变化
-    const observer = new MutationObserver(records =>
+      if (event.target instanceof HTMLAudioElement) initAudioProcessing(event.target);
+    }
+    document.addEventListener('play', played, true);
+    const disconnect = observeLayout(document.body, () =>
     {
-      if (records.some(record => !panel.contains(record.target))) checkAudioElements();
+      if (!document.querySelector('audio')) return;
+      insertButtonToPlayer();
+      insertPanelToPage();
     });
-
-    observer.observe(document.body, {
-      childList: true,
-      subtree: true
-    });
-
-    // 定期检查（作为备用方案）
-    const timer = window.setInterval(() => { if (!document.hidden) checkAudioElements(); }, 2000);
+    const playing = Array.from(document.querySelectorAll('audio')).find(audio => !audio.paused);
+    if (playing) initAudioProcessing(playing);
     window.addEventListener('pagehide', event =>
     {
       if (event.persisted) return;
-      observer.disconnect();
-      clearInterval(timer);
-    }, { once: false });
+      disconnect();
+      document.removeEventListener('play', played, true);
+      sourceNode?.disconnect();
+      merger?.disconnect();
+      if (audioContext && audioContext.state !== 'closed') void audioContext.close().catch(() => {});
+    });
   }
 
-  // 页面加载完成后初始化
-  if (document.readyState === 'loading')
-  {
-    document.addEventListener('DOMContentLoaded', observeAudioElements);
-  } else
-  {
-    observeAudioElements();
-  }
-
-  // 页面卸载时清理
-  window.addEventListener('beforeunload', () =>
-  {
-    cleanupAudioProcessing();
-  });
-
-  console.log('ASMR声道控制脚本已加载');
+  ready(observeAudioElements);
 })();

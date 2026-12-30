@@ -1,3 +1,4 @@
+import { packageName } from '../../runtime/npm';
 import { sheet } from '../../ui/base';
 
 // NPM Code Tab Redirector
@@ -20,31 +21,21 @@ import { sheet } from '../../ui/base';
       }
     `);
 
-  function extractPackageName(): string | null
+  document.addEventListener('click', event =>
   {
-    const match = window.location.pathname.match(/^\/package\/(.+)/);
-    if (!match) return null;
-    // 去掉末尾可能的斜杠，但保留 @scope/package 中的斜杠
-    return match[1].replace(/\/$/, '');
-  }
+    if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.shiftKey || event.altKey || event.metaKey) return;
+    if (!(event.target instanceof Element)) return;
+    const link = event.target.closest<HTMLAnchorElement>('a[href]');
+    if (!link || link.hasAttribute('download') || (link.target && link.target !== '_self') ||
+        link.origin !== location.origin || link.username || link.password) return;
 
-  function handleCodeTabClick(e: MouseEvent): void
-  {
-    const target = e.target as HTMLElement;
-    const codeLink = target.closest('a[href*="activeTab=code"]');
+    // 浏览器已经分离了查询和片段，避免匹配其他参数里嵌套的 Code 地址。
+    if (new URL(link.href).searchParams.get('activeTab') !== 'code') return;
+    const name = packageName(location.pathname);
+    if (!name || packageName(link.pathname) !== name) return;
 
-    if (codeLink)
-    {
-      const packageName = extractPackageName();
-      if (packageName)
-      {
-        e.preventDefault();
-        e.stopPropagation();
-        const redirectUrl = `https://koakuuma.github.io/npm-package-editor/?npmpackagename=${encodeURIComponent(packageName)}`;
-        window.location.href = redirectUrl;
-      }
-    }
-  }
-
-  document.addEventListener('click', handleCodeTabClick, true);
+    event.preventDefault();
+    event.stopPropagation();
+    location.href = 'https://koakuuma.github.io/npm-package-editor/?npmpackagename=' + encodeURIComponent(name);
+  }, true);
 })();

@@ -1,27 +1,11 @@
 # Koishi Forum Discourse Reacter
 
-## 简介
+在 [Koishi 论坛](https://forum.koishi.xyz/latest) 顶部增加爱心按钮。
 
-这是一个为 Koishi 论坛（<https://forum.koishi.xyz/latest>）设计的用户脚本，通过长按爱心按钮快速为当前帖子的所有可点赞内容点赞。
+- **单击**进入按最新时间排序的未读列表，键盘聚焦后也可按 Enter。
+- **按住约半秒**后，爱心变红。脚本处理当前话题已挂载且允许点赞的帖子，显示已确认与待确认数量。页面新出现的帖子也会纳入。
+- **松开即停**。指针移出、触摸取消、窗口失焦、页面隐藏或离开话题也会停止。已经发出的操作不会撤回。
 
-## 使用方法
+同一次长按中，相同帖子最多触发一次。帖子按钮重绘时仍按帖子 ID 去重。尚未确认的操作在下一次手动长按时有 10 秒保护时间，脚本不会自动重试。
 
-1. 安装 Tampermonkey 或其他用户脚本管理器
-2. 安装本脚本
-3. 访问 Koishi 论坛的任意页面
-4. 在页面顶部找到爱心按钮
-5. **单击**按钮：跳转到未读帖子页面
-6. **长按**按钮：开始为当前帖子所有可点赞内容点赞（爱心变红）
-7. **松开**按钮：停止点赞（爱心恢复空心）
-
-## 许可证
-
-MIT License
-
-## 作者
-
-shangxueink
-
-## 问题反馈
-
-如有问题或建议，请访问：<https://github.com/koakuuma/tampermonkey-scripts/issues>
+作者 shangxueink · MIT License · [反馈问题](https://github.com/koakuuma/tampermonkey-scripts/issues)

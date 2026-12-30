@@ -1,8 +1,8 @@
 {
   "name": "Koishi Forum Discourse Reacter",
   "namespace": "https://github.com/shangxueink",
-  "version": "0.6.0",
-  "description": "长按爱心按钮为 Koishi 论坛的当前帖子所有可点赞内容点赞，松开停止",
+  "version": "0.7.0",
+  "description": "短按查看未读内容，长按处理当前话题的可点赞帖子，支持取消、去重和计数。",
   "author": "shangxueink",
   "license": "MIT",
   "match": "https://forum.koishi.xyz/*",
@@ -13,5 +13,6 @@
   "prod": {
     "downloadURL": "https://raw.githubusercontent.com/koakuuma/tampermonkey-scripts/refs/heads/main/dist/koishi-forum-discourse-reacter.js",
     "updateURL": "https://raw.githubusercontent.com/koakuuma/tampermonkey-scripts/refs/heads/main/dist/koishi-forum-discourse-reacter.js"
-  }
+  },
+  "run-at": "document-idle"
 }
