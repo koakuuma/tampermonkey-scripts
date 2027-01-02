@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         X (Twitter) 视频双击全屏
 // @namespace    https://github.com/shangxueink
-// @version      1.7.2
+// @version      1.7.3
 // @description  双击视频全屏开声、退出静音。首页自动开播和自动播放声音可分别设置，默认静音，单独记住暂停。图片与 GIF 支持滑动、缩放、拖出关闭及可调预加载，侧栏推荐可选隐藏。
 // @author       shangxueink
 // @license      MIT
@@ -3508,7 +3508,14 @@ function installHomeSidebar() {
         (_finishHistory3 = finishHistory) === null || _finishHistory3 === void 0 || _finishHistory3();
         if (valid() && !activeSurface()) {
           restorePosition();
-          requestAnimationFrame(restorePosition);
+          const {
+            scrollX,
+            scrollY
+          } = window;
+          requestAnimationFrame(() => {
+            // 只补偿退出全屏后的布局变化。用户已经滚到下一条时尊重新位置。
+            if (window.scrollX === scrollX && window.scrollY === scrollY) restorePosition();
+          });
           keepPlayback(video, wasPaused);
           returnToFeed(root, video);
         }

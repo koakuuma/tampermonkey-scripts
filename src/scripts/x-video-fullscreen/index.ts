@@ -330,7 +330,12 @@ import { installHomeSidebar } from './sidebar';
         if (valid() && !activeSurface())
         {
           restorePosition();
-          requestAnimationFrame(restorePosition);
+          const { scrollX, scrollY } = window;
+          requestAnimationFrame(() =>
+          {
+            // 只补偿退出全屏后的布局变化。用户已经滚到下一条时尊重新位置。
+            if (window.scrollX === scrollX && window.scrollY === scrollY) restorePosition();
+          });
           keepPlayback(video, wasPaused);
           returnToFeed(root, video);
         }

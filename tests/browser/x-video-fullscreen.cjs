@@ -259,6 +259,27 @@ module.exports = (test, assert) => {
     await playing(page,b,true);
     assert.equal(await isMuted(page,b),false);
   });
+  test('退出全屏后立即滚到下一条，下一帧的位置校正不能把页面拉回去', timeline, async ({page}) => {
+    await playing(page,'#post-7 video',true);
+    // 排除浏览器后退时自行滚动的影响，只验证脚本的延迟校正。
+    await page.evaluate(() => { history.scrollRestoration = 'manual'; });
+    await page.dblclick('#post-7 video');
+    const screen = page.locator('[data-xfs-screen]');
+    await screen.evaluate(root => {
+      // 在同步恢复和下一帧之间滚动，避免依赖测试机的帧率。
+      const observer = new MutationObserver(() => {
+        observer.disconnect();
+        window.scrollTo(0,document.body.scrollHeight);
+      });
+      observer.observe(root,{attributes:true,attributeFilter:['data-xfs-screen']});
+    });
+    await screen.locator('.picture').dblclick();
+    await screen.waitFor({state:'detached'});
+    await frames(page);
+    assert.equal(await page.locator('#post-8 video').evaluate(v => v.getBoundingClientRect().top < innerHeight),true);
+    await playing(page,'#post-8 video',true);
+    await playing(page,'#post-7 video',false);
+  });
   test('新版首页的透明按钮双击进出全屏，保留播放和声音策略，放行原生控件', {
     ...setup,html:'<article><a href="/demo/status/7"><time>时间</time></a>' + groupVideo(7) + '</article>',
   },async ({page}) => {
