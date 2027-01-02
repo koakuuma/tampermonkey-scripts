@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         X (Twitter) 视频双击全屏
 // @namespace    https://github.com/shangxueink
-// @version      1.6.0
-// @description  双击视频全屏开声、退出静音。首页自动播放可跨标签同步，单独记住暂停。图片与 GIF 支持滑动、缩放、拖出关闭及可调预加载，侧栏推荐可选隐藏。
+// @version      1.7.2
+// @description  双击视频全屏开声、退出静音。首页自动开播和自动播放声音可分别设置，默认静音，单独记住暂停。图片与 GIF 支持滑动、缩放、拖出关闭及可调预加载，侧栏推荐可选隐藏。
 // @author       shangxueink
 // @license      MIT
 // @match        https://x.com/*
@@ -234,18 +234,24 @@ function onStorageChange(update) {
 // 只同步明确选择的偏好。音量、手势和每条推文的暂停状态属于当前标签页。
 const keys = {
   autoplay: 'x-media.autoplay',
+  autosound: 'x-media.auto-sound',
   sidebar: 'x-media.hide-sidebar',
   preload: 'x-media.preload'
 };
+const switches = ['autoplay', 'autosound', 'sidebar'];
 const changes = new EventTarget();
 function parseRange(value) {
   return value === 'current' || value === 'adjacent' ? value : 'all';
 }
 function readSwitch(key) {
-  return readValue(keys[key]) === 'off' ? 'off' : 'on';
+  const value = readValue(keys[key]);
+  if (value === 'on' || value === 'off') return value;
+  // 首次使用、存储被禁用或配置损坏时，首页都保持静音。
+  return key === 'autosound' ? 'off' : 'on';
 }
 const state = {
   autoplay: readSwitch('autoplay'),
+  autosound: readSwitch('autosound'),
   sidebar: readSwitch('sidebar'),
   preload: parseRange(readValue(keys.preload))
 };
@@ -256,10 +262,11 @@ function update(key, value, persist = false) {
   changes.dispatchEvent(new Event(key));
 }
 onStorageChange(changed => {
-  for (const key of ['autoplay', 'sidebar']) if (changed === null || changed === keys[key]) update(key, readSwitch(key));
+  for (const key of switches) if (changed === null || changed === keys[key]) update(key, readSwitch(key));
   if (changed === null || changed === keys.preload) update('preload', parseRange(readValue(keys.preload)));
 });
 const autoplayEnabled = () => state.autoplay === 'on';
+const autoSoundEnabled = () => state.autosound === 'on';
 const hideSidebar = () => state.sidebar === 'on';
 const preloadDistance = () => state.preload === 'current' ? 0 : state.preload === 'adjacent' ? 1 : Infinity;
 function onPreferenceChange(key, listener, signal) {
@@ -269,6 +276,7 @@ function onPreferenceChange(key, listener, signal) {
 }
 const settingsRows = `
   <button type="button" role="switch" class="autoplay">自动开播</button>
+  <button type="button" role="switch" class="autosound" aria-label="首页自动播放声音" title="只影响首页视频，双击全屏仍会开声">自动播放声音</button>
   <button type="button" role="switch" class="sidebar">隐藏侧栏推荐</button>
   <div class="preload" role="group" aria-label="图片预加载">
     <div>图片预加载</div>
@@ -279,7 +287,7 @@ const settingsRows = `
     </div>
   </div>`;
 function bindSettings(menu, signal) {
-  for (const key of ['autoplay', 'sidebar']) {
+  for (const key of switches) {
     const button = menu.querySelector('.' + key);
     const sync = () => button.setAttribute('aria-checked', String(state[key] === 'on'));
     button.onclick = () => update(key, state[key] === 'on' ? 'off' : 'on', true);
@@ -434,6 +442,33 @@ const chromeStyle = `
   }
   @media(prefers-reduced-motion:reduce) { *,*::before,*::after { transition:none !important; } }
 `;
+;// ./src/scripts/x-video-fullscreen/player-dom.ts
+const player_dom_POST = 'article, [role="article"], [data-testid="tweet"]';
+const player_dom_PLAYER = '[data-testid="videoPlayer"]';
+const MEDIA_LINK = 'a[href*="/photo/"], a[href*="/video/"]';
+const TILE = `[data-testid="tweetPhoto"], ${MEDIA_LINK}`;
+const PICTURE_BUTTON = 'button[aria-hidden="true"][tabindex="-1"]';
+const GROUP = '[role="group"][data-press-control], [role="group"][aria-label]';
+
+// 新版时间线的 video 和透明点击层并排挂在同一个容器内。只认当前帖中
+// 包含事件目标的那一层，不能把整条推文或同帖的另一个视频放大全屏。
+function groupPlayer(target) {
+  const group = target.closest(GROUP);
+  if (!(group !== null && group !== void 0 && group.closest(player_dom_POST))) return null;
+  const video = target instanceof HTMLVideoElement ? target : Array.from(group.querySelectorAll('video')).find(item => {
+    var _item$parentElement;
+    return (_item$parentElement = item.parentElement) === null || _item$parentElement === void 0 ? void 0 : _item$parentElement.contains(target);
+  });
+  const root = video === null || video === void 0 ? void 0 : video.parentElement;
+  if (!root || !group.hasAttribute('data-press-control') && !root.querySelector(PICTURE_BUTTON)) return null;
+  return root;
+}
+function findPlayer(target) {
+  return target.closest(player_dom_PLAYER) || target.closest('[data-testid="videoComponent"]') || groupPlayer(target);
+}
+function feedPlayer(target) {
+  return findPlayer(target) || target.closest(TILE);
+}
 ;// ./src/ui/base.ts
 // 各用户脚本独立构建。选择器只覆盖显式标记的控件，不改写宿主页面的通用样式。
 const base_motion = {
@@ -458,6 +493,7 @@ function base_sheet(id, css) {
   (document.head || document.documentElement).append(style);
 }
 ;// ./src/scripts/x-video-fullscreen/player-controls.ts
+
 
 
 
@@ -488,11 +524,8 @@ function togglePlay(video) {
 }
 
 // 首页只在当前视频上方挂一个独立设置入口，避开原生进度条、音量、清晰度和全屏按钮。
-function settingsRoot(anchor) {
-  return anchor.closest('[data-testid="videoPlayer"]') || anchor.closest('[data-testid="videoComponent"], [data-testid="tweetPhoto"], a[href*="/video/"], a[href*="/photo/"]');
-}
 function mountFeedSettings(anchor) {
-  const root = settingsRoot(anchor);
+  const root = feedPlayer(anchor);
   if (!root || root instanceof HTMLVideoElement) return;
   const host = document.createElement('div');
   const lifetime = new AbortController();
@@ -501,7 +534,8 @@ function mountFeedSettings(anchor) {
     mode: 'open'
   });
   base_sheet('x-video-feed-settings', `
-    [data-testid="videoPlayer"], [data-testid="videoComponent"] { touch-action:manipulation; }
+    [data-testid="videoPlayer"], [data-testid="videoComponent"],
+    [role="group"][data-press-control] ${PICTURE_BUTTON} { touch-action:manipulation; }
     [data-xfs-gear] { position:absolute; z-index:5; pointer-events:auto; }
     [data-xfs-return] > [data-xfs-gear], [data-xfs-screen] [data-xfs-gear] { display:none !important; }
     @media (hover:hover) and (pointer:fine) {
@@ -566,7 +600,7 @@ function mountFeedSettings(anchor) {
   root.append(host);
   size.observe(root);
   return {
-    attached: () => host.isConnected && host.parentElement === root && settingsRoot(anchor) === root,
+    attached: () => host.isConnected && host.parentElement === root && feedPlayer(anchor) === root,
     dispose() {
       size.disconnect();
       lifetime.abort();
@@ -663,7 +697,7 @@ function mountControls({
   const mirror = get('.mirror');
   const captions = get('.captions');
   const screen = get('.screen button');
-  const post = root.closest('article,[data-testid="tweet"]');
+  const post = root.closest(player_dom_POST);
   const title = (post === null || post === void 0 || (_post$querySelector = post.querySelector('[data-testid="tweetText"]')) === null || _post$querySelector === void 0 ? void 0 : _post$querySelector.textContent) || (post === null || post === void 0 || (_post$querySelector2 = post.querySelector('[data-testid="User-Name"]')) === null || _post$querySelector2 === void 0 ? void 0 : _post$querySelector2.textContent) || video.title;
   get('.title').textContent = (title === null || title === void 0 ? void 0 : title.trim()) || '';
   get('.screen .tip').textContent = (inline ? '全屏' : '退出全屏') + ' (f)';
@@ -942,9 +976,8 @@ function mountControls({
 
 
 
-const feed_playback_PLAYER = '[data-testid="videoPlayer"],[data-testid="videoComponent"],[data-testid="tweetPhoto"],a[href*="/video/"],a[href*="/photo/"]';
+
 const DIALOG = '[role="dialog"],dialog';
-const feed_playback_POST = 'article,[data-testid="tweet"]';
 const PLAY = '[data-testid="playButton"]';
 const CANDIDATE = 'video,' + PLAY;
 const CONTROL = 'button,[role="button"],[role="slider"],input[type="range"],' + PLAY;
@@ -953,7 +986,7 @@ const isHome = () => location.pathname === '/home' || location.pathname === '/';
 // 优先用推文和媒体位置作键，避免虚拟列表重建后误播同一条，或复用节点时暂停另一条。
 function mediaKey(element) {
   var _post$querySelector, _status$pathname$spli;
-  const post = element.closest(feed_playback_POST);
+  const post = element.closest(player_dom_POST);
   const link = element.closest('a[href*="/status/"]');
   const status = link || (post === null || post === void 0 || (_post$querySelector = post.querySelector('time')) === null || _post$querySelector === void 0 ? void 0 : _post$querySelector.closest('a')) || (post === null || post === void 0 ? void 0 : post.querySelector('a[href*="/status/"]'));
   const [id, type, position] = (status === null || status === void 0 || (_status$pathname$spli = status.pathname.split('/status/')[1]) === null || _status$pathname$spli === void 0 ? void 0 : _status$pathname$spli.split('/')) || [];
@@ -962,8 +995,8 @@ function mediaKey(element) {
   const video = element instanceof HTMLVideoElement ? element : undefined;
   if (id && post) {
     // 播放按钮会随控制栏显隐，不能把它和同一播放器的 video 算作两条。
-    const players = post.querySelectorAll('[data-testid="videoPlayer"]');
-    const player = element.closest('[data-testid="videoPlayer"]');
+    const players = post.querySelectorAll(player_dom_PLAYER);
+    const player = element.closest(player_dom_PLAYER);
     if (player) return id + ':slot:' + Array.from(players).indexOf(player);
     const entries = post.querySelectorAll(video ? 'video' : PLAY);
     return id + ':slot:' + Array.from(entries).indexOf(element);
@@ -974,7 +1007,9 @@ function installFeedPlayback(fullscreen) {
   let current;
   let settingsFor;
   let settings;
-  let preferredVolume = 0;
+  // 音量可沿用，手动开声或静音只覆盖当前视频，不改变齿轮中的首页偏好。
+  let lastVolume = 0;
+  let manualSound;
   let pinned = false;
   let manuallyPlaying;
   let justReturned;
@@ -1015,7 +1050,8 @@ function installFeedPlayback(fullscreen) {
   }
   function rememberSound(video, on = !video.muted && video.volume > 0) {
     if (blocked() || video !== current || readGif(video)) return;
-    preferredVolume = on ? video.volume || .25 : 0;
+    manualSound = on;
+    if (on) lastVolume = video.volume || .25;
     justReturned = undefined;
     mutedFallback = false;
     volumeSyncUntil = performance.now() + 500;
@@ -1026,7 +1062,8 @@ function installFeedPlayback(fullscreen) {
     if (!isHome()) return;
     const key = mediaKey(video);
     const wasPaused = paused.has(key);
-    const sound = preferredVolume;
+    const sound = manualSound;
+    const volume = lastVolume;
     const manual = manuallyPlaying;
     const muted = justReturned;
     const fallback = mutedFallback;
@@ -1035,7 +1072,8 @@ function installFeedPlayback(fullscreen) {
       if (key !== mediaKey(video)) return;
       if (wasPaused) paused.add(key);else paused.delete(key);
       if (((_intent = intent) === null || _intent === void 0 ? void 0 : _intent.video) === video) intent = undefined;
-      preferredVolume = sound;
+      manualSound = sound;
+      lastVolume = volume;
       manuallyPlaying = manual;
       justReturned = muted;
       mutedFallback = fallback;
@@ -1051,7 +1089,9 @@ function installFeedPlayback(fullscreen) {
     if (!event.isTrusted || blocked() || !(event.target instanceof Element)) return;
     if (event.target.closest('[data-xfs-gear],[data-xfs-ui],' + DIALOG)) return;
     const control = event.target.closest(CONTROL);
-    const root = event.target.closest('[data-testid="videoPlayer"]') || event.target.closest(feed_playback_PLAYER);
+    // 铺满画面的按钮也叫“播放”或“暂停”，由画面单击/双击逻辑处理。
+    if (control !== null && control !== void 0 && control.matches(PICTURE_BUTTON) && !(event instanceof KeyboardEvent)) return;
+    const root = feedPlayer(event.target);
     if (!root) return;
     const video = root.querySelector('video');
     if (!video) {
@@ -1100,7 +1140,8 @@ function installFeedPlayback(fullscreen) {
   function applyVolume(video) {
     var _userIntent;
     if ((_userIntent = userIntent(video)) !== null && _userIntent !== void 0 && _userIntent.volume) return;
-    const level = video === current && video !== justReturned && !mutedFallback ? preferredVolume : 0;
+    const audible = video === current && video !== justReturned && !mutedFallback && (manualSound ?? (autoSoundEnabled() && allowed(video)));
+    const level = audible ? lastVolume || video.volume || .25 : 0;
     if (level && Math.abs(video.volume - level) > .001) video.volume = level;
     if (video.muted !== !level) video.muted = !level;
   }
@@ -1116,9 +1157,9 @@ function installFeedPlayback(fullscreen) {
   function attempt(video) {
     if (!allowed(video) || video.ended || requested || !video.isConnected) return;
     if (!video.src && !video.srcObject && !video.querySelector('source[src]')) {
-      var _video$closest;
+      var _feedPlayer;
       // X 有时先挂空 video 和封面，点击专门的播放键后才会提供媒体源。
-      const button = (_video$closest = video.closest('[data-testid="videoPlayer"]')) === null || _video$closest === void 0 ? void 0 : _video$closest.querySelector(PLAY);
+      const button = (_feedPlayer = feedPlayer(video)) === null || _feedPlayer === void 0 ? void 0 : _feedPlayer.querySelector(PLAY);
       if (button) startCover(button);
       return;
     }
@@ -1141,10 +1182,10 @@ function installFeedPlayback(fullscreen) {
     });
   }
   function startCover(element) {
-    var _element$closest;
+    var _feedPlayer2;
     if (!(element instanceof HTMLElement) || !element.matches('button,[role=button]') || element.closest('a,[hidden]') || activated.has(element) || element.matches(':disabled,[aria-disabled=true]')) return;
     // 只唤醒明确标注的播放键。每次挂载最多一次，不点击帖子、链接或 GIF 封面。
-    const cover = (_element$closest = element.closest(feed_playback_PLAYER)) === null || _element$closest === void 0 ? void 0 : _element$closest.querySelector('img[src*="tweet_video_thumb/"], [style*="tweet_video_thumb/"]');
+    const cover = (_feedPlayer2 = feedPlayer(element)) === null || _feedPlayer2 === void 0 ? void 0 : _feedPlayer2.querySelector('img[src*="tweet_video_thumb/"], [style*="tweet_video_thumb/"]');
     if (cover) return;
     activated.add(element);
     element.click();
@@ -1163,6 +1204,7 @@ function installFeedPlayback(fullscreen) {
     // 先结束上一条的用户操作，再静音和暂停，防止把离屏静音记成新的音量选择。
     if (((_intent3 = intent) === null || _intent3 === void 0 ? void 0 : _intent3.video) === previous) intent = undefined;
     current = next;
+    manualSound = undefined;
     pinned = false;
     volumeSyncUntil = performance.now() + 700;
     requested = undefined;
@@ -1185,7 +1227,7 @@ function installFeedPlayback(fullscreen) {
     let winner;
     let best = -Infinity;
     for (const element of visible) {
-      const player = element.closest(feed_playback_PLAYER);
+      const player = feedPlayer(element);
       if (!element.isConnected || !player || element.closest(DIALOG)) continue;
       if (element instanceof HTMLVideoElement) {
         if (readGif(element) || element === document.pictureInPictureElement) continue;
@@ -1229,7 +1271,7 @@ function installFeedPlayback(fullscreen) {
     if (node.id === 'x-media-photo-viewer' || node.hasAttribute('data-tm-backdrop')) schedule();
     function visit(element) {
       if (add) {
-        if (element.closest(feed_playback_PLAYER)) observer.observe(element);
+        if (feedPlayer(element)) observer.observe(element);
       } else {
         visible.delete(element);
         observer.unobserve(element);
@@ -1272,23 +1314,36 @@ function installFeedPlayback(fullscreen) {
   document.addEventListener('fullscreenchange', () => {
     const surface = document.fullscreenElement;
     const video = surface instanceof HTMLVideoElement ? surface : surface === null || surface === void 0 ? void 0 : surface.querySelector('video');
-    if (video !== null && video !== void 0 && video.closest(feed_playback_PLAYER)) entered(video);
+    if (video && feedPlayer(video)) entered(video);
     schedule();
   });
   onPreferenceChange('autoplay', schedule);
+  onPreferenceChange('autosound', () => {
+    var _intent4;
+    if (blocked() || !current) return;
+    manualSound = undefined;
+    mutedFallback = false;
+    if (current.paused || current.ended) return;
+    // 直接调整当前首页视频，不调用 play()，不打断播放进度或改变暂停记录。
+    if (((_intent4 = intent) === null || _intent4 === void 0 ? void 0 : _intent4.video) === current) intent.volume = false;
+    justReturned = undefined;
+    volumeSyncUntil = performance.now() + 500;
+    applyVolume(current);
+  });
   function onMedia(event) {
     var _fullscreen2;
     const video = event.target;
-    if (!(video instanceof HTMLVideoElement) || !isHome() || !video.closest(feed_playback_PLAYER) || video.closest(DIALOG) || video === document.pictureInPictureElement || readGif(video)) return;
+    if (!(video instanceof HTMLVideoElement) || !isHome() || !feedPlayer(video) || video.closest(DIALOG) || video === document.pictureInPictureElement || readGif(video)) return;
     if (event.type === 'emptied') {
-      var _intent4;
+      var _intent5;
       if (current === video) {
         manuallyPlaying = justReturned = undefined;
+        manualSound = undefined;
         requested = undefined;
         mutedFallback = false;
         retries = 0;
       }
-      if (((_intent4 = intent) === null || _intent4 === void 0 ? void 0 : _intent4.video) === video) intent = undefined;
+      if (((_intent5 = intent) === null || _intent5 === void 0 ? void 0 : _intent5.video) === video) intent = undefined;
       schedule();
       return;
     }
@@ -1300,7 +1355,7 @@ function installFeedPlayback(fullscreen) {
       if (explicit !== null && explicit !== void 0 && explicit.volume) {
         rememberSound(video);
         explicit.volume = false;
-        if (preferredVolume && video.paused) schedule();
+        if (manualSound && video.paused) schedule();
       } else if (performance.now() < volumeSyncUntil && allowed(video)) applyVolume(video);
       return;
     }
@@ -2331,7 +2386,7 @@ function controls_controls(root, accent = '#326de3') {
   `);
   if (root.matches('button,input[type=button],a,[role=button]')) root.dataset.tmAction = '';
 }
-function switches(root) {
+function controls_switches(root) {
   root.dataset.tmSwitches = '';
   sheet('tm-switch-style-v1', `
     [data-tm-switches] input[type=checkbox] {
@@ -2725,15 +2780,15 @@ function showGallery(items, index, source) {
     pane.hidden = false;
     if (!direction || !motionEnabled() || track.childElementCount === 1) return clearTrack(pane);
 
-    // 用整页宽度作单位。新图在左侧时，轨道向右滑动。翻页与图片自身的缩放互不干扰。
+    // 以整页宽度为单位，下一张放在右侧，上一张放在左侧。轨道向相反方向移回原点。
     const offset = slide && track.clientWidth ? new DOMMatrixReadOnly(getComputedStyle(track).transform).m41 / track.clientWidth : 0;
     (_slide2 = slide) === null || _slide2 === void 0 || _slide2.cancel();
     const visible = new Map();
-    let start = direction > 0 ? Math.floor(-offset) - 1 : Math.ceil(-offset) + 1;
+    let start = direction > 0 ? Math.ceil(-offset) + 1 : Math.floor(-offset) - 1;
     for (const child of Array.from(track.children)) {
       if (!(child instanceof HTMLElement) || child === pane) continue;
       const slot = parseFloat(child.style.left || '0') / 100;
-      if (Math.abs(slot + offset) >= 1) removeSlide(child);else if (child.dataset.index === pane.dataset.index && (slot + offset) * direction <= 0) {
+      if (Math.abs(slot + offset) >= 1) removeSlide(child);else if (child.dataset.index === pane.dataset.index && (slot + offset) * direction >= 0) {
         // 中途反向翻页，从仍在画面里的位置接着滑回。
         start = slot;
         removeSlide(child);
@@ -3162,6 +3217,8 @@ function installHomeSidebar() {
 
 
 
+
+
 (function () {
   'use strict';
 
@@ -3170,11 +3227,7 @@ function installHomeSidebar() {
   const SOUND_SYNC_MS = 500;
   const MAX_DISTANCE = 12;
   const FALLBACK_VOLUME = 0.25;
-  const PLAYER = '[data-testid="videoPlayer"]';
-  const COMPONENT = '[data-testid="videoComponent"]';
   const MINI = '[data-testid^="video-player-mini-ui-"]';
-  const MEDIA_LINK = 'a[href*="/photo/"], a[href*="/video/"]';
-  const TILE = `[data-testid="tweetPhoto"], ${MEDIA_LINK}`;
   const SCRUBBER = '[data-testid="scrubber"]';
   const CONTROLS = `input, select, textarea, [role="slider"], [role="menu"], [role^="menuitem"], ${SCRUBBER}`;
   installImageViewer();
@@ -3278,16 +3331,16 @@ function installHomeSidebar() {
       };
     }
     if (target.closest(CONTROLS)) return;
-    const container = target.closest(PLAYER) || target.closest(COMPONENT);
+    const container = findPlayer(target);
     let scope = container || target.closest(TILE);
     let video = container === null || container === void 0 ? void 0 : container.querySelector('video');
     // 分栏卡片的链接和播放器可能互为兄弟。只在当前帖内按落点匹配，不能选到相邻视频。
     if (!video && (scope || target.closest(MINI) || target instanceof HTMLVideoElement)) {
-      scope = target.closest('article, [data-testid="tweet"]') || scope;
+      scope = target.closest(player_dom_POST) || scope;
       video = scope && Array.from(scope.querySelectorAll('video')).find(item => containsPoint(item.getBoundingClientRect(), event));
     }
-    if (!scope || !video || fullscreen && !fullscreen.contains(video)) return;
-    const player = video.closest(PLAYER) || video.closest(COMPONENT) || video;
+    if (!scope || !video || fullscreen && !fullscreen.contains(video) || readGif(video)) return;
+    const player = findPlayer(video) || video;
     const rect = (fullscreen || player).getBoundingClientRect();
     if (!containsPoint(rect, event)) return;
     const link = target.closest('a, [role="link"]');
@@ -3325,7 +3378,7 @@ function installHomeSidebar() {
   // 收回到正常尺寸时，若鼠标仍在原播放器内，短暂显示同一排紧凑控件。
   // 离开、空闲或切换视频后，立即把时间线交还给 X。
   function returnToFeed(root, video) {
-    if (!root.matches(PLAYER + ':hover') || !root.contains(video) || root.querySelector(MINI) || getComputedStyle(root).position === 'static') return;
+    if (!root.matches(':hover') || !root.matches(player_dom_PLAYER) && root !== groupPlayer(video) || !root.contains(video) || root.querySelector(MINI) || getComputedStyle(root).position === 'static') return;
     const rect = root.getBoundingClientRect();
     if (rect.width < 440 || rect.height < 260) return;
     const remove = mountControls({
@@ -3480,7 +3533,15 @@ function installHomeSidebar() {
   }
   function handleClick(event) {
     const target = event.target;
-    if (!event.isTrusted || !event.detail || event.button !== 0 || !(target instanceof Element) || event.ctrlKey || event.shiftKey || event.altKey || event.metaKey) return;
+    if (!event.isTrusted || event.button !== 0 || !(target instanceof Element) || event.ctrlKey || event.shiftKey || event.altKey || event.metaKey) return;
+
+    // 新版透明按钮可在 click 之前处理按压。仅阻止画面事件传给站点，
+    // 不取消 pointerdown 的默认行为，保留后续鼠标事件和触摸滚动。
+    if (event.type === 'pointerdown' || event.type === 'pointerup') {
+      if (target.closest(PICTURE_BUTTON) && getSurface(target, event)) event.stopImmediatePropagation();
+      return;
+    }
+    if (!event.detail) return;
     const surface = getSurface(target, event);
     if (event.type === 'mousedown') {
       pressed = surface === null || surface === void 0 ? void 0 : surface.video;
@@ -3553,8 +3614,8 @@ function installHomeSidebar() {
       position: video.currentTime
     };
   }
-  for (const type of ['mousedown', 'mouseup', 'click', 'dblclick']) {
-    document.addEventListener(type, handleClick, true);
+  for (const type of ['pointerdown', 'pointerup', 'mousedown', 'mouseup', 'click', 'dblclick']) {
+    window.addEventListener(type, handleClick, true);
   }
 })();
 /******/ })()

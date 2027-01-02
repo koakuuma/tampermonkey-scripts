@@ -1,11 +1,10 @@
 import { visitMatches } from '../../runtime/dom';
 import { readGif } from './gallery-media';
-import { autoplayEnabled, onPreferenceChange } from './playback-settings';
+import { autoplayEnabled, autoSoundEnabled, onPreferenceChange } from './playback-settings';
 import { mountFeedSettings } from './player-controls';
+import { feedPlayer, PICTURE_BUTTON, PLAYER, POST } from './player-dom';
 
-const PLAYER = '[data-testid="videoPlayer"],[data-testid="videoComponent"],[data-testid="tweetPhoto"],a[href*="/video/"],a[href*="/photo/"]';
 const DIALOG = '[role="dialog"],dialog';
-const POST = 'article,[data-testid="tweet"]';
 const PLAY = '[data-testid="playButton"]';
 const CANDIDATE = 'video,' + PLAY;
 const CONTROL = 'button,[role="button"],[role="slider"],input[type="range"],' + PLAY;
@@ -25,8 +24,8 @@ function mediaKey(element: Element)
   if (id && post)
   {
     // 播放按钮会随控制栏显隐，不能把它和同一播放器的 video 算作两条。
-    const players = post.querySelectorAll('[data-testid="videoPlayer"]');
-    const player = element.closest('[data-testid="videoPlayer"]');
+    const players = post.querySelectorAll(PLAYER);
+    const player = element.closest(PLAYER);
     if (player) return id + ':slot:' + Array.from(players).indexOf(player);
     const entries = post.querySelectorAll(video ? 'video' : PLAY);
     return id + ':slot:' + Array.from(entries).indexOf(element);
@@ -39,7 +38,9 @@ export function installFeedPlayback(fullscreen: () => Element | undefined)
   let current: HTMLVideoElement | undefined;
   let settingsFor: Element | undefined;
   let settings: ReturnType<typeof mountFeedSettings>;
-  let preferredVolume = 0;
+  // 音量可沿用，手动开声或静音只覆盖当前视频，不改变齿轮中的首页偏好。
+  let lastVolume = 0;
+  let manualSound: boolean | undefined;
   let pinned = false;
   let manuallyPlaying: HTMLVideoElement | undefined;
   let justReturned: HTMLVideoElement | undefined;
@@ -92,7 +93,8 @@ export function installFeedPlayback(fullscreen: () => Element | undefined)
   function rememberSound(video: HTMLVideoElement, on = !video.muted && video.volume > 0)
   {
     if (blocked() || video !== current || readGif(video)) return;
-    preferredVolume = on ? video.volume || .25 : 0;
+    manualSound = on;
+    if (on) lastVolume = video.volume || .25;
     justReturned = undefined;
     mutedFallback = false;
     volumeSyncUntil = performance.now() + 500;
@@ -104,7 +106,8 @@ export function installFeedPlayback(fullscreen: () => Element | undefined)
     if (!isHome()) return;
     const key = mediaKey(video);
     const wasPaused = paused.has(key);
-    const sound = preferredVolume;
+    const sound = manualSound;
+    const volume = lastVolume;
     const manual = manuallyPlaying;
     const muted = justReturned;
     const fallback = mutedFallback;
@@ -114,7 +117,8 @@ export function installFeedPlayback(fullscreen: () => Element | undefined)
       if (wasPaused) paused.add(key);
       else paused.delete(key);
       if (intent?.video === video) intent = undefined;
-      preferredVolume = sound;
+      manualSound = sound;
+      lastVolume = volume;
       manuallyPlaying = manual;
       justReturned = muted;
       mutedFallback = fallback;
@@ -132,7 +136,9 @@ export function installFeedPlayback(fullscreen: () => Element | undefined)
     if (!event.isTrusted || blocked() || !(event.target instanceof Element)) return;
     if (event.target.closest('[data-xfs-gear],[data-xfs-ui],' + DIALOG)) return;
     const control = event.target.closest(CONTROL);
-    const root = event.target.closest('[data-testid="videoPlayer"]') || event.target.closest(PLAYER);
+    // 铺满画面的按钮也叫“播放”或“暂停”，由画面单击/双击逻辑处理。
+    if (control?.matches(PICTURE_BUTTON) && !(event instanceof KeyboardEvent)) return;
+    const root = feedPlayer(event.target);
     if (!root) return;
     const video = root.querySelector('video');
     if (!video)
@@ -172,7 +178,9 @@ export function installFeedPlayback(fullscreen: () => Element | undefined)
   function applyVolume(video: HTMLVideoElement)
   {
     if (userIntent(video)?.volume) return;
-    const level = video === current && video !== justReturned && !mutedFallback ? preferredVolume : 0;
+    const audible = video === current && video !== justReturned && !mutedFallback &&
+      (manualSound ?? (autoSoundEnabled() && allowed(video)));
+    const level = audible ? lastVolume || video.volume || .25 : 0;
     if (level && Math.abs(video.volume - level) > .001) video.volume = level;
     if (video.muted !== !level) video.muted = !level;
   }
@@ -197,7 +205,7 @@ export function installFeedPlayback(fullscreen: () => Element | undefined)
     if (!video.src && !video.srcObject && !video.querySelector('source[src]'))
     {
       // X 有时先挂空 video 和封面，点击专门的播放键后才会提供媒体源。
-      const button = video.closest('[data-testid="videoPlayer"]')?.querySelector(PLAY);
+      const button = feedPlayer(video)?.querySelector(PLAY);
       if (button) startCover(button);
       return;
     }
@@ -229,7 +237,7 @@ export function installFeedPlayback(fullscreen: () => Element | undefined)
     if (!(element instanceof HTMLElement) || !element.matches('button,[role=button]') ||
         element.closest('a,[hidden]') || activated.has(element) || element.matches(':disabled,[aria-disabled=true]')) return;
     // 只唤醒明确标注的播放键。每次挂载最多一次，不点击帖子、链接或 GIF 封面。
-    const cover = element.closest(PLAYER)?.querySelector('img[src*="tweet_video_thumb/"], [style*="tweet_video_thumb/"]');
+    const cover = feedPlayer(element)?.querySelector('img[src*="tweet_video_thumb/"], [style*="tweet_video_thumb/"]');
     if (cover) return;
     activated.add(element);
     element.click();
@@ -249,6 +257,7 @@ export function installFeedPlayback(fullscreen: () => Element | undefined)
     // 先结束上一条的用户操作，再静音和暂停，防止把离屏静音记成新的音量选择。
     if (intent?.video === previous) intent = undefined;
     current = next;
+    manualSound = undefined;
     pinned = false;
     volumeSyncUntil = performance.now() + 700;
     requested = undefined;
@@ -275,7 +284,7 @@ export function installFeedPlayback(fullscreen: () => Element | undefined)
     let best = -Infinity;
     for (const element of visible)
     {
-      const player = element.closest(PLAYER);
+      const player = feedPlayer(element);
       if (!element.isConnected || !player || element.closest(DIALOG)) continue;
       if (element instanceof HTMLVideoElement)
       {
@@ -328,7 +337,7 @@ export function installFeedPlayback(fullscreen: () => Element | undefined)
     {
       if (add)
       {
-        if (element.closest(PLAYER)) observer.observe(element);
+        if (feedPlayer(element)) observer.observe(element);
       }
       else
       {
@@ -373,21 +382,34 @@ export function installFeedPlayback(fullscreen: () => Element | undefined)
   {
     const surface = document.fullscreenElement;
     const video = surface instanceof HTMLVideoElement ? surface : surface?.querySelector('video');
-    if (video?.closest(PLAYER)) entered(video);
+    if (video && feedPlayer(video)) entered(video);
     schedule();
   });
   onPreferenceChange('autoplay', schedule);
+  onPreferenceChange('autosound', () =>
+  {
+    if (blocked() || !current) return;
+    manualSound = undefined;
+    mutedFallback = false;
+    if (current.paused || current.ended) return;
+    // 直接调整当前首页视频，不调用 play()，不打断播放进度或改变暂停记录。
+    if (intent?.video === current) intent.volume = false;
+    justReturned = undefined;
+    volumeSyncUntil = performance.now() + 500;
+    applyVolume(current);
+  });
 
   function onMedia(event: Event)
   {
     const video = event.target;
-    if (!(video instanceof HTMLVideoElement) || !isHome() || !video.closest(PLAYER) ||
+    if (!(video instanceof HTMLVideoElement) || !isHome() || !feedPlayer(video) ||
         video.closest(DIALOG) || video === document.pictureInPictureElement || readGif(video)) return;
     if (event.type === 'emptied')
     {
       if (current === video)
       {
         manuallyPlaying = justReturned = undefined;
+        manualSound = undefined;
         requested = undefined;
         mutedFallback = false;
         retries = 0;
@@ -406,7 +428,7 @@ export function installFeedPlayback(fullscreen: () => Element | undefined)
       {
         rememberSound(video);
         explicit.volume = false;
-        if (preferredVolume && video.paused) schedule();
+        if (manualSound && video.paused) schedule();
       }
       else if (performance.now() < volumeSyncUntil && allowed(video)) applyVolume(video);
       return;

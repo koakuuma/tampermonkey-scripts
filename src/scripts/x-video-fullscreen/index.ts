@@ -1,5 +1,7 @@
 import { installFeedPlayback } from './feed-playback';
+import { readGif } from './gallery-media';
 import { mountControls, togglePlay } from './player-controls';
+import { findPlayer, groupPlayer, MEDIA_LINK, PICTURE_BUTTON, PLAYER, POST, TILE } from './player-dom';
 import { installImageViewer } from './image-viewer';
 import { rememberPosition, trackMedia } from './media-history';
 import { installHomeSidebar } from './sidebar';
@@ -13,11 +15,7 @@ import { installHomeSidebar } from './sidebar';
   const SOUND_SYNC_MS = 500;
   const MAX_DISTANCE = 12;
   const FALLBACK_VOLUME = 0.25;
-  const PLAYER = '[data-testid="videoPlayer"]';
-  const COMPONENT = '[data-testid="videoComponent"]';
   const MINI = '[data-testid^="video-player-mini-ui-"]';
-  const MEDIA_LINK = 'a[href*="/photo/"], a[href*="/video/"]';
-  const TILE = `[data-testid="tweetPhoto"], ${MEDIA_LINK}`;
   const SCRUBBER = '[data-testid="scrubber"]';
   const CONTROLS = `input, select, textarea, [role="slider"], [role="menu"], [role^="menuitem"], ${SCRUBBER}`;
 
@@ -151,18 +149,18 @@ import { installHomeSidebar } from './sidebar';
     }
 
     if (target.closest(CONTROLS)) return;
-    const container = target.closest<HTMLElement>(PLAYER) || target.closest<HTMLElement>(COMPONENT);
+    const container = findPlayer(target);
     let scope = container || target.closest<HTMLElement>(TILE);
     let video = container?.querySelector('video');
     // 分栏卡片的链接和播放器可能互为兄弟。只在当前帖内按落点匹配，不能选到相邻视频。
     if (!video && (scope || target.closest(MINI) || target instanceof HTMLVideoElement))
     {
-      scope = target.closest<HTMLElement>('article, [data-testid="tweet"]') || scope;
+      scope = target.closest<HTMLElement>(POST) || scope;
       video = scope && Array.from(scope.querySelectorAll('video')).find(item =>
         containsPoint(item.getBoundingClientRect(), event));
     }
-    if (!scope || !video || (fullscreen && !fullscreen.contains(video))) return;
-    const player = video.closest<HTMLElement>(PLAYER) || video.closest<HTMLElement>(COMPONENT) || video;
+    if (!scope || !video || (fullscreen && !fullscreen.contains(video)) || readGif(video)) return;
+    const player = findPlayer(video) || video;
     const rect = (fullscreen || player).getBoundingClientRect();
     if (!containsPoint(rect, event)) return;
     const link = target.closest('a, [role="link"]');
@@ -204,7 +202,8 @@ import { installHomeSidebar } from './sidebar';
   // 离开、空闲或切换视频后，立即把时间线交还给 X。
   function returnToFeed(root: HTMLElement, video: HTMLVideoElement)
   {
-    if (!root.matches(PLAYER + ':hover') || !root.contains(video) || root.querySelector(MINI) ||
+    if (!root.matches(':hover') || (!root.matches(PLAYER) && root !== groupPlayer(video)) ||
+        !root.contains(video) || root.querySelector(MINI) ||
         getComputedStyle(root).position === 'static') return;
     const rect = root.getBoundingClientRect();
     if (rect.width < 440 || rect.height < 260) return;
@@ -361,9 +360,17 @@ import { installHomeSidebar } from './sidebar';
   function handleClick(event: MouseEvent)
   {
     const target = event.target;
-    if (!event.isTrusted || !event.detail || event.button !== 0 || !(target instanceof Element) ||
+    if (!event.isTrusted || event.button !== 0 || !(target instanceof Element) ||
         event.ctrlKey || event.shiftKey || event.altKey || event.metaKey) return;
 
+    // 新版透明按钮可在 click 之前处理按压。仅阻止画面事件传给站点，
+    // 不取消 pointerdown 的默认行为，保留后续鼠标事件和触摸滚动。
+    if (event.type === 'pointerdown' || event.type === 'pointerup')
+    {
+      if (target.closest(PICTURE_BUTTON) && getSurface(target, event)) event.stopImmediatePropagation();
+      return;
+    }
+    if (!event.detail) return;
     const surface = getSurface(target, event);
     if (event.type === 'mousedown')
     {
@@ -429,8 +436,8 @@ import { installHomeSidebar } from './sidebar';
     pending = { video, src, fullscreen, x, y, time, timer, paused: video.paused, position: video.currentTime };
   }
 
-  for (const type of ['mousedown', 'mouseup', 'click', 'dblclick'] as const)
+  for (const type of ['pointerdown', 'pointerup', 'mousedown', 'mouseup', 'click', 'dblclick'] as const)
   {
-    document.addEventListener(type, handleClick, true);
+    window.addEventListener(type, handleClick, true);
   }
 })();

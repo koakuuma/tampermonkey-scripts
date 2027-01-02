@@ -1,5 +1,6 @@
 import { chromeStyle, surfaceStyle } from './player-style';
 import { bindSettings, settingsRows } from './playback-settings';
+import { feedPlayer, PICTURE_BUTTON, POST } from './player-dom';
 import { sheet } from '../../ui/base';
 
 const icons = {
@@ -37,22 +38,17 @@ export function togglePlay(video: HTMLVideoElement)
 }
 
 // 首页只在当前视频上方挂一个独立设置入口，避开原生进度条、音量、清晰度和全屏按钮。
-function settingsRoot(anchor: Element)
-{
-  return anchor.closest<HTMLElement>('[data-testid="videoPlayer"]') ||
-    anchor.closest<HTMLElement>('[data-testid="videoComponent"], [data-testid="tweetPhoto"], a[href*="/video/"], a[href*="/photo/"]');
-}
-
 export function mountFeedSettings(anchor: Element)
 {
-  const root = settingsRoot(anchor);
+  const root = feedPlayer(anchor);
   if (!root || root instanceof HTMLVideoElement) return;
   const host = document.createElement('div');
   const lifetime = new AbortController();
   host.setAttribute('data-xfs-gear', '');
   const shadow = host.attachShadow({ mode: 'open' });
   sheet('x-video-feed-settings', `
-    [data-testid="videoPlayer"], [data-testid="videoComponent"] { touch-action:manipulation; }
+    [data-testid="videoPlayer"], [data-testid="videoComponent"],
+    [role="group"][data-press-control] ${PICTURE_BUTTON} { touch-action:manipulation; }
     [data-xfs-gear] { position:absolute; z-index:5; pointer-events:auto; }
     [data-xfs-return] > [data-xfs-gear], [data-xfs-screen] [data-xfs-gear] { display:none !important; }
     @media (hover:hover) and (pointer:fine) {
@@ -111,7 +107,7 @@ export function mountFeedSettings(anchor: Element)
   root.append(host);
   size.observe(root);
   return {
-    attached: () => host.isConnected && host.parentElement === root && settingsRoot(anchor) === root,
+    attached: () => host.isConnected && host.parentElement === root && feedPlayer(anchor) === root,
     dispose() { size.disconnect(); lifetime.abort(); host.remove(); },
   };
 }
@@ -204,7 +200,7 @@ export function mountControls({ root, video, inline, toggle, dismiss, changeSoun
   const mirror = get('.mirror');
   const captions = get('.captions');
   const screen = get('.screen button');
-  const post = root.closest('article,[data-testid="tweet"]');
+  const post = root.closest(POST);
   const title = post?.querySelector('[data-testid="tweetText"]')?.textContent ||
     post?.querySelector('[data-testid="User-Name"]')?.textContent || video.title;
   get('.title').textContent = title?.trim() || '';

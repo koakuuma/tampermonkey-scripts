@@ -192,18 +192,18 @@ function showGallery(items: Photo[], index: number, source: Element)
     pane.hidden = false;
     if (!direction || !motionEnabled() || track.childElementCount === 1) return clearTrack(pane);
 
-    // 用整页宽度作单位。新图在左侧时，轨道向右滑动。翻页与图片自身的缩放互不干扰。
+    // 以整页宽度为单位，下一张放在右侧，上一张放在左侧。轨道向相反方向移回原点。
     const offset = slide && track.clientWidth
       ? new DOMMatrixReadOnly(getComputedStyle(track).transform).m41 / track.clientWidth : 0;
     slide?.cancel();
     const visible = new Map<HTMLElement, number>();
-    let start = direction > 0 ? Math.floor(-offset) - 1 : Math.ceil(-offset) + 1;
+    let start = direction > 0 ? Math.ceil(-offset) + 1 : Math.floor(-offset) - 1;
     for (const child of Array.from(track.children))
     {
       if (!(child instanceof HTMLElement) || child === pane) continue;
       const slot = parseFloat(child.style.left || '0') / 100;
       if (Math.abs(slot + offset) >= 1) removeSlide(child);
-      else if (child.dataset.index === pane.dataset.index && (slot + offset) * direction <= 0)
+      else if (child.dataset.index === pane.dataset.index && (slot + offset) * direction >= 0)
       {
         // 中途反向翻页，从仍在画面里的位置接着滑回。
         start = slot;

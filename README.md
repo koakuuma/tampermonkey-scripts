@@ -20,7 +20,7 @@
 | [NPM Code Tab Redirector](src/scripts/npm-code-redirector/readme.md) | 1.2.0 | 点击 npm 的 Code 标签进入包编辑器，正确处理作用域与版本路径，保留浏览器组合键。 | www.npmjs.com | none | [安装](https://raw.githubusercontent.com/koakuuma/tampermonkey-scripts/refs/heads/main/dist/npm-code-redirector.js) |
 | [QQ 机器人开发文档一键下载](src/scripts/qq-bot-docs-downloader/readme.md) | 1.3.0 | 按目录或章节下载 QQ 机器人开发文档为 Markdown 压缩包，支持取消、失败重试和链接修复。 | bot.q.qq.com | GM_addStyle | [安装](https://raw.githubusercontent.com/koakuuma/tampermonkey-scripts/refs/heads/main/dist/qq-bot-docs-downloader.js) |
 | [网页存储清理器](src/scripts/storage-cleaner/readme.md) | 1.1.0 | 按类别预览并清理当前站点存储，核对删除状态，支持摘要或手动选择原始数据导出。 | 所有站点 | GM_registerMenuCommand | [安装](https://raw.githubusercontent.com/koakuuma/tampermonkey-scripts/refs/heads/main/dist/storage-cleaner.js) |
-| [X (Twitter) 视频双击全屏](src/scripts/x-video-fullscreen/readme.md) | 1.6.0 | 双击视频全屏开声、退出静音。首页自动播放可跨标签同步，单独记住暂停。图片与 GIF 支持滑动、缩放、拖出关闭及可调预加载，侧栏推荐可选隐藏。 | x.com<br>twitter.com | none | [安装](https://raw.githubusercontent.com/koakuuma/tampermonkey-scripts/refs/heads/main/dist/x-video-fullscreen.js) |
+| [X (Twitter) 视频双击全屏](src/scripts/x-video-fullscreen/readme.md) | 1.7.2 | 双击视频全屏开声、退出静音。首页自动开播和自动播放声音可分别设置，默认静音，单独记住暂停。图片与 GIF 支持滑动、缩放、拖出关闭及可调预加载，侧栏推荐可选隐藏。 | x.com<br>twitter.com | none | [安装](https://raw.githubusercontent.com/koakuuma/tampermonkey-scripts/refs/heads/main/dist/x-video-fullscreen.js) |
 <!-- scripts:end -->
 
 清理器只通过脚本菜单执行操作。网关脚本提供独立的密码保存选项，升级前请阅读[旧配置迁移说明](src/scripts/gateway-auto-login/readme.md)。更新与权限变化见[变更记录](CHANGELOG.md)。
